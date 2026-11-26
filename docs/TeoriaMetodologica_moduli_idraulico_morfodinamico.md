@@ -10,6 +10,14 @@
 
 Resoconto breve per giornata, dal più recente. Il dettaglio è nella §9; i punti aperti sono nella tabella della §9.4.
 
+**26/11/2026, risposta di Carlo alla domanda 9.** Le cinque modifiche al metodo al nodo della §9.1 sono accettate senza cambiamenti prima dell'analisi di sensitività: pendenza della madre $S_0$ dalla retta sul pelo libero entro 400 m a monte; tirante bankfull limitato dalle sponde e mai sotto il tirante critico; larghezze dei rami al tirante di Shields calcolato con $S_0$; sistema del nodo in forma BRT a 6 equazioni con $S_b$ incognita; ritorno al volo con il moto uniforme nei rami. Da dichiarare nel paper (vedi la risposta in `docs/Domande_per_Carlo.md`):
+
+- rami di uguale lunghezza che finiscono allo stesso livello (ipotesi BRT): la pendenza di equilibrio $S_b$ (0.61–0.99 $S_0$) è diversa dalle pendenze misurate dei rami usate al volo;
+- dove il tirante bankfull si ferma a $D_c$, tirante e larghezza sono misurati a livelli diversi e alla madre il trasporto è alla soglia di moto (domanda 2);
+- al volo il modulo morfodinamico agisce solo tramite $\psi$: dislivello e composizione dei rami calcolati a bankfull restano diagnostica (domanda 5).
+
+Restano in attesa le domande 1–8.
+
 **20/11/2026, run della sera** (§9.14; resoconto in `Final/Output_folder/RESOCONTO.md`). Run con la maschera del tratto 0 accorciata prima dell'ombra del ponte e la regola più stretta per i salti isolati. Nessun errore.
 
 - **Punto 8 chiuso:** la regola corregge solo le due sezioni attese (ex 728 ed ex 1239, ora 726 e 1237), con gli stessi valori; la 492 (ora 490) resta al valore grezzo.
@@ -647,6 +655,8 @@ L'equazione (8), $\eta_0=(\eta_1+\eta_2)/2$, e le pendenze imposte ai rami non s
 
 Restano validi la larghezza equivalente $W_0^{bf}=A_0/D_0\geq W_0^m$, la riscalatura $W_1+W_2=W_0$ e la ripartizione al volo con $\psi$ e $\psi_x$.
 
+**Approvazione (26/11/2026).** Carlo ha accettato le cinque modifiche di questa tabella (domanda 9). Gli aspetti da dichiarare nel paper sono elencati nello "Stato del lavoro" del 26/11 e nella risposta alla domanda 9.
+
 ### 9.2 Risultati del run di riferimento (larghezze bankfull)
 
 Volo del 17/03/2025, `node_width_source = 'dtm'`: al nodo tutte le larghezze sono quelle bankfull calcolate sul DTM corretto (§4.3), cioè l'area $A$ tra le sponde al livello bankfull divisa per il tirante bankfull, $W^{bf}=A/D_0$. È il run di riferimento: tirante, larghezza, portata e trasporto del nodo sono tutti in condizioni bankfull. Tutti i 12 nodi sono risolti dal sistema (residuo $\le10^{-15}$) e in tutti esistono la soluzione bilanciata e due asimmetriche, quindi tutti risultano asimmetrici. La pendenza di equilibrio dei rami è 0.61–0.99 volte $S_0$; in tutti i nodi il ramo con il fondo più basso ha la superficie più grossolana ($f_F$ minore), come atteso dal richiamo gravitativo lungo la pendenza trasversale. I dislivelli bankfull tra i rami arrivano a 1.4 m (584, 645). In 9 madri su 12 il tirante bankfull è quello critico ($\theta_{bf}=\theta_c$). Portata e flussi solidi si conservano a tutti i nodi; nessuna sezione resta senza quota.
@@ -1141,3 +1151,4 @@ Il nodo è la testa della rete: la finestra a monte si ferma all'inizio del trat
 | 20/11/2026 | Regola unica per i salti isolati al posto di `segments_to_smooth` e del filtro a 1 m (§9.6, §9.10); s015 assegnata al tratto 30; nuova §9.11 (analisi dell'errore medio positivo, livello idrometrico); §9.4 punti 8, 9, 11; domanda 6 per Carlo riscritta (copertura ADCP). |
 | 20/11/2026 | Stato del 20/11. Codice: sottostazioni `sNNN-tCC`, titoli ed etichette "in situ", tabella diagnostica dei tratti sospetti su $z_{DTM}$ grezza. §9.10: anomalie minori corrette e valutazione del lisciamento (tabella dei tratti). §9.4: punto 8 (prossimo passo), nuovo punto 17. |
 | 19/11/2026 | Run del 19/11 con la correzione del nodata, gli ADCP e le sottostazioni: nuova §9.10; "Stato del lavoro" del 19/11 (run); §9.9, copertura dei transetti ADCP (soprattutto le parti profonde, non guadabili); §9.6, esito della correzione. §9.4: chiuso il punto 14, aggiornati 1, 4, 5, 8, 9, 10, 11, 12, 13. Resoconto completo in `Final/Output_folder/RESOCONTO.md`. |
+| 26/11/2026 | Risposta di Carlo alla domanda 9: modifiche al nodo della §9.1 accettate; nota di approvazione nella §9.1 e "Stato del lavoro" del 26/11. |

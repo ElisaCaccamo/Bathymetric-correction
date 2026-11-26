@@ -14,6 +14,12 @@ La §9.1 del documento di teoria ([Modifiche al metodo](TeoriaMetodologica_modul
 
 La 9 è qui in cima perché riguarda il metodo nel suo insieme e conviene leggerla prima delle altre.
 
+*Risposta di Carlo.* Le cinque modifiche sono accettate così come sono, senza cambiamenti prima dell'analisi di sensitività. Il sistema BRT a 6 equazioni con $S_b$ incognita sostituisce correttamente la vecchia chiusura $\eta_0=(\eta_1+\eta_2)/2$, che non conteneva il moto uniforme nei rami. Nel paper vanno dichiarati:
+
+- l'ipotesi BRT di rami di uguale lunghezza che finiscono allo stesso livello: la pendenza di equilibrio $S_b$ (0.61–0.99 $S_0$) è diversa dalle pendenze misurate dei rami, che si usano al volo;
+- dove il tirante bankfull si ferma a $D_c$ (sponde basse), tirante e larghezza sono misurati a livelli diversi e alla madre il trasporto è alla soglia di moto (legato alla domanda 2);
+- al volo il modulo morfodinamico agisce solo tramite $\psi$: il dislivello e la composizione dei rami calcolati a bankfull restano diagnostica (legato alla domanda 5). Nella sensitività conviene guardare se, nei nodi in cui il tirante bankfull non è limitato, le quote $\eta_i$ del nodo resterebbero sotto il pelo libero al volo.
+
 ## Altre domande
 
 **1. Classi delle stazioni GNSS per la validazione.**
