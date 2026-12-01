@@ -6,7 +6,7 @@ Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate.
 
 **9. Modifiche al metodo al nodo: da rivedere.**
 
-*Contesto.* Rispetto alla formulazione iniziale (§4.3 del documento di teoria) il trattamento delle biforcazioni nel modulo morfodinamico è cambiato in cinque punti: tirante bankfull della madre limitato dalle sponde e mai sotto il tirante critico; pendenza della madre $S_0$ da una retta sul pelo libero a monte del nodo; tirante per le larghezze dei rami calcolato con $S_0$; sistema del nodo nella forma BRT a 6 equazioni, con pendenza di equilibrio $S_b$ incognita e senza la chiusura $\eta_0=(\eta_1+\eta_2)/2$; ritorno al volo con il fondo dei rami dal moto uniforme (larghezza della maschera, pendenza del tratto) invece che dalla quota $\eta_i$ del nodo. Le domande 2, 4 e 5 riguardano singoli aspetti di queste modifiche.
+*Contesto.* Rispetto alla formulazione iniziale (§4.3 del documento di teoria) il trattamento delle biforcazioni nel modulo morfodinamico è cambiato in cinque punti: tirante bankfull della madre limitato dalle sponde e mai sotto il tirante critico; pendenza della madre $S_0$ da una retta sul pelo libero a monte del nodo; tirante per le larghezze dei rami calcolato con $S_0$; sistema del nodo nella forma BRT a 6 equazioni, con pendenza di equilibrio $S_b$ incognita e senza la chiusura $\eta_0=(\eta_1+\eta_2)/2$; ritorno al volo con il fondo dei rami dal moto uniforme (larghezza della maschera, pendenza del tratto) invece che dalla quota $\eta_i$ del nodo. Le domande 2 e 4 riguardano singoli aspetti di queste modifiche.
 
 La §9.1 del documento di teoria ([Modifiche al metodo](TeoriaMetodologica_moduli_idraulico_morfodinamico.md#91-modifiche-al-metodo)) contiene la figura aggiornata del nodo (`fig/nodi_new.png`, da confrontare con `fig/nodi.png` del §4.3) e una tabella che riassume, per ciascuna modifica, la formulazione iniziale, il metodo attuale nel codice e il motivo del cambiamento.
 
@@ -18,7 +18,7 @@ La 9 è qui in cima perché riguarda il metodo nel suo insieme e conviene legger
 
 - l'ipotesi BRT di rami di uguale lunghezza che finiscono allo stesso livello: la pendenza di equilibrio $S_b$ (0.57–1.00 $S_0$ nel run di riferimento del 20/11 sera; 0.61–0.99 nel run della §9.2) è diversa dalle pendenze misurate dei rami, che si usano al volo;
 - dove il tirante bankfull si ferma a $D_c$ (sponde basse), tirante e larghezza sono misurati a livelli diversi e alla madre il trasporto è alla soglia di moto (legato alla domanda 2);
-- al volo il modulo morfodinamico agisce solo tramite $\psi$: il dislivello e la composizione dei rami calcolati a bankfull restano diagnostica (legato alla domanda 5). Nella sensitività conviene guardare se, nei nodi in cui il tirante bankfull non è limitato, le quote $\eta_i$ del nodo resterebbero sotto il pelo libero al volo.
+- al volo il modulo morfodinamico agisce solo tramite $\psi$: il dislivello e la composizione dei rami calcolati a bankfull restano diagnostica. Questo risponde anche alla domanda sul ruolo del trasporto solido alla portata del volo (era la 5, tolta). Nella sensitività conviene guardare se, nei nodi in cui il tirante bankfull non è limitato, le quote $\eta_i$ del nodo resterebbero sotto il pelo libero al volo.
 
 *Verifica fatta (27/11).* Nel run di riferimento il tirante bankfull non è limitato in 2 nodi (104 e 1367): lì le quote $\eta_i$ restano sotto il pelo libero del volo, ma danno tiranti molto diversi tra i due rami (0.13 e 0.79 m al 104, 0.03 e 0.80 m al 1367) contro 0.23–0.44 m del modulo morfodinamico. Le quote sopra il pelo libero si hanno solo nei nodi con tirante limitato (242, 643, 1291; 582 al limite). Il dettaglio è nella §9.1 del documento di teoria.
 
@@ -33,11 +33,11 @@ La 9 è qui in cima perché riguarda il metodo nel suo insieme e conviene legger
 - (b) Nessuna classe: differenza tra i moduli in funzione della distanza dal nodo a monte (11 stazioni).
 - (c) Le quattro classi attuali, cioè canale singolo (37 stazioni), a valle di una biforcazione (5), a valle di una confluenza (1), altri tratti a canali multipli (5), riportate solo come descrizione: RMSE ed errore medio per classe, senza intervalli di confidenza né test statistici, perché con 1–5 stazioni non sarebbero significativi.
 
-**2. Coefficiente $`\theta^*_{BF}=1.62\,\theta^*_c`$ e sponde basse.**
+**2. Fonte del coefficiente $`\theta^*_{BF}=1.62\,\theta^*_c`$.**
 
 *Contesto.* Il tirante bankfull della madre è il tirante di Shields $`D_S=1.62\,\theta^*_c\Delta d_{50}/S_0`$, limitato dal livello di sfioro del transetto e mai sotto il tirante critico $`D_c=\theta^*_c\Delta d_{50}/S_0`$ (§9.1). Nel run del 18/11 sera il limite che decide è: tirante critico (sponde più basse di $D_c$) in 5 madri su 10, Shields pieno in 2, livello di sfioro in 3. La fonte del coefficiente 1.62 non è documentata; un riferimento possibile è Parker et al. (2007), che esprimono la geometria bankfull dei fiumi ghiaiosi a canale singolo tramite il rapporto tra Shields bankfull e Shields critico.
 
-*Domanda.* Da quale riferimento viene 1.62? Vale per un fiume ghiaioso a canali multipli come l'Orco, o conviene calibrare $`\theta^*_{BF}`$ sulle sezioni a canale singolo con sponde ben definite? Limitare il tirante con il livello di sfioro è un criterio accettabile?
+*Domanda.* Da quale riferimento viene 1.62?
 
 **3. Portata bankfull non coerente lungo la rete.**
 
@@ -50,12 +50,6 @@ La 9 è qui in cima perché riguarda il metodo nel suo insieme e conviene legger
 *Contesto.* Quando il nodo ha soluzioni asimmetriche, si adotta quella con $\psi$ più vicina a $\psi_{hyd}$, la quota di portata del ramo 1 nel modulo idraulico al volo (§9.1). Nei nodi 205, 584 e 645 nessuna soluzione è vicina: $\psi$ = 0.47 contro $\psi_{hyd}$ = 0.74; 0.51 contro 0.66; 0.46 contro 0.35.
 
 *Domanda.* $\psi_{hyd}$, che descrive la ripartizione a portata ordinaria, è un riferimento adeguato per scegliere tra equilibri che si formano a bankfull? Alternative possibili: scegliere la soluzione in cui il ramo più basso nel DTM è quello che porta più portata, oppure quella coerente con il ramo più largo nella maschera.
-
-**5. Ruolo del trasporto solido alla portata del volo.**
-
-*Contesto.* Il trasporto solido entra nel modulo morfodinamico alle condizioni bankfull: al nodo, il sistema BRT (moto uniforme nei rami, bilanci di cella e continuità solida per le classi fine e grossolana) fissa la ripartizione della portata $\psi$, i tiranti e la composizione dei rami. Poi si torna alla portata del volo (10.8 m³/s) per ricostruire il fondo: la portata del volo si ripartisce con la stessa $\psi$ e il tirante di ogni sezione si calcola con il moto uniforme. A questa portata i flussi solidi calcolati sono dell'ordine di 10⁻¹⁶–10⁻²¹ m³/s, cioè nulli, molto sotto la soglia di moto. Il trasporto solido determina quindi il fondo al volo solo attraverso $\psi$; le ripartizioni dei flussi solidi al volo, $\psi_x$, agiscono su quantità nulle.
-
-*Domanda.* È coerente con l'impostazione del metodo (configurazione del nodo formata a bankfull, ritorno al volo solo per la ripartizione della portata)? Va presentato così nel paper?
 
 **6. Dati ADCP: copertura dei transetti e peso nella validazione.**
 
@@ -88,21 +82,19 @@ Se (a): chi può fornire i dettagli della correzione 2019?
 
 **8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.**
 
-*Contesto.* Il run di riferimento è quello del 20/11 sera: 48 stazioni GNSS, RMSE 0.30 m, errore medio +0.22 m in entrambi i moduli. La proposta è di variare un parametro alla volta attorno ai valori di riferimento, tenendo fissi tutti gli altri, per circa 25 run in tutto. Per ogni run si guardano: RMSE ed errore medio di entrambi i moduli sull'insieme di stazioni della validazione principale (vedi domande 1 e 6); la differenza di RMSE tra modulo morfodinamico e idraulico; la quota di portata $\psi$ ai nodi e il numero di nodi asimmetrici; il P95 della mappa MM − HM.
+*Contesto.* Il run di riferimento è quello del 20/11 sera: 48 stazioni GNSS, RMSE 0.30 m, errore medio +0.22 m in entrambi i moduli. La proposta è di variare un parametro alla volta attorno ai valori di riferimento, tenendo fissi tutti gli altri, per circa 15 run in tutto. Per ogni run si guardano: RMSE ed errore medio di entrambi i moduli sull'insieme di stazioni della validazione principale (vedi domande 1 e 6); la differenza di RMSE tra modulo morfodinamico e idraulico; la quota di portata $\psi$ ai nodi e il numero di nodi asimmetrici; il P95 della mappa MM − HM.
 
 | Parametro | Riferimento | Valori proposti | Motivo |
 | --- | --- | --- | --- |
 | $n$ di Manning | 0.030 | 0.025, 0.035, 0.040 | intervallo tipico dei fiumi ghiaiosi; il valore non è calibrato |
-| Portata del volo | 10.76 m³/s | ±10% (9.7, 11.8) | incertezza della scala di deflusso |
 | Passo tra le sezioni `dx` | 10 m | 5, 20 m | discretizzazione |
 | Soglia dei salti isolati `glitch_tol` | 0.20 m | 0.10, 0.30 m | pre-processing di $z_{DTM}$ |
-| $`\theta^*_{BF}/\theta^*_c`$ (`bankfull_factor`) | 1.62 | 1.2, 2.0 | fonte non documentata (domanda 2) |
-| $`\theta^*_c`$ | 0.030 | 0.045 | soglia di moto |
-| Coefficiente di Ikeda $r$ | 0.65 | 0.4, 0.9 | flusso laterale al nodo |
 | Lunghezza delle celle $\alpha$ | 4 | 2, 6 | modello a due celle |
 | Larghezza al nodo | bankfull dal DTM | maschera al volo | già provato il 18/11 (§9.3) |
 | Finestra della pendenza al nodo `L_node` | 400 m | 200, 800 m | pendenza ai nodi |
 | Soglia minima della pendenza al nodo `S_floor_prctile` | 0.05 | 0.10 | comprende il nodo di testa 13 (deciso il 20/11: soglia minima, dichiarata come limite) |
 | Regola di scelta della soluzione | più vicina a $\psi_{hyd}$ | alternative della domanda 4 | equilibri multipli |
 
-*Domanda.* Approvi parametri, intervalli e metriche? Ci sono parametri da aggiungere o da togliere? Basta variare un parametro alla volta, oppure servono combinazioni (per esempio $n$ insieme alla portata, che agiscono entrambe sul tirante)?
+Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.62`$ e $`\theta^*_c=0.03`$ (valori di letteratura), il coefficiente di Ikeda $r=0.65$ (letteratura) e la portata del volo (10.76 m³/s, portata giornaliera misurata).
+
+*Domanda.* Approvi parametri, intervalli e metriche? Ci sono parametri da aggiungere o da togliere? Basta variare un parametro alla volta, oppure servono combinazioni?
