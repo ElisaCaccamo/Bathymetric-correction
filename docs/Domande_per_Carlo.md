@@ -1,6 +1,6 @@
 # Domande per Carlo
 
-Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima le domande ancora aperte, poi quelle con risposta (di Carlo, o che ci siamo date da sole, "Risposta Elisa").
+Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima le domande ancora aperte, poi quelle con risposta (riviste il 30/11) (di Carlo, o che ci siamo date da sole, "Risposta Elisa").
 
 ## Domande aperte
 
@@ -31,25 +31,6 @@ Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima 
 - (b) Nessun confronto in questo paper: il multi-temporale resta uno sviluppo futuro, citato nelle conclusioni.
 
 Se (a): chi può fornire i dettagli della correzione 2019?
-
-**8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.**
-
-*Contesto.* Il run di riferimento è quello del 20/11 sera: 48 stazioni GNSS, RMSE 0.30 m, errore medio +0.22 m in entrambi i moduli. La proposta è di variare un parametro alla volta attorno ai valori di riferimento, tenendo fissi tutti gli altri, per circa 15 run in tutto. Per ogni run si guardano: RMSE ed errore medio di entrambi i moduli su tutte le stazioni (GNSS e ADCP diradati, domanda 6) e sul gruppo delle stazioni nei tratti a canali multipli (domanda 1); la differenza di RMSE tra modulo morfodinamico e idraulico; la quota di portata $\psi$ ai nodi e il numero di nodi asimmetrici; il P95 della mappa MM − HM.
-
-| Parametro | Riferimento | Valori proposti | Motivo |
-| --- | --- | --- | --- |
-| $n$ di Manning | 0.030 | 0.025, 0.035, 0.040 | intervallo tipico dei fiumi ghiaiosi; il valore non è calibrato |
-| Passo tra le sezioni `dx` | 10 m | 5, 20 m | discretizzazione |
-| Soglia dei salti isolati `glitch_tol` | 0.20 m | 0.10, 0.30 m | pre-processing di $z_{DTM}$ |
-| Lunghezza delle celle $\alpha$ | 4 | 2, 6 | modello a due celle |
-| Larghezza al nodo | bankfull dal DTM | maschera al volo | già provato il 18/11 (§9.3) |
-| Finestra della pendenza al nodo `L_node` | 400 m | 200, 800 m | pendenza ai nodi |
-| Soglia minima della pendenza al nodo `S_floor_prctile` | 0.05 | 0.10 | comprende il nodo di testa 13 (deciso il 20/11: soglia minima, dichiarata come limite) |
-| Regola di scelta della soluzione | più vicina a $\psi_{hyd}$ | alternative della domanda 4 | equilibri multipli |
-
-Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.62`$ e $`\theta^*_c=0.03`$ (valori di letteratura), il coefficiente di Ikeda $r=0.65$ (letteratura) e la portata del volo (10.76 m³/s, portata giornaliera misurata).
-
-*Domanda.* Approvi parametri, intervalli e metriche? Ci sono parametri da aggiungere o da togliere? Basta variare un parametro alla volta, oppure servono combinazioni?
 
 ## Domande con risposta
 
@@ -112,3 +93,24 @@ La §9.1 del documento di teoria ([Modifiche al metodo](TeoriaMetodologica_modul
 E per il peso: diradare i punti ADCP a una spaziatura simile a quella dei GNSS (circa 1.5 m), dare lo stesso peso a ogni stazione nelle statistiche, oppure tenere tutti i punti?
 
 *Risposta Elisa.* Opzione (a): gli ADCP restano nella validazione insieme alle sezioni GNSS, con la media di stazione, come misure dirette di due tipi; nel paper si dichiara l'effetto della copertura. Esclusa la (c). Per il peso: punti ADCP diradati a circa 1.5 m, la spaziatura dei GNSS (`adcp_min_spacing = 1.5` nel config). Il diradamento conserva tutta la lunghezza dei transetti e passa da 1024 a 128 punti (9–25 per transetto): i transetti pesano nelle statistiche più o meno come una sezione GNSS, invece di 5–6. Il valore degli ADCP resta nella copertura: misurano le parti profonde dove non si poteva guadare, con quote che concordano con il GNSS entro 4–9 cm. La densità oltre 1.5 m non aggiunge informazione al confronto, che usa la media di stazione.
+
+**8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.**
+
+*Contesto.* Il run di riferimento è quello del 20/11 sera: 48 stazioni GNSS, RMSE 0.30 m, errore medio +0.22 m in entrambi i moduli. La proposta è di variare un parametro alla volta attorno ai valori di riferimento, tenendo fissi tutti gli altri, per circa 15 run in tutto. Per ogni run si guardano: RMSE ed errore medio di entrambi i moduli su tutte le stazioni (GNSS e ADCP diradati, domanda 6) e sul gruppo delle stazioni nei tratti a canali multipli (domanda 1); la differenza di RMSE tra modulo morfodinamico e idraulico; la quota di portata $\psi$ ai nodi e il numero di nodi asimmetrici; il P95 della mappa MM − HM.
+
+| Parametro | Riferimento | Valori proposti | Motivo |
+| --- | --- | --- | --- |
+| $n$ di Manning | 0.030 | 0.025, 0.035, 0.040 | intervallo tipico dei fiumi ghiaiosi; il valore non è calibrato |
+| Passo tra le sezioni `dx` | 10 m | 5, 20 m | discretizzazione |
+| Soglia dei salti isolati `glitch_tol` | 0.20 m | 0.10, 0.30 m | pre-processing di $z_{DTM}$ |
+| Lunghezza delle celle $\alpha$ | 4 | 2, 6 | modello a due celle |
+| Larghezza al nodo | bankfull dal DTM | maschera al volo | già provato il 18/11 (§9.3) |
+| Finestra della pendenza al nodo `L_node` | 400 m | 200, 800 m | pendenza ai nodi |
+| Soglia minima della pendenza al nodo `S_floor_prctile` | 0.05 | 0.10 | comprende il nodo di testa 13 (deciso il 20/11: soglia minima, dichiarata come limite) |
+| Regola di scelta della soluzione | più vicina a $\psi_{hyd}$ | alternative della domanda 4 | equilibri multipli |
+
+Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.62`$ e $`\theta^*_c=0.03`$ (valori di letteratura), il coefficiente di Ikeda $r=0.65$ (letteratura) e la portata del volo (10.76 m³/s, portata giornaliera misurata).
+
+*Domanda.* Basta variare un parametro alla volta, oppure servono combinazioni?
+
+*Risposta Elisa.* Per ora la sensitività si fa così: i parametri e i valori della tabella, un parametro alla volta attorno al run di riferimento, senza combinazioni di parametri.

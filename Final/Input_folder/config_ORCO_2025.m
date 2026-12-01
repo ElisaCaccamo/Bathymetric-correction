@@ -52,7 +52,7 @@ glitch_tol = 0.20;          % [m]
 %% Validation (field points: GNSS cross-sections by wading + ADCP transects)
 % Each ADCP transect is a station (a01, a02, ...) treated like a GNSS cross-section.
 % Minimum distance [m] between kept ADCP points along a transect; 0 = all the
-% points. 1.5 m = spacing of the GNSS points (decision 27/11/2026, question 6 in
+% points. 1.5 m = spacing of the GNSS points (decision 30/11/2026, question 6 in
 % Domande_per_Carlo.md): the ADCP records a point every 0.1-0.3 m, so with all
 % the points the 8 transects would be 51% of the points of the validation. The
 % thinning keeps the whole length of each transect (1024 -> 128 points, 9-25

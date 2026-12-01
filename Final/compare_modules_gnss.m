@@ -150,7 +150,7 @@ for c = 1:numel(class_order)
 end
 % all the multi-thread types together (below a bifurcation, below a
 % confluence, other multi-thread): main group for the MM - HM comparison
-% (decision 27/11/2026). In the single channel the two modules have the same
+% (decision 30/11/2026). In the single channel the two modules have the same
 % discharge and bed by construction; the four types are only descriptive.
 in_mt = ~ismember(cls, {'single channel','no flow'});
 if any(in_mt)
