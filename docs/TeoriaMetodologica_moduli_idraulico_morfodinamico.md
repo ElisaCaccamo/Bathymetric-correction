@@ -10,6 +10,8 @@
 
 Resoconto breve per giornata, dal più recente. Il dettaglio è nella §9; i punti aperti sono nella tabella della §9.4.
 
+**27/11/2026, baseline semplice senza rete (§9.15).** Implementata la baseline proposta il 20/11 (punto 20 della §9.4): un solo tirante di moto uniforme per tutta l'area bagnata, $h_0=(Qn/(W\sqrt{S}))^{3/5}$, con $W$ = area bagnata / lunghezza dell'asse della valle e $S$ dalla retta del pelo libero lungo lo stesso asse; fondo = DTM grezzo − $h_0$. Nuova funzione `Final/baseline_uniform_depth.m`, chiamata da `ModuleComparison.m` (sezione 6), con le stesse stazioni e le stesse statistiche del confronto tra i moduli. Il codice di pre-processing e dei due moduli non cambia: basta rilanciare `ModuleComparison`. Risultati al prossimo run.
+
 **26/11/2026, risposta di Carlo alla domanda 9.** Le cinque modifiche al metodo al nodo della §9.1 sono accettate senza cambiamenti prima dell'analisi di sensitività: pendenza della madre $S_0$ dalla retta sul pelo libero entro 400 m a monte; tirante bankfull limitato dalle sponde e mai sotto il tirante critico; larghezze dei rami al tirante di Shields calcolato con $S_0$; sistema del nodo in forma BRT a 6 equazioni con $S_b$ incognita; ritorno al volo con il moto uniforme nei rami. Da dichiarare nel paper (vedi la risposta in `docs/Domande_per_Carlo.md`):
 
 - rami di uguale lunghezza che finiscono allo stesso livello (ipotesi BRT): la pendenza di equilibrio $S_b$ (0.61–0.99 $S_0$) è diversa dalle pendenze misurate dei rami usate al volo;
@@ -719,7 +721,7 @@ Questa tabella è l'elenco aggiornato di tutti i punti ancora aperti dei due mod
 | 17 | **Anomalie minori di figure e log** (run del 19/11): nomi delle sottostazioni resi come pedici TeX, titoli "GNSS" anche con gli ADCP, tabella diagnostica dei tratti che scriveva "apply smoothing" per tutti | **chiuso il 20/11/2026**: verificato nel run del 20/11 (trattino, "in situ", niente pedici, tabella diagnostica coerente) | — |
 | 18 | **Portata del volo** (§9.12): livello a San Benigno 0.97 m il 17/03/2025; con la scala 2023 corrisponde a 23.4 m³/s, mentre il config usa 10.8 m³/s (fonte non annotata) e un livello di 0.695 m ricavato con una regressione lineare sulla scala | **chiuso il 20/11/2026** (§9.12): 10.76 m³/s, portata giornaliera ARPA del 17/03/2025, coerente con 0.97 m e la scala valida dal 01/01 al 16/04/2025 (10.9 m³/s); la scala 2023 non vale per il 2025 | — |
 | 19 | **Fine del tratto 0 al nodo 15** (§9.13): il pelo libero è quasi piatto (260.03–260.13 m) e risale a 260.26, 261.36, 261.36 m nelle ultime tre sezioni; la regola corregge solo la 14. Il tratto 0 ha pendenza minima in tutto il modulo idraulico e il nodo 15 ricava $S_0$ allargando la finestra | in chiusura. **20/11:** la maschera del tratto 0 finisce sull'ombra del ponte stradale (confermato da Elisa); i tratti 1 e 2 cominciano a valle del ponte. **Run del 20/11 sera (§9.14):** maschera accorciata, risalita sparita, pendenza del tratto 0 = 2.0·10⁻⁴; biforcazione 0 → 1, 2 forzata nel config. **Chiuso il 20/11**; resta il punto 21 | requisito della segmentazione: niente ponti o strutture dentro le maschere |
-| 20 | **Baseline semplice** (proposta del 20/11/2026): oggi l'unico confronto è con il DTM grezzo | proposta | DTM grezzo meno un tirante uniforme da Manning con la portata totale, senza rete e senza nodi; validata con le stesse stazioni e gli stessi intervalli. Mostra quanto contano la rete e la ripartizione ai nodi (PaperBAT, attività 2) |
+| 20 | **Baseline semplice** (proposta del 20/11/2026): oggi l'unico confronto è con il DTM grezzo | **implementata il 27/11/2026** (§9.15): `baseline_uniform_depth.m`, chiamata da `ModuleComparison.m` | far girare `ModuleComparison` e riportare i risultati nella §9.15; nel paper è la baseline della validazione (PaperBAT, attività 2) |
 | 21 | **$S_0$ al nodo 13 (ex 15), testa della rete** (§9.14): la finestra a monte copre solo il tratto 0 accorciato (114 m, pendenza 2.0·10⁻⁴), e $S_0$ è alzata alla soglia minima 1.22·10⁻³. Il nodo diventa bilanciato ($\psi$ = 0.73 contro 0.82), $D_0$ = 2.53 m. Nessuna stazione nei tratti 0–3 | **Deciso il 20/11 (Elisa): opzione (a).** Si tiene la soglia minima, nessuna modifica al codice e nessun nuovo run; il limite dei nodi di testa è dichiarato nel paper. **Chiuso** | `S_floor_prctile` e `L_node` nella sensitività (domanda 8 a Carlo) |
 
 ### 9.5 Validazione GNSS: modulo idraulico e modulo morfodinamico
@@ -1116,6 +1118,31 @@ Il nodo è la testa della rete: la finestra a monte si ferma all'inizio del trat
 
 **Conclusioni.** Punti 8 e 19 chiusi. Punto 21 deciso il 20/11: al nodo di testa si tiene la soglia minima di $S_0$, dichiarata come limite (nessuna modifica, nessun nuovo run). Piano della sensitività proposto a Carlo (domanda 8). Il run della sera sostituisce quello del 20/11 come riferimento per la sensitività.
 
+### 9.15 Baseline semplice senza rete (27/11/2026)
+
+**Scopo.** Il metodo ricostruisce il fondo con una rete di tratti: topologia, portata ripartita alle biforcazioni e sommata alle confluenze, sistema del nodo nel modulo morfodinamico. Per mostrare quanto conta la rete serve un riferimento che usi gli stessi dati (DTM grezzo, maschera bagnata del volo, portata $Q$, scabrezza $n$) ma nessuna di queste parti. Il confronto con il solo DTM grezzo non basta: dice quanto vale correggere, non quanto vale correggere con la rete.
+
+**Definizione.** Tutto il fiume è trattato come un unico canale rettangolare largo in moto uniforme, con la portata totale del volo:
+
+```math
+h_0=\left(\frac{Q\,n}{W\sqrt{S}}\right)^{3/5},\qquad W=\frac{A_{wet}}{L},\qquad \eta=z_{DTM}-h_0
+```
+
+- $Q$ = 10.76 m³/s e $n$ = 0.03, gli stessi del modulo idraulico.
+- $A_{wet}$: area della maschera bagnata del volo (`wetarea_file`), tutti i pixel bagnati, compresi quelli dei tratti senza portata.
+- $L$: lunghezza dell'asse della valle. Si misura lungo il percorso principale della rete, dalla testa all'uscita, seguendo a ogni biforcazione il ramo con la portata maggiore. La rete serve solo a misurare questa lunghezza, non a calcolare il tirante.
+- $S$: pendenza della retta ai minimi quadrati del pelo libero $z_{DTM}$ lungo lo stesso asse.
+- $W=A_{wet}/L$ è quindi la larghezza bagnata media di tutti i canali insieme.
+- Fondo: in ogni pixel bagnato, DTM grezzo − $h_0$. Nei pixel bagnati il DTM grezzo è il pelo libero al volo.
+
+**Validazione.** Stessi punti, stazioni, convenzione dei residui e intervalli del confronto tra i moduli (§9.5): residuo = DTM nel punto − media in situ della stazione, solo i punti validi dentro l'area corretta di entrambi i moduli, bootstrap delle stazioni. Il residuo della baseline è quello del DTM grezzo meno $h_0$. Per ogni gruppo di stazioni si calcolano RMSE ed errore medio di DTM grezzo, baseline, modulo idraulico e morfodinamico; la riduzione dell'RMSE della baseline rispetto al DTM grezzo e la differenza baseline − modulo idraulico, con intervallo appaiato; il test del segno modulo idraulico contro baseline, con i pareggi entro 1 mm.
+
+**Implementazione.** `Final/baseline_uniform_depth.m`, chiamata dalla sezione 6 di `ModuleComparison.m`. Output in `Output_folder/04_Validation/ModuleComparison`: `GNSS_baseline_parameters.csv` ($h_0$, $W$, $L$, $S$, $A_{wet}$), `GNSS_baseline_groups.csv` (statistiche per gruppo), `GNSS_baseline_stations.csv` (per stazione); tabella riassuntiva nel log del confronto.
+
+**Cosa ci si aspetta.** La baseline dovrebbe migliorare il DTM grezzo ma meno del modulo idraulico: con un tirante unico sottostima la profondità nei rami stretti e profondi e la sovrastima nelle zone larghe e poco profonde. La differenza baseline − modulo idraulico è la misura del contributo della rete.
+
+**Risultati.** Da riportare dopo il prossimo run di `ModuleComparison` (pre-processing e moduli non cambiano).
+
 ---
 
 ## Registro modifiche
@@ -1152,3 +1179,4 @@ Il nodo è la testa della rete: la finestra a monte si ferma all'inizio del trat
 | 20/11/2026 | Stato del 20/11. Codice: sottostazioni `sNNN-tCC`, titoli ed etichette "in situ", tabella diagnostica dei tratti sospetti su $z_{DTM}$ grezza. §9.10: anomalie minori corrette e valutazione del lisciamento (tabella dei tratti). §9.4: punto 8 (prossimo passo), nuovo punto 17. |
 | 19/11/2026 | Run del 19/11 con la correzione del nodata, gli ADCP e le sottostazioni: nuova §9.10; "Stato del lavoro" del 19/11 (run); §9.9, copertura dei transetti ADCP (soprattutto le parti profonde, non guadabili); §9.6, esito della correzione. §9.4: chiuso il punto 14, aggiornati 1, 4, 5, 8, 9, 10, 11, 12, 13. Resoconto completo in `Final/Output_folder/RESOCONTO.md`. |
 | 26/11/2026 | Risposta di Carlo alla domanda 9: modifiche al nodo della §9.1 accettate; nota di approvazione nella §9.1 e "Stato del lavoro" del 26/11. |
+| 27/11/2026 | Baseline semplice senza rete: nuova §9.15 (definizione, validazione, implementazione in `baseline_uniform_depth.m` chiamata da `ModuleComparison.m`); §9.4 punto 20; "Stato del lavoro" del 27/11. |
