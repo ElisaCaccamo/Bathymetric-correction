@@ -8,8 +8,9 @@ function [Tgroup, Tst] = compare_modules_gnss(T_hm, T_mm, S, all_centerlines, ou
 %   e = DTM sampled at the point - mean GNSS elevation of its cross-section
 % Only the valid points inside the corrected area are used.
 %
-% STATISTICS (one row per group: each reach type, all stations, and the same
-% groups without the stations in opts.exclude)
+% STATISTICS (one row per group: each reach type, all the multi-thread types
+% together, all stations, and the same groups without the stations in
+% opts.exclude)
 %
 % Why the intervals resample STATIONS. All the points of a GNSS cross-section
 % (station) are compared with the same reference elevation, the station mean,
@@ -145,6 +146,18 @@ for c = 1:numel(class_order)
     if any(in_c & excl)
         gname{end+1} = [class_order{c} ' without ' strjoin(opts.exclude(:)', ', ')]; %#ok<AGROW>
         gsel{end+1}  = in_c & ~excl; %#ok<AGROW>
+    end
+end
+% all the multi-thread types together (below a bifurcation, below a
+% confluence, other multi-thread): main group for the MM - HM comparison
+% (decision 27/11/2026). In the single channel the two modules have the same
+% discharge and bed by construction; the four types are only descriptive.
+in_mt = ~ismember(cls, {'single channel','no flow'});
+if any(in_mt)
+    gname{end+1} = 'multi-thread (all types)';  gsel{end+1} = in_mt;
+    if any(in_mt & excl)
+        gname{end+1} = ['multi-thread (all types) without ' strjoin(opts.exclude(:)', ', ')];
+        gsel{end+1}  = in_mt & ~excl;
     end
 end
 gname{end+1} = 'all stations';  gsel{end+1} = true(ns,1);

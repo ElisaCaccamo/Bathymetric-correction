@@ -30,7 +30,8 @@ function [Tgroup, Tst, info] = baseline_uniform_depth(T_hm, T_mm, S, mask_wet, R
 % is simply e_raw - h0.
 %
 % OUTPUTS (out_dir)
-%   GNSS_baseline_groups.csv    one row per group (reach types, all stations,
+%   GNSS_baseline_groups.csv    one row per group (reach types, all multi-thread
+%                               types together, all stations,
 %                               all without opts.exclude): RMSE and ME of raw
 %                               DTM, baseline, HM, MM; station-bootstrap 95%
 %                               intervals; paired RMSE differences raw - baseline
@@ -148,6 +149,18 @@ gname = {};  gsel = {};
 for c = 1:numel(class_order)
     gname{end+1} = class_order{c};  gsel{end+1} = strcmp(cls, class_order{c}); %#ok<AGROW>
 end
+% all the multi-thread types together (below a bifurcation, below a
+% confluence, other multi-thread): main group for the MM - HM comparison
+% (decision 27/11/2026). In the single channel the two modules have the same
+% discharge and bed by construction; the four types are only descriptive.
+in_mt = ~ismember(cls, {'single channel','no flow'});
+if any(in_mt)
+    gname{end+1} = 'multi-thread (all types)';  gsel{end+1} = in_mt;
+    if any(in_mt & excl)
+        gname{end+1} = ['multi-thread (all types) without ' strjoin(opts.exclude(:)', ', ')];
+        gsel{end+1}  = in_mt & ~excl;
+    end
+end
 gname{end+1} = 'all stations';  gsel{end+1} = true(ns,1);
 if any(excl)
     gname{end+1} = ['all without ' strjoin(opts.exclude(:)', ', ')];
@@ -182,11 +195,11 @@ Tgroup = array2table(R, 'VariableNames', vn);
 Tgroup.group = gname(:);
 
 fprintf('Comparison raw / simple baseline / hydraulic (HM) / morphodynamic (MM), 95%% station-bootstrap intervals\n');
-fprintf('%-34s %3s %4s | %-6s | %-28s | %-6s | %-6s | %-24s | %-24s | %s\n', 'group', 'st', 'pts', 'raw', ...
+fprintf('%-38s %3s %4s | %-6s | %-28s | %-6s | %-6s | %-24s | %-24s | %s\n', 'group', 'st', 'pts', 'raw', ...
     'baseline [interval] ME', 'HM', 'MM', 'raw - baseline', 'baseline - HM', 'closer: HM / baseline / ties, sign test');
 for g = 1:ng
     r = R(g,:);
-    fprintf('%-34s %3d %4d | %.2f | %.2f [%.2f-%.2f] ME %+.2f | %.2f | %.2f | %+.3f [%+.3f, %+.3f] | %+.3f [%+.3f, %+.3f] | %d / %d / %d  p=%.2g\n', ...
+    fprintf('%-38s %3d %4d | %.2f | %.2f [%.2f-%.2f] ME %+.2f | %.2f | %.2f | %+.3f [%+.3f, %+.3f] | %+.3f [%+.3f, %+.3f] | %d / %d / %d  p=%.2g\n', ...
         gname{g}, r(1), r(2), r(3), r(4), r(11), r(12), r(8), r(5), r(6), r(15), r(16), r(17), r(18), r(19), r(20), ...
         r(21), r(22), r(23), r(24));
 end

@@ -1,37 +1,8 @@
 # Domande per Carlo
 
-Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate.
+Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima le domande ancora aperte, poi quelle con risposta (di Carlo, o che ci siamo date da sole, "Risposta Elisa").
 
-## Da guardare per prima
-
-**9. Modifiche al metodo al nodo: da rivedere.**
-
-*Contesto.* Rispetto alla formulazione iniziale (§4.3 del documento di teoria) il trattamento delle biforcazioni nel modulo morfodinamico è cambiato in cinque punti: tirante bankfull della madre limitato dalle sponde e mai sotto il tirante critico; pendenza della madre $S_0$ da una retta sul pelo libero a monte del nodo; tirante per le larghezze dei rami calcolato con $S_0$; sistema del nodo nella forma BRT a 6 equazioni, con pendenza di equilibrio $S_b$ incognita e senza la chiusura $\eta_0=(\eta_1+\eta_2)/2$; ritorno al volo con il fondo dei rami dal moto uniforme (larghezza della maschera, pendenza del tratto) invece che dalla quota $\eta_i$ del nodo. Le domande 2 e 4 riguardano singoli aspetti di queste modifiche.
-
-La §9.1 del documento di teoria ([Modifiche al metodo](TeoriaMetodologica_moduli_idraulico_morfodinamico.md#91-modifiche-al-metodo)) contiene la figura aggiornata del nodo (`fig/nodi_new.png`, da confrontare con `fig/nodi.png` del §4.3) e una tabella che riassume, per ciascuna modifica, la formulazione iniziale, il metodo attuale nel codice e il motivo del cambiamento.
-
-*Domanda.* Le modifiche sono coerenti con l'impostazione del metodo e con BRT / Ragno et al. (2023)? C'è qualcosa che cambieresti prima dell'analisi di sensitività?
-
-La 9 è qui in cima perché riguarda il metodo nel suo insieme e conviene leggerla prima delle altre.
-
-*Risposta di Carlo.* Le cinque modifiche sono accettate così come sono, senza cambiamenti prima dell'analisi di sensitività. Il sistema BRT a 6 equazioni con $S_b$ incognita sostituisce correttamente la vecchia chiusura $\eta_0=(\eta_1+\eta_2)/2$, che non conteneva il moto uniforme nei rami. Nel paper vanno dichiarati:
-
-- l'ipotesi BRT di rami di uguale lunghezza che finiscono allo stesso livello: la pendenza di equilibrio $S_b$ (0.57–1.00 $S_0$ nel run di riferimento del 20/11 sera; 0.61–0.99 nel run della §9.2) è diversa dalle pendenze misurate dei rami, che si usano al volo;
-- dove il tirante bankfull si ferma a $D_c$ (sponde basse), tirante e larghezza sono misurati a livelli diversi e alla madre il trasporto è alla soglia di moto (legato alla domanda 2);
-- al volo il modulo morfodinamico agisce solo tramite $\psi$: il dislivello e la composizione dei rami calcolati a bankfull restano diagnostica. Questo risponde anche alla domanda sul ruolo del trasporto solido alla portata del volo (era la 5, tolta). Nella sensitività conviene guardare se, nei nodi in cui il tirante bankfull non è limitato, le quote $\eta_i$ del nodo resterebbero sotto il pelo libero al volo.
-
-*Verifica fatta (27/11).* Nel run di riferimento il tirante bankfull non è limitato in 2 nodi (104 e 1367): lì le quote $\eta_i$ restano sotto il pelo libero del volo, ma danno tiranti molto diversi tra i due rami (0.13 e 0.79 m al 104, 0.03 e 0.80 m al 1367) contro 0.23–0.44 m del modulo morfodinamico. Le quote sopra il pelo libero si hanno solo nei nodi con tirante limitato (242, 643, 1291; 582 al limite). Il dettaglio è nella §9.1 del documento di teoria.
-
-## Altre domande
-
-**1. Classi delle stazioni GNSS per la validazione.**
-
-*Contesto.* Una delle sotto-domande del paper è dove il modulo morfodinamico migliora quello idraulico: nel canale singolo, a valle delle biforcazioni o a valle delle confluenze. Per rispondere, ognuna delle 48 stazioni GNSS (sezioni trasversali misurate) viene assegnata a un tipo di tratto, ricavato dalla topologia della rete. Con la rete corretta le stazioni sono: 37 nel canale singolo, 5 a valle di una biforcazione, 1 a valle di una confluenza, 5 in altri tratti a canali multipli. Nel canale singolo i due moduli hanno la stessa portata e lo stesso fondo, quindi lo stesso errore per costruzione: il confronto tra i moduli si gioca solo sulle altre 11 stazioni, e con 5, 1 e 5 stazioni per classe gli intervalli di confidenza sono molto larghi (per esempio RMSE 0.09–0.60 m negli altri tratti a canali multipli).
-
-*Domanda.* Come conviene raggruppare le stazioni per il confronto tra i moduli?
-- (a) Due classi: canale singolo (37) contro canali multipli (11).
-- (b) Nessuna classe: differenza tra i moduli in funzione della distanza dal nodo a monte (11 stazioni).
-- (c) Le quattro classi attuali, cioè canale singolo (37 stazioni), a valle di una biforcazione (5), a valle di una confluenza (1), altri tratti a canali multipli (5), riportate solo come descrizione: RMSE ed errore medio per classe, senza intervalli di confidenza né test statistici, perché con 1–5 stazioni non sarebbero significativi.
+## Domande aperte
 
 **2. Fonte del coefficiente $`\theta^*_{BF}=1.62\,\theta^*_c`$.**
 
@@ -50,6 +21,76 @@ La 9 è qui in cima perché riguarda il metodo nel suo insieme e conviene legger
 *Contesto.* Quando il nodo ha soluzioni asimmetriche, si adotta quella con $\psi$ più vicina a $\psi_{hyd}$, la quota di portata del ramo 1 nel modulo idraulico al volo (§9.1). Nei nodi 205, 584 e 645 nessuna soluzione è vicina: $\psi$ = 0.47 contro $\psi_{hyd}$ = 0.74; 0.51 contro 0.66; 0.46 contro 0.35.
 
 *Domanda.* $\psi_{hyd}$, che descrive la ripartizione a portata ordinaria, è un riferimento adeguato per scegliere tra equilibri che si formano a bankfull? Alternative possibili: scegliere la soluzione in cui il ramo più basso nel DTM è quello che porta più portata, oppure quella coerente con il ramo più largo nella maschera.
+
+**7. Volo 2019 e DTM corretto del 2019 nel paper.**
+
+*Contesto.* Il lavoro usa il LiDAR 2025 (volo del 17/03/2025). Esiste anche un DTM del 2019 con la batimetria già corretta da altri autori. La correzione dovrebbe essere basata sulla stessa teoria del modulo idraulico (moto uniforme), ma i dettagli non sono ancora documentati: portata al volo, scabrezza, sezioni, ripartizione ai nodi, validazione. L'idea è usarlo solo per un breve paragrafo qualitativo: evoluzione dell'alveo tra il 2019 e il 2025 e dimostrazione delle potenzialità del metodo applicato a più anni. Non sarebbe una baseline.
+
+*Domanda.* Il volo 2019 e il suo DTM corretto entrano nel paper? Se sì, come:
+- (a) Solo il paragrafo qualitativo, con il DoD 2025 − 2019 e i limiti dichiarati (correzioni fatte da autori diversi).
+- (b) Nessun confronto in questo paper: il multi-temporale resta uno sviluppo futuro, citato nelle conclusioni.
+
+Se (a): chi può fornire i dettagli della correzione 2019?
+
+**8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.**
+
+*Contesto.* Il run di riferimento è quello del 20/11 sera: 48 stazioni GNSS, RMSE 0.30 m, errore medio +0.22 m in entrambi i moduli. La proposta è di variare un parametro alla volta attorno ai valori di riferimento, tenendo fissi tutti gli altri, per circa 15 run in tutto. Per ogni run si guardano: RMSE ed errore medio di entrambi i moduli su tutte le stazioni (GNSS e ADCP diradati, domanda 6) e sul gruppo delle stazioni nei tratti a canali multipli (domanda 1); la differenza di RMSE tra modulo morfodinamico e idraulico; la quota di portata $\psi$ ai nodi e il numero di nodi asimmetrici; il P95 della mappa MM − HM.
+
+| Parametro | Riferimento | Valori proposti | Motivo |
+| --- | --- | --- | --- |
+| $n$ di Manning | 0.030 | 0.025, 0.035, 0.040 | intervallo tipico dei fiumi ghiaiosi; il valore non è calibrato |
+| Passo tra le sezioni `dx` | 10 m | 5, 20 m | discretizzazione |
+| Soglia dei salti isolati `glitch_tol` | 0.20 m | 0.10, 0.30 m | pre-processing di $z_{DTM}$ |
+| Lunghezza delle celle $\alpha$ | 4 | 2, 6 | modello a due celle |
+| Larghezza al nodo | bankfull dal DTM | maschera al volo | già provato il 18/11 (§9.3) |
+| Finestra della pendenza al nodo `L_node` | 400 m | 200, 800 m | pendenza ai nodi |
+| Soglia minima della pendenza al nodo `S_floor_prctile` | 0.05 | 0.10 | comprende il nodo di testa 13 (deciso il 20/11: soglia minima, dichiarata come limite) |
+| Regola di scelta della soluzione | più vicina a $\psi_{hyd}$ | alternative della domanda 4 | equilibri multipli |
+
+Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.62`$ e $`\theta^*_c=0.03`$ (valori di letteratura), il coefficiente di Ikeda $r=0.65$ (letteratura) e la portata del volo (10.76 m³/s, portata giornaliera misurata).
+
+*Domanda.* Approvi parametri, intervalli e metriche? Ci sono parametri da aggiungere o da togliere? Basta variare un parametro alla volta, oppure servono combinazioni?
+
+## Domande con risposta
+
+**9. Modifiche al metodo al nodo: da rivedere.**
+
+*Contesto.* Rispetto alla formulazione iniziale (§4.3 del documento di teoria) il trattamento delle biforcazioni nel modulo morfodinamico è cambiato in cinque punti: tirante bankfull della madre limitato dalle sponde e mai sotto il tirante critico; pendenza della madre $S_0$ da una retta sul pelo libero a monte del nodo; tirante per le larghezze dei rami calcolato con $S_0$; sistema del nodo nella forma BRT a 6 equazioni, con pendenza di equilibrio $S_b$ incognita e senza la chiusura $\eta_0=(\eta_1+\eta_2)/2$; ritorno al volo con il fondo dei rami dal moto uniforme (larghezza della maschera, pendenza del tratto) invece che dalla quota $\eta_i$ del nodo. Le domande 2 e 4 riguardano singoli aspetti di queste modifiche.
+
+La §9.1 del documento di teoria ([Modifiche al metodo](TeoriaMetodologica_moduli_idraulico_morfodinamico.md#91-modifiche-al-metodo)) contiene la figura aggiornata del nodo (`fig/nodi_new.png`, da confrontare con `fig/nodi.png` del §4.3) e una tabella che riassume, per ciascuna modifica, la formulazione iniziale, il metodo attuale nel codice e il motivo del cambiamento.
+
+*Domanda.* Le modifiche sono coerenti con l'impostazione del metodo e con BRT / Ragno et al. (2023)? C'è qualcosa che cambieresti prima dell'analisi di sensitività?
+
+*Risposta di Carlo.* Le cinque modifiche sono accettate così come sono, senza cambiamenti prima dell'analisi di sensitività. Il sistema BRT a 6 equazioni con $S_b$ incognita sostituisce correttamente la vecchia chiusura $\eta_0=(\eta_1+\eta_2)/2$, che non conteneva il moto uniforme nei rami. Nel paper vanno dichiarati:
+
+- l'ipotesi BRT di rami di uguale lunghezza che finiscono allo stesso livello: la pendenza di equilibrio $S_b$ (0.57–1.00 $S_0$ nel run di riferimento del 20/11 sera; 0.61–0.99 nel run della §9.2) è diversa dalle pendenze misurate dei rami, che si usano al volo;
+- dove il tirante bankfull si ferma a $D_c$ (sponde basse), tirante e larghezza sono misurati a livelli diversi e alla madre il trasporto è alla soglia di moto (legato alla domanda 2);
+- al volo il modulo morfodinamico agisce solo tramite $\psi$: il dislivello e la composizione dei rami calcolati a bankfull restano diagnostica. Questo risponde anche alla domanda sul ruolo del trasporto solido alla portata del volo (domanda 5). Nella sensitività conviene guardare se, nei nodi in cui il tirante bankfull non è limitato, le quote $\eta_i$ del nodo resterebbero sotto il pelo libero al volo.
+
+*Verifica fatta (27/11).* Nel run di riferimento il tirante bankfull non è limitato in 2 nodi (104 e 1367): lì le quote $\eta_i$ restano sotto il pelo libero del volo, ma danno tiranti molto diversi tra i due rami (0.13 e 0.79 m al 104, 0.03 e 0.80 m al 1367) contro 0.23–0.44 m del modulo morfodinamico. Le quote sopra il pelo libero si hanno solo nei nodi con tirante limitato (242, 643, 1291; 582 al limite). Il dettaglio è nella §9.1 del documento di teoria.
+
+**5. Ruolo del trasporto solido alla portata del volo.**
+
+*Contesto.* Il trasporto solido entra nel modulo morfodinamico alle condizioni bankfull: al nodo, il sistema BRT (moto uniforme nei rami, bilanci di cella e continuità solida per le classi fine e grossolana) fissa la ripartizione della portata $\psi$, i tiranti e la composizione dei rami. Poi si torna alla portata del volo (10.8 m³/s) per ricostruire il fondo: la portata del volo si ripartisce con la stessa $\psi$ e il tirante di ogni sezione si calcola con il moto uniforme. A questa portata i flussi solidi calcolati sono dell'ordine di 10⁻¹⁶–10⁻²¹ m³/s, cioè nulli, molto sotto la soglia di moto. Il trasporto solido determina quindi il fondo al volo solo attraverso $\psi$; le ripartizioni dei flussi solidi al volo, $\psi_x$, agiscono su quantità nulle.
+
+*Domanda.* È coerente con l'impostazione del metodo (configurazione del nodo formata a bankfull, ritorno al volo solo per la ripartizione della portata)? Va presentato così nel paper?
+
+*Risposta di Carlo (nella risposta alla 9).* Sì: al volo il modulo morfodinamico agisce solo tramite $\psi$, e il dislivello e la composizione dei rami calcolati a bankfull restano diagnostica. Va presentato così nel paper.
+
+**1. Classi delle stazioni GNSS per la validazione.**
+
+*Contesto.* Una delle sotto-domande del paper è dove il modulo morfodinamico migliora quello idraulico: nel canale singolo, a valle delle biforcazioni o a valle delle confluenze. Per rispondere, ognuna delle 48 stazioni GNSS (sezioni trasversali misurate) viene assegnata a un tipo di tratto, ricavato dalla topologia della rete. Con la rete corretta le stazioni sono: 37 nel canale singolo, 5 a valle di una biforcazione, 1 a valle di una confluenza, 5 in altri tratti a canali multipli. Nel canale singolo i due moduli hanno la stessa portata e lo stesso fondo, quindi lo stesso errore per costruzione: il confronto tra i moduli si gioca solo sulle altre 11 stazioni, e con 5, 1 e 5 stazioni per classe gli intervalli di confidenza sono molto larghi (per esempio RMSE 0.09–0.60 m negli altri tratti a canali multipli).
+
+*Domanda.* Come conviene raggruppare le stazioni per il confronto tra i moduli?
+- (a) Due classi: canale singolo (37) contro canali multipli (11).
+- (b) Nessuna classe: differenza tra i moduli in funzione della distanza dal nodo a monte (11 stazioni).
+- (c) Le quattro classi attuali, cioè canale singolo (37 stazioni), a valle di una biforcazione (5), a valle di una confluenza (1), altri tratti a canali multipli (5), riportate solo come descrizione: RMSE ed errore medio per classe, senza intervalli di confidenza né test statistici, perché con 1–5 stazioni non sarebbero significativi.
+
+*Risposta Elisa.* Si combinano le tre opzioni, ognuna con un ruolo diverso.
+- Il confronto tra i moduli (differenza di RMSE con intervallo bootstrap delle stazioni, test dei segni) si fa su un solo gruppo: tutte le stazioni nei tratti a canali multipli insieme (11 stazioni GNSS; 15 con ADCP e sottostazioni nel run del 19/11). Nel codice è il gruppo `multi-thread (all types)` di `compare_modules_gnss.m` e `baseline_uniform_depth.m`.
+- Nel canale singolo i due moduli coincidono per costruzione: si riporta solo per completezza, e serve per il confronto con il DTM grezzo e con la baseline senza rete.
+- Le quattro classi restano solo descrittive (c): RMSE ed errore medio per classe, senza intervalli né test nel testo.
+- La differenza tra i moduli in funzione della distanza dal nodo a monte (b) è la figura descrittiva (pannello destro di `GNSS_station_assignment.png`), senza test.
 
 **6. Dati ADCP: copertura dei transetti e peso nella validazione.**
 
@@ -70,31 +111,4 @@ La 9 è qui in cima perché riguarda il metodo nel suo insieme e conviene legger
 
 E per il peso: diradare i punti ADCP a una spaziatura simile a quella dei GNSS (circa 1.5 m), dare lo stesso peso a ogni stazione nelle statistiche, oppure tenere tutti i punti?
 
-**7. Volo 2019 e DTM corretto del 2019 nel paper.**
-
-*Contesto.* Il lavoro usa il LiDAR 2025 (volo del 17/03/2025). Esiste anche un DTM del 2019 con la batimetria già corretta da altri autori. La correzione dovrebbe essere basata sulla stessa teoria del modulo idraulico (moto uniforme), ma i dettagli non sono ancora documentati: portata al volo, scabrezza, sezioni, ripartizione ai nodi, validazione. L'idea è usarlo solo per un breve paragrafo qualitativo: evoluzione dell'alveo tra il 2019 e il 2025 e dimostrazione delle potenzialità del metodo applicato a più anni. Non sarebbe una baseline.
-
-*Domanda.* Il volo 2019 e il suo DTM corretto entrano nel paper? Se sì, come:
-- (a) Solo il paragrafo qualitativo, con il DoD 2025 − 2019 e i limiti dichiarati (correzioni fatte da autori diversi).
-- (b) Nessun confronto in questo paper: il multi-temporale resta uno sviluppo futuro, citato nelle conclusioni.
-
-Se (a): chi può fornire i dettagli della correzione 2019?
-
-**8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.**
-
-*Contesto.* Il run di riferimento è quello del 20/11 sera: 48 stazioni GNSS, RMSE 0.30 m, errore medio +0.22 m in entrambi i moduli. La proposta è di variare un parametro alla volta attorno ai valori di riferimento, tenendo fissi tutti gli altri, per circa 15 run in tutto. Per ogni run si guardano: RMSE ed errore medio di entrambi i moduli sull'insieme di stazioni della validazione principale (vedi domande 1 e 6); la differenza di RMSE tra modulo morfodinamico e idraulico; la quota di portata $\psi$ ai nodi e il numero di nodi asimmetrici; il P95 della mappa MM − HM.
-
-| Parametro | Riferimento | Valori proposti | Motivo |
-| --- | --- | --- | --- |
-| $n$ di Manning | 0.030 | 0.025, 0.035, 0.040 | intervallo tipico dei fiumi ghiaiosi; il valore non è calibrato |
-| Passo tra le sezioni `dx` | 10 m | 5, 20 m | discretizzazione |
-| Soglia dei salti isolati `glitch_tol` | 0.20 m | 0.10, 0.30 m | pre-processing di $z_{DTM}$ |
-| Lunghezza delle celle $\alpha$ | 4 | 2, 6 | modello a due celle |
-| Larghezza al nodo | bankfull dal DTM | maschera al volo | già provato il 18/11 (§9.3) |
-| Finestra della pendenza al nodo `L_node` | 400 m | 200, 800 m | pendenza ai nodi |
-| Soglia minima della pendenza al nodo `S_floor_prctile` | 0.05 | 0.10 | comprende il nodo di testa 13 (deciso il 20/11: soglia minima, dichiarata come limite) |
-| Regola di scelta della soluzione | più vicina a $\psi_{hyd}$ | alternative della domanda 4 | equilibri multipli |
-
-Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.62`$ e $`\theta^*_c=0.03`$ (valori di letteratura), il coefficiente di Ikeda $r=0.65$ (letteratura) e la portata del volo (10.76 m³/s, portata giornaliera misurata).
-
-*Domanda.* Approvi parametri, intervalli e metriche? Ci sono parametri da aggiungere o da togliere? Basta variare un parametro alla volta, oppure servono combinazioni?
+*Risposta Elisa.* Opzione (a): gli ADCP restano nella validazione insieme alle sezioni GNSS, con la media di stazione, come misure dirette di due tipi; nel paper si dichiara l'effetto della copertura. Esclusa la (c). Per il peso: punti ADCP diradati a circa 1.5 m, la spaziatura dei GNSS (`adcp_min_spacing = 1.5` nel config). Il diradamento conserva tutta la lunghezza dei transetti e passa da 1024 a 128 punti (9–25 per transetto): i transetti pesano nelle statistiche più o meno come una sezione GNSS, invece di 5–6. Il valore degli ADCP resta nella copertura: misurano le parti profonde dove non si poteva guadare, con quote che concordano con il GNSS entro 4–9 cm. La densità oltre 1.5 m non aggiunge informazione al confronto, che usa la media di stazione.
