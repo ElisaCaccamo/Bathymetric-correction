@@ -16,9 +16,11 @@ La 9 è qui in cima perché riguarda il metodo nel suo insieme e conviene legger
 
 *Risposta di Carlo.* Le cinque modifiche sono accettate così come sono, senza cambiamenti prima dell'analisi di sensitività. Il sistema BRT a 6 equazioni con $S_b$ incognita sostituisce correttamente la vecchia chiusura $\eta_0=(\eta_1+\eta_2)/2$, che non conteneva il moto uniforme nei rami. Nel paper vanno dichiarati:
 
-- l'ipotesi BRT di rami di uguale lunghezza che finiscono allo stesso livello: la pendenza di equilibrio $S_b$ (0.61–0.99 $S_0$) è diversa dalle pendenze misurate dei rami, che si usano al volo;
+- l'ipotesi BRT di rami di uguale lunghezza che finiscono allo stesso livello: la pendenza di equilibrio $S_b$ (0.57–1.00 $S_0$ nel run di riferimento del 20/11 sera; 0.61–0.99 nel run della §9.2) è diversa dalle pendenze misurate dei rami, che si usano al volo;
 - dove il tirante bankfull si ferma a $D_c$ (sponde basse), tirante e larghezza sono misurati a livelli diversi e alla madre il trasporto è alla soglia di moto (legato alla domanda 2);
 - al volo il modulo morfodinamico agisce solo tramite $\psi$: il dislivello e la composizione dei rami calcolati a bankfull restano diagnostica (legato alla domanda 5). Nella sensitività conviene guardare se, nei nodi in cui il tirante bankfull non è limitato, le quote $\eta_i$ del nodo resterebbero sotto il pelo libero al volo.
+
+*Verifica fatta (27/11).* Nel run di riferimento il tirante bankfull non è limitato in 2 nodi (104 e 1367): lì le quote $\eta_i$ restano sotto il pelo libero del volo, ma danno tiranti molto diversi tra i due rami (0.13 e 0.79 m al 104, 0.03 e 0.80 m al 1367) contro 0.23–0.44 m del modulo morfodinamico. Le quote sopra il pelo libero si hanno solo nei nodi con tirante limitato (242, 643, 1291; 582 al limite). Il dettaglio è nella §9.1 del documento di teoria.
 
 ## Altre domande
 

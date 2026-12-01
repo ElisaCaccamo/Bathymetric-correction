@@ -10,11 +10,13 @@
 
 Resoconto breve per giornata, dal più recente. Il dettaglio è nella §9; i punti aperti sono nella tabella della §9.4.
 
+**27/11/2026, verifica sulle quote dei rami e intervallo di $S_b$.** Su indicazione di Carlo (domanda 9) verificato se le quote bankfull dei rami $\eta_i$ restano sotto il pelo libero al volo (§9.1, punto 22 della §9.4): sì nei 2 nodi con tirante non limitato, ma con un dislivello di 0.7–0.8 m tra i rami; si tiene il ritorno al volo attuale. Corretto l'intervallo di $S_b$ citato nella risposta: 0.57–1.00 $S_0$ nel run di riferimento (0.61–0.99 era quello della §9.2).
+
 **27/11/2026, baseline semplice senza rete (§9.15).** Implementata la baseline proposta il 20/11 (punto 20 della §9.4): un solo tirante di moto uniforme per tutta l'area bagnata, $h_0=(Qn/(W\sqrt{S}))^{3/5}$, con $W$ = area bagnata / lunghezza dell'asse della valle e $S$ dalla retta del pelo libero lungo lo stesso asse; fondo = DTM grezzo − $h_0$. Nuova funzione `Final/baseline_uniform_depth.m`, chiamata da `ModuleComparison.m` (sezione 6), con le stesse stazioni e le stesse statistiche del confronto tra i moduli. Il codice di pre-processing e dei due moduli non cambia: basta rilanciare `ModuleComparison`. Risultati al prossimo run.
 
 **26/11/2026, risposta di Carlo alla domanda 9.** Le cinque modifiche al metodo al nodo della §9.1 sono accettate senza cambiamenti prima dell'analisi di sensitività: pendenza della madre $S_0$ dalla retta sul pelo libero entro 400 m a monte; tirante bankfull limitato dalle sponde e mai sotto il tirante critico; larghezze dei rami al tirante di Shields calcolato con $S_0$; sistema del nodo in forma BRT a 6 equazioni con $S_b$ incognita; ritorno al volo con il moto uniforme nei rami. Da dichiarare nel paper (vedi la risposta in `docs/Domande_per_Carlo.md`):
 
-- rami di uguale lunghezza che finiscono allo stesso livello (ipotesi BRT): la pendenza di equilibrio $S_b$ (0.61–0.99 $S_0$) è diversa dalle pendenze misurate dei rami usate al volo;
+- rami di uguale lunghezza che finiscono allo stesso livello (ipotesi BRT): la pendenza di equilibrio $S_b$ (0.57–1.00 $S_0$ nel run di riferimento del 20/11 sera; 0.61–0.99 nel run della §9.2) è diversa dalle pendenze misurate dei rami usate al volo;
 - dove il tirante bankfull si ferma a $D_c$, tirante e larghezza sono misurati a livelli diversi e alla madre il trasporto è alla soglia di moto (domanda 2);
 - al volo il modulo morfodinamico agisce solo tramite $\psi$: dislivello e composizione dei rami calcolati a bankfull restano diagnostica (domanda 5).
 
@@ -659,6 +661,17 @@ Restano validi la larghezza equivalente $W_0^{bf}=A_0/D_0\geq W_0^m$, la riscala
 
 **Approvazione (26/11/2026).** Carlo ha accettato le cinque modifiche di questa tabella (domanda 9). Gli aspetti da dichiarare nel paper sono elencati nello "Stato del lavoro" del 26/11 e nella risposta alla domanda 9.
 
+**Verifica suggerita da Carlo (27/11/2026): le quote bankfull dei rami $\eta_i$ al volo.** Nei nodi in cui il tirante bankfull non è limitato dalle sponde (`level_code` = 0) si è controllato se le quote $\eta_i=\eta_0+D_0-D_i$ resterebbero sotto il pelo libero del volo alla prima sezione dei rami, cioè se potrebbero essere usate direttamente invece che solo come diagnostica. Dati del run di riferimento del 20/11 sera; tirante al volo $z_{DTM,i}-\eta_i$ confrontato con quello del modulo morfodinamico:
+
+| Nodo | Limite del tirante bankfull | $z_{DTM}-\eta_1$, $z_{DTM}-\eta_2$ [m] | Modulo morfodinamico [m] |
+| --- | --- | --- | --- |
+| 104 | nessuno (Shields) | 0.13, 0.79 | 0.23, 0.44 |
+| 1367 | nessuno (Shields) | 0.03, 0.80 | 0.33, 0.37 |
+| 203, 242, 467 | livello di sfioro | 0.76, 0.09; 0.64, **−0.20**; 0.42, 0.54 | 0.31, 0.64; 0.11, 0.11; 0.33, 0.24 |
+| 582, 643, 1068, 1291, 13 | sfioro + tirante critico | 0.00, 1.40; **−0.17**, 1.64; 0.43, 0.62; **−1.13**, **−1.04**; 0.66, 0.63 | 0.16, 0.27; 0.25, 0.16; 0.24, 0.25; 0.27, 0.28; 0.31, 0.27 |
+
+Nei due nodi con tirante non limitato le quote $\eta_i$ restano sotto il pelo libero, ma danno un dislivello tra i rami di circa 0.7–0.8 m: un ramo quasi asciutto (3–13 cm) e uno profondo 0.8 m. Le quote sopra il pelo libero (valori negativi in grassetto) compaiono solo nei nodi con tirante limitato. Conclusione: il problema nasce dal limite del tirante bankfull, ma anche dove il limite non agisce le $\eta_i$ danno al volo tiranti molto diversi da quelli del moto uniforme. Si tiene il ritorno al volo attuale ($\eta_i$ solo diagnostica); la verifica va ripetuta nella sensitività su `bankfull_factor` (punto 22 della §9.4).
+
 ### 9.2 Risultati del run di riferimento (larghezze bankfull)
 
 Volo del 17/03/2025, `node_width_source = 'dtm'`: al nodo tutte le larghezze sono quelle bankfull calcolate sul DTM corretto (§4.3), cioè l'area $A$ tra le sponde al livello bankfull divisa per il tirante bankfull, $W^{bf}=A/D_0$. È il run di riferimento: tirante, larghezza, portata e trasporto del nodo sono tutti in condizioni bankfull. Tutti i 12 nodi sono risolti dal sistema (residuo $\le10^{-15}$) e in tutti esistono la soluzione bilanciata e due asimmetriche, quindi tutti risultano asimmetrici. La pendenza di equilibrio dei rami è 0.61–0.99 volte $S_0$; in tutti i nodi il ramo con il fondo più basso ha la superficie più grossolana ($f_F$ minore), come atteso dal richiamo gravitativo lungo la pendenza trasversale. I dislivelli bankfull tra i rami arrivano a 1.4 m (584, 645). In 9 madri su 12 il tirante bankfull è quello critico ($\theta_{bf}=\theta_c$). Portata e flussi solidi si conservano a tutti i nodi; nessuna sezione resta senza quota.
@@ -723,6 +736,7 @@ Questa tabella è l'elenco aggiornato di tutti i punti ancora aperti dei due mod
 | 19 | **Fine del tratto 0 al nodo 15** (§9.13): il pelo libero è quasi piatto (260.03–260.13 m) e risale a 260.26, 261.36, 261.36 m nelle ultime tre sezioni; la regola corregge solo la 14. Il tratto 0 ha pendenza minima in tutto il modulo idraulico e il nodo 15 ricava $S_0$ allargando la finestra | in chiusura. **20/11:** la maschera del tratto 0 finisce sull'ombra del ponte stradale (confermato da Elisa); i tratti 1 e 2 cominciano a valle del ponte. **Run del 20/11 sera (§9.14):** maschera accorciata, risalita sparita, pendenza del tratto 0 = 2.0·10⁻⁴; biforcazione 0 → 1, 2 forzata nel config. **Chiuso il 20/11**; resta il punto 21 | requisito della segmentazione: niente ponti o strutture dentro le maschere |
 | 20 | **Baseline semplice** (proposta del 20/11/2026): oggi l'unico confronto è con il DTM grezzo | **implementata il 27/11/2026** (§9.15): `baseline_uniform_depth.m`, chiamata da `ModuleComparison.m` | far girare `ModuleComparison` e riportare i risultati nella §9.15; nel paper è la baseline della validazione (PaperBAT, attività 2) |
 | 21 | **$S_0$ al nodo 13 (ex 15), testa della rete** (§9.14): la finestra a monte copre solo il tratto 0 accorciato (114 m, pendenza 2.0·10⁻⁴), e $S_0$ è alzata alla soglia minima 1.22·10⁻³. Il nodo diventa bilanciato ($\psi$ = 0.73 contro 0.82), $D_0$ = 2.53 m. Nessuna stazione nei tratti 0–3 | **Deciso il 20/11 (Elisa): opzione (a).** Si tiene la soglia minima, nessuna modifica al codice e nessun nuovo run; il limite dei nodi di testa è dichiarato nel paper. **Chiuso** | `S_floor_prctile` e `L_node` nella sensitività (domanda 8 a Carlo) |
+| 22 | **Quote bankfull dei rami $\eta_i$ al volo** (verifica suggerita da Carlo, risposta alla domanda 9): possono restare sotto il pelo libero del volo? | **verificato il 27/11** (§9.1): nei 2 nodi con tirante non limitato (104, 1367) sì, ma con un dislivello tra i rami di 0.7–0.8 m; quote sopra il pelo libero solo nei nodi con tirante limitato (242, 643, 1291). Si tiene il ritorno al volo attuale | ripetere la verifica nella sensitività su `bankfull_factor` (domanda 8) |
 
 ### 9.5 Validazione GNSS: modulo idraulico e modulo morfodinamico
 
@@ -1179,4 +1193,5 @@ h_0=\left(\frac{Q\,n}{W\sqrt{S}}\right)^{3/5},\qquad W=\frac{A_{wet}}{L},\qquad 
 | 20/11/2026 | Stato del 20/11. Codice: sottostazioni `sNNN-tCC`, titoli ed etichette "in situ", tabella diagnostica dei tratti sospetti su $z_{DTM}$ grezza. §9.10: anomalie minori corrette e valutazione del lisciamento (tabella dei tratti). §9.4: punto 8 (prossimo passo), nuovo punto 17. |
 | 19/11/2026 | Run del 19/11 con la correzione del nodata, gli ADCP e le sottostazioni: nuova §9.10; "Stato del lavoro" del 19/11 (run); §9.9, copertura dei transetti ADCP (soprattutto le parti profonde, non guadabili); §9.6, esito della correzione. §9.4: chiuso il punto 14, aggiornati 1, 4, 5, 8, 9, 10, 11, 12, 13. Resoconto completo in `Final/Output_folder/RESOCONTO.md`. |
 | 26/11/2026 | Risposta di Carlo alla domanda 9: modifiche al nodo della §9.1 accettate; nota di approvazione nella §9.1 e "Stato del lavoro" del 26/11. |
+| 27/11/2026 | Verifica delle quote $\eta_i$ al volo suggerita da Carlo (§9.1, punto 22 della §9.4); intervallo di $S_b$ corretto a 0.57–1.00 $S_0$ (run di riferimento). |
 | 27/11/2026 | Baseline semplice senza rete: nuova §9.15 (definizione, validazione, implementazione in `baseline_uniform_depth.m` chiamata da `ModuleComparison.m`); §9.4 punto 20; "Stato del lavoro" del 27/11. |
