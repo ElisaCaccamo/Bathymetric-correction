@@ -86,8 +86,28 @@ Tsec = gnss_cross_section_profiles(fullfile(input_dir, gnss_file), T_hm, T_mm, s
 %% 6. Simple baseline without the network (one uniform depth for the whole river)
 [mask_wet, R_wet] = readgeoraster(fullfile(input_dir, wetarea_file));
 mask_wet = logical(mask_wet);
-assert(isequal(size(mask_wet), size(dtm_raw)), 'The wet-area mask must be on the grid of the raw DTM.');
-[Tbase_group, Tbase_st, Tbase_par] = baseline_uniform_depth(T_hm, T_mm, S, mask_wet, R_wet, ws_hm, ...
+% The wet-area mask has the same pixel as the raw DTM but a larger extent:
+% its wet pixels are moved onto the DTM grid through their world
+% coordinates (as in Preprocessing_HydraulicModule.m, "Wet area mask on the
+% DTM grid"). No wet pixel may fall outside the DTM or off its nodes.
+assert(abs(R_wet.CellExtentInWorldX - R_raw.SampleSpacingInWorldX) < 1e-9 && ...
+       abs(R_wet.CellExtentInWorldY - R_raw.SampleSpacingInWorldY) < 1e-9, ...
+       'Wet-area mask and raw DTM must have the same pixel size.');
+[r_w, c_w] = find(mask_wet);
+[x_w, y_w] = R_wet.intrinsicToWorld(c_w, r_w);
+[c_d, r_d] = R_raw.worldToIntrinsic(x_w, y_w);
+off_node = max(abs([c_d - round(c_d); r_d - round(r_d)]));
+c_d = round(c_d);  r_d = round(r_d);
+in_dtm = c_d >= 1 & c_d <= size(dtm_raw, 2) & r_d >= 1 & r_d <= size(dtm_raw, 1);
+assert(all(in_dtm), 'Wet-area mask: %d wet pixels fall outside the raw DTM.', nnz(~in_dtm));
+assert(off_node < 1e-6, 'Wet-area mask: pixels not aligned with the nodes of the raw DTM (offset %.3f cells).', off_node);
+mask_wet_dtm = false(size(dtm_raw));
+mask_wet_dtm(sub2ind(size(dtm_raw), r_d, c_d)) = true;
+fprintf('Wet-area mask on the raw DTM grid: %d wet pixels, all inside the DTM.\n', nnz(mask_wet_dtm));
+clear r_w c_w x_w y_w c_d r_d in_dtm
+% R_wet is passed only for the cell area (the DTM reference is of type
+% postings and has no CellExtentInWorldX); the pixel is the same
+[Tbase_group, Tbase_st, Tbase_par] = baseline_uniform_depth(T_hm, T_mm, S, mask_wet_dtm, R_wet, ws_hm, ...
     Q_upstream, n_manning, out_cmp, struct('exclude', {stations_exclude}, 'B', 2000, 'tie_tol', 0.001));
 
 disp('Module comparison: all outputs saved in Output_folder/04_Validation/ModuleComparison.');
