@@ -16,6 +16,8 @@
 %      test MM vs HM, figure A/B/C, station map -> compare_modules_gnss
 %   4. Map of DTM_MM - DTM_HM                   -> dtm_difference_map
 %   5. Transverse profiles of selected stations -> gnss_cross_section_profiles
+%   6. Simple baseline without the network: one uniform-flow depth for the
+%      whole wet area, compared with raw DTM, HM and MM -> baseline_uniform_depth
 %
 % Outputs: Output_folder/04_Validation/ModuleComparison
 
@@ -80,5 +82,12 @@ assert(isequal(size(dtm_hm), size(dtm_mm), size(dtm_raw)), 'The three DTMs must 
 %% 5. Transverse profiles of selected stations
 Tsec = gnss_cross_section_profiles(fullfile(input_dir, gnss_file), T_hm, T_mm, stations_profiles, S, ...
     all_centerlines, ws_hm, ws_mm, dtm_raw, R_raw, out_cmp);
+
+%% 6. Simple baseline without the network (one uniform depth for the whole river)
+[mask_wet, R_wet] = readgeoraster(fullfile(input_dir, wetarea_file));
+mask_wet = logical(mask_wet);
+assert(isequal(size(mask_wet), size(dtm_raw)), 'The wet-area mask must be on the grid of the raw DTM.');
+[Tbase_group, Tbase_st, Tbase_par] = baseline_uniform_depth(T_hm, T_mm, S, mask_wet, R_wet, ws_hm, ...
+    Q_upstream, n_manning, out_cmp, struct('exclude', {stations_exclude}, 'B', 2000, 'tie_tol', 0.001));
 
 disp('Module comparison: all outputs saved in Output_folder/04_Validation/ModuleComparison.');
