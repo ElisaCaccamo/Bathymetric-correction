@@ -60,6 +60,31 @@ Su tutte le 14 stazioni dei tratti a canali multipli il modulo morfodinamico spo
 
 Se (a): chi può fornire i dettagli della correzione 2019?
 
+**10. Rivista e struttura del paper.**
+
+*Contesto: la rivista.* Il 02/12/2026 abbiamo confrontato cinque riviste sui loro siti (dettagli nel Quadro generale della Scaletta). Proposta: *Water Resources Research* come prima scelta, perché pubblica metodi di stima della batimetria su base idraulica (Legleiter, 2015; Schaperow et al., 2019; Neal et al., 2021); open access, APC 3,240 $, nessun costo per la lunghezza. Seconda scelta *JGR: Earth Surface*, lo stesso filone di Ragno et al. (2023): rivista ibrida, 1,000 $ di tariffa base più 125 $ per ogni publication unit oltre 25; il rischio è che si aspetti un risultato morfodinamico, mentre il modulo morfodinamico non migliora quello idraulico. Alternative: *Earth Surface Dynamics*, *Earth Surface Processes and Landforms*, *Geomorphology*. Il corpo del testo è lo stesso per tutte: si scrive nel formato AGU (Key Points, abstract sotto 250 parole, Plain Language Summary, sezione Open Research, circa 25 publication units). Deciso da Elisa il 02/12/2026: corresponding author di ateneo (Elisa o Carlo), dati e release di `Final/` su Zenodo, esperimento 2D tra gli sviluppi futuri, Study Area e Data in una sola sezione.
+
+*Contesto: il modello di Ragno et al. (2023).* Elisa propone di seguire la struttura di Ragno et al. (2023), perché la metodologia è simile. Quel lavoro ha: Key Points, Abstract e Plain Language Summary; un'Introduction che chiude con domande esplicite; la formulazione del problema con lo schema del nodo e il sistema di equazioni; analisi lineare e configurazioni di equilibrio; una Discussion per temi; Conclusions in un elenco numerato; un'appendice, la lista dei simboli, il codice su Zenodo e il Supporting Information. È però un lavoro solo teorico: non ha sito, dati né validazione. La proposta prende da lì le domande esplicite, la formulazione con schema e sistema, la Discussion per temi, le conclusioni numerate, l'appendice con la lista dei simboli e il codice su Zenodo; aggiunge una sezione su sito e dati e una sul disegno della validazione e della sensitività.
+
+*Proposta di scaletta.*
+
+- **Parti iniziali.** Titolo; tre Key Points (al massimo 140 caratteri ciascuno); Abstract (sotto 250 parole, con l'RMSE 0.65 → 0.40 → 0.33 m); Plain Language Summary.
+- **1. Introduction.** Perché la batimetria conta; cinque gruppi di metodi (ottici e LiDAR batimetrico; velocimetria da immagini; statistici ed euristici; correzione da sezioni rilevate; inversione idraulica); modelli di nodo; gap in tre punti (ripartizione ai nodi, teoria delle biforcazioni usata al contrario, valore della rete non misurato); contributo; domande esplicite.
+- **2. Study site and data.** 2.1 L'Orco e il tratto studiato; 2.2 LiDAR del 17/03/2025 e maschera bagnata; 2.3 portata a San Benigno (10.76 m³/s); 2.4 rilievi diretti del 07/03/2025 (48 sezioni GNSS, 8 transetti ADCP); 2.5 granulometria. Tabella 1 (dati), Figura 1 (mappa).
+- **3. Formulation of the method.** 3.1 Quadro generale e topologia della rete (Figura 2, workflow); 3.2 modulo idraulico (canale singolo, biforcazione, confluenza); 3.3 modulo morfodinamico al nodo: condizioni bankfull, sistema BRT a 6 equazioni, equilibri multipli e regola di scelta, ritorno al volo con ψ (Figura 3, schema del nodo); 3.4 DTM corretto.
+- **4. Validation and sensitivity design.** Stazioni e medie di stazione, metriche, bootstrap delle stazioni, test dei segni; baseline senza rete; piano di sensitività. Tabella 2 (parametri).
+- **5. Results.** 5.1 Fondo ricostruito rispetto al DTM grezzo e alla baseline (Figura 4, Tabella 3); 5.2 dove conta la rete: classi descrittive e distanza dal nodo (Figura 5); 5.3 equilibri ai nodi: ψ, nodi asimmetrici, MM − HM, nodi 104 e 582 (Figura 6); 5.4 sensitività (Figura 7).
+- **6. Discussion.** 6.1 Interpretazione fisica degli errori (errore medio positivo, pozze, moto uniforme); 6.2 cosa aggiunge la chiusura morfodinamica: coerenza della ripartizione e identificabilità del ramo dominante; 6.3 confronto con la letteratura (Farina et al., 2025; Legleiter, 2015; Neal et al., 2021); 6.4 limiti, trasferibilità, sviluppi futuri (modello 2D; confronto 2019–2025, se non entra nei Results, domanda 7).
+- **7. Conclusions.** Elenco numerato, una risposta per ogni domanda dell'Introduction.
+- **Parti finali.** Appendice A (riduzione del sistema del nodo); lista dei simboli; Open Research (dati e release di `Final/` su Zenodo, con DOI); Supporting Information (derivazioni complete, tabelle di sensitività e delle stazioni).
+
+Domande esplicite proposte per l'Introduction: (1) quanto si riduce l'errore sul fondo rispetto al DTM grezzo usando solo DTM, maschera bagnata e portata misurata; (2) quanto aggiunge la topologia della rete rispetto a una ricostruzione senza rete; (3) cosa aggiunge la chiusura morfodinamica ai nodi, e dove la teoria non riesce a decidere quale ramo prevale; (4) quanto sono robusti i risultati ai parametri liberi.
+
+*Domanda.*
+- *Water Resources Research* o *JGR: Earth Surface*?
+- La scaletta va bene? In particolare: il modulo al nodo presentato come uso inverso della teoria BRT, e i risultati al nodo come analisi di cosa la teoria determina (l'asimmetria) e cosa no (il ramo dominante).
+- Le quattro domande esplicite vanno bene?
+
 ## Domande con risposta
 
 **9. Modifiche al metodo al nodo: da rivedere.**
