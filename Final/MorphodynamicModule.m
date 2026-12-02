@@ -15,8 +15,9 @@
 %     corrected DTM;
 %   - balanced solution if it is the only one, otherwise the asymmetric
 %     solution closest to the share of the hydraulic module.
-%     Sensitivity only: at the nodes listed in force_other_solution (config)
-%     the other asymmetric solution is taken.
+%     Sensitivity only: node_choice_rule = 'wider_mask' takes the solution in
+%     which the branch wider in the flight mask carries more discharge; at the
+%     nodes listed in force_other_solution the other asymmetric solution is taken.
 % The bankfull split is applied to the discharge of the LiDAR flight; every
 % section is then computed with uniform flow, eta = z_DTM - D.
 % Segments without discharge at the flight (no_flow_segments in the config)
@@ -48,6 +49,14 @@ config_file = fullfile(input_dir, 'config_ORCO_2025.m');
 addpath(root_dir);   % external functions (W_bankfull_from_dtm, G_zi, validation_gnss_mean)
 run(config_file);
 if ~exist('force_other_solution', 'var'), force_other_solution = []; end   % older configs: method rule everywhere
+if ~exist('node_choice_rule', 'var'), node_choice_rule = 'psi_hyd'; end         % older configs: method rule
+% Sensitivity analysis (SensitivityAnalysis.m): the parameter of the current
+% run is written in a temporary file that overrides the config
+sens_override = fullfile(output_dir, '05_Sensitivity', 'current_override.m');
+if isfile(sens_override)
+    run(sens_override);
+    warning('Sensitivity override active (%s): parameters different from the config.', sens_override);
+end
 
 out_hydro  = fullfile(output_dir, '02_HydraulicModule');
 out_morpho = fullfile(output_dir, '03_MorphodynamicModule');
@@ -671,9 +680,9 @@ for kk = 1:numel(proc_order)
                 if any(is_bal), sel = sols(find(is_bal, 1), :); else, sel = sols(1, :); end
                 bif_type_all(i) = 1;
             else
-                if isfinite(psi_hyd)
+                if isfinite(psi_hyd) && strcmp(node_choice_rule, 'psi_hyd')
                     [~, k] = min(abs(asym(:,1) - psi_hyd));
-                elseif Wm_br(1) >= Wm_br(2)
+                elseif Wm_br(1) >= Wm_br(2)       % 'wider_mask' (sensitivity), or no hydraulic share
                     [~, k] = max(asym(:,1));       % no hydraulic share: wider mask branch dominant
                 else
                     [~, k] = min(asym(:,1));

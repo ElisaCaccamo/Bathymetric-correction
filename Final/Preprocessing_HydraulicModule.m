@@ -25,6 +25,13 @@ config_file = fullfile(input_dir, 'config_ORCO_2025.m');
 
 addpath(root_dir);   % external functions (centerline_from_mask, calculate_widths, ...)
 run(config_file);
+% Sensitivity analysis (SensitivityAnalysis.m): the parameter of the current
+% run is written in a temporary file that overrides the config
+sens_override = fullfile(output_dir, '05_Sensitivity', 'current_override.m');
+if isfile(sens_override)
+    run(sens_override);
+    warning('Sensitivity override active (%s): parameters different from the config.', sens_override);
+end
 
 out_pre   = fullfile(output_dir, '01_Preprocessing');
 out_hydro = fullfile(output_dir, '02_HydraulicModule');

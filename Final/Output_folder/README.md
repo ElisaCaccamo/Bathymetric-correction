@@ -10,6 +10,7 @@ Written by the scripts; the content is not versioned (see `.gitignore`), only th
 | `04_Validation/HydraulicModule/` | `validation_gnss_mean.m` (called by `Preprocessing_HydraulicModule.m`) | `gnss_validation_mean_records.csv`, `gnss_validation_mean_metrics.csv`, `gnss_validation_mean.png` |
 | `04_Validation/MorphodynamicModule/` | `validation_gnss_mean.m` (called by `MorphodynamicModule.m`) | same files as above, for the morphodynamic DTM |
 | `04_Validation/ModuleComparison/` | `ModuleComparison.m` | `discharge_balance_nodes.csv`, `discharge_balance_segments.csv`, `GNSS_stations_reach_class.csv`, `GNSS_module_comparison_stations.csv`, `GNSS_module_comparison_groups.csv`, `GNSS_module_comparison.png`, `GNSS_station_assignment.png`, `DTM_difference_MM_minus_HM.tif`, `DTM_difference_MM_minus_HM.png`, `DTM_difference_MM_minus_HM_stats.csv`, `GNSS_cross_section_profiles.png`, `GNSS_cross_section_profiles_sections.csv`, `GNSS_baseline_groups.csv`, `GNSS_baseline_stations.csv`, `GNSS_baseline_parameters.csv` (simple baseline without the network) |
+| `05_Sensitivity/` | `SensitivityAnalysis.m` | `sensitivity_summary.csv` (one row per run: metrics on all the stations and on the multi-thread group, baseline, nodes), `sensitivity_nodes.csv` (psi, psi_hyd, type, S_b/S0, beta of each bifurcation in each run), one folder per run with `log.txt` and the small CSV files of `ModuleComparison`; `current_override.m` exists only while a run is active |
 
 Only the outputs of the most recent run are kept here (older runs are not archived). In the root of this folder:
 

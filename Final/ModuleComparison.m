@@ -28,6 +28,13 @@ output_dir = fullfile(root_dir, 'Output_folder');
 config_file = fullfile(input_dir, 'config_ORCO_2025.m');
 addpath(root_dir);
 run(config_file);
+% Sensitivity analysis (SensitivityAnalysis.m): the parameter of the current
+% run is written in a temporary file that overrides the config
+sens_override = fullfile(output_dir, '05_Sensitivity', 'current_override.m');
+if isfile(sens_override)
+    run(sens_override);
+    warning('Sensitivity override active (%s): parameters different from the config.', sens_override);
+end
 
 out_hydro  = fullfile(output_dir, '02_HydraulicModule');
 out_morpho = fullfile(output_dir, '03_MorphodynamicModule');
