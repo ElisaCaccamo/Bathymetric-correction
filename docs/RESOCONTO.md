@@ -8,7 +8,7 @@ Statistiche di validazione: intervalli al 95% dal bootstrap delle stazioni; test
 
 ## Prossimi passi (aggiornati al 12/01/2027)
 
-1. **Punti del run del 12/01/2027 da discutere** (sezione qui sotto, "Da verificare"): due stazioni del canale singolo non pari tra i moduli (differenze di pochi millimetri); gruppo "solo GNSS" mancante negli output del confronto e della baseline; modulo morfodinamico peggiore del modulo idraulico negli "altri multi-thread" (+4.2 cm, intervallo che esclude lo zero) e conseguenze per il paper.
+1. **Punti del run del 12/01/2027 da discutere** (sezione qui sotto, "Da verificare"): gruppo "solo GNSS" mancante negli output del confronto e della baseline; modulo morfodinamico peggiore del modulo idraulico negli "altri multi-thread" (+4.2 cm, intervallo che esclude lo zero) e conseguenze per il paper.
 2. **Domande per Carlo** (`docs/Domande_per_Carlo.md`): aperte la 2 (fonte di 1.62), la 3, la 4 e la 7; con risposta la 9 e la 5 (Carlo), la 1, la 6 e la 8 (Elisa, 30/11).
 3. **Analisi di sensitività** (piano deciso il 30/11, domanda 8): un parametro alla volta attorno al run del 12/01/2027, circa 15 run. Parametri: n di Manning, `dx`, `glitch_tol`, α, larghezza al nodo, `L_node`, `S_floor_prctile`, regola di scelta della soluzione. Fissi: θ_BF/θ_c = 1.62, θ*_c = 0.03, coefficiente di Ikeda (letteratura) e portata del volo (misurata). Metriche: RMSE ed errore medio di raw, baseline, HM e MM su tutte le stazioni e sul gruppo `multi-thread (all types)`, MM − HM, ψ e numero di nodi asimmetrici, P95 della mappa MM − HM. Poi script `SensitivityAnalysis.m`.
 4. **Errore medio positivo:** su tutte le stazioni +0.25 m (HM), +0.31 m nella baseline. Il residuo fuori dalle pozze (+0.14 m, analisi del 20/11) va guardato con la sensitività (scabrezza, larghezze).
@@ -98,8 +98,9 @@ I valori coincidono con la stima a mano del 27/11 (W ≈ 46 m, S ≈ 3.4·10⁻�
 
 La baseline toglie già gran parte dell'errore del DTM grezzo (raw − baseline +0.245 m [+0.235, +0.255] su tutte le stazioni, circa il 78% della riduzione del modulo idraulico, +0.314 m). Il modulo idraulico fa meglio della baseline di 7 cm in RMSE su tutte le stazioni, in modo significativo, e il vantaggio viene dal canale singolo (40 stazioni su 45). Nei gruppi multi-thread il vantaggio di HM (+5 cm) non è significativo: l'intervallo comprende lo zero e il test del segno dà 9 / 5. Nel multi-thread MM (0.36) è a metà strada tra HM (0.33) e baseline (0.38). La riga dei 48 GNSS non è un gruppo dei file: è ricavata da `GNSS_baseline_stations.csv` (RMSE pesato sui punti delle 51 stazioni GNSS, sottostazioni comprese), senza intervalli; coincide con la stima a mano del 27/11 (≈ 0.36 m).
 
+**Stazioni del canale singolo non pari tra i moduli** (verificato il 12/01/2027): s006 (+0.26 cm) e s015-t30 (−0.37 cm). Il DTM corretto interpola i punti di tutte le sezioni (`scatteredInterpolant`, metodo `natural`), quindi vicino a un nodo i pixel del canale singolo risentono delle sezioni dei rami, dove la portata dei due moduli è diversa: a s006 differiscono di 0.4–2.6 cm solo i 4 punti verso la confluenza 166, a s015-t30 (sul nodo 1068) i punti vicini ai tratti 31 e 32, fino a 1.3 cm. Nessun effetto sui risultati; codice invariato; si dichiara nei Methods (Teoria §9.16, punto 23 della §9.4).
+
 **Da verificare** (rimandato da Elisa al giorno dopo):
-- nel canale singolo i due moduli dovrebbero coincidere, ma il test del segno conta 1 / 1 stazioni non pari (differenze di qualche millimetro, al massimo 0.4 cm), probabilmente s006, a 19 m dal nodo 166;
 - il gruppo "solo GNSS" (48 stazioni) non è negli output di `compare_modules_gnss` e `baseline_uniform_depth`: se serve nel paper con l'intervallo va aggiunto nel codice;
 - negli "altri multi-thread" il modulo morfodinamico è più lontano dalle misure del modulo idraulico (+4.2 cm, intervallo che esclude lo zero): da tenere presente per come presentare il contributo del modulo morfodinamico.
 
