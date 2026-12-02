@@ -36,7 +36,7 @@ Su tutte le 14 stazioni dei tratti a canali multipli il modulo morfodinamico spo
 - $\psi_{hyd}$, che descrive la ripartizione alla portata del volo, è un riferimento adeguato per scegliere tra equilibri che si formano a bankfull?
 - Se no, quale criterio usare? Alternative: la soluzione in cui il ramo più basso nel DTM porta più portata; quella coerente con il ramo più largo nella maschera. Le misure del fondo non si possono usare per scegliere, perché servono alla validazione.
 - Quando le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ (104, 582), conviene una regola diversa, per esempio tenere la ripartizione del modulo idraulico e dichiarare il nodo indeterminato?
-- Nella sensitività (domanda 8) è previsto un run con l'altra soluzione asimmetrica ai nodi 104 e 582 (deciso da Elisa il 12/01/2027): basta, o servono anche le alternative sopra?
+- Nella sensitività (domanda 8) è previsto un run con l'altra soluzione asimmetrica ai nodi 104 e 582 (deciso da Elisa il 02/12/2026): basta, o servono anche le alternative sopra?
 
 **2. Fonte del coefficiente $`\theta^*_{BF}=1.62\,\theta^*_c`$.**
 
@@ -122,7 +122,7 @@ E per il peso: diradare i punti ADCP a una spaziatura simile a quella dei GNSS (
 
 *Risposta Elisa.* Opzione (a): gli ADCP restano nella validazione insieme alle sezioni GNSS, con la media di stazione, come misure dirette di due tipi; nel paper si dichiara l'effetto della copertura. Esclusa la (c). Per il peso: punti ADCP diradati a circa 1.5 m, la spaziatura dei GNSS (`adcp_min_spacing = 1.5` nel config). Il diradamento conserva tutta la lunghezza dei transetti e passa da 1024 a 128 punti (9–25 per transetto): i transetti pesano nelle statistiche più o meno come una sezione GNSS, invece di 5–6. Il valore degli ADCP resta nella copertura: misurano le parti profonde dove non si poteva guadare, con quote che concordano con il GNSS entro 4–9 cm. La densità oltre 1.5 m non aggiunge informazione al confronto, che usa la media di stazione.
 
-*Aggiunta (Elisa, 12/01/2027).* Nessun gruppo solo GNSS: il confronto si fa su tutte le misure dirette, GNSS + ADCP (gruppo `all stations`, 59 stazioni, già negli output di `compare_modules_gnss` e `baseline_uniform_depth`); non si aggiunge un gruppo solo GNSS. Limite da dichiarare: la media di un transetto ADCP non è il fondo medio della sezione (i transetti coprono soprattutto le parti profonde), quindi RMSE ed errore medio su tutte le stazioni comprendono un effetto della copertura. Controllo da citare nel paper: sulle sole 48 sezioni GNSS RMSE 0.30 m ed errore medio +0.22 m, contro 0.33 m e +0.25 m su tutte le stazioni (run del 12/01/2027).
+*Aggiunta (Elisa, 02/12/2026).* Nessun gruppo solo GNSS: il confronto si fa su tutte le misure dirette, GNSS + ADCP (gruppo `all stations`, 59 stazioni, già negli output di `compare_modules_gnss` e `baseline_uniform_depth`); non si aggiunge un gruppo solo GNSS. Limite da dichiarare: la media di un transetto ADCP non è il fondo medio della sezione (i transetti coprono soprattutto le parti profonde), quindi RMSE ed errore medio su tutte le stazioni comprendono un effetto della copertura. Controllo da citare nel paper: sulle sole 48 sezioni GNSS RMSE 0.30 m ed errore medio +0.22 m, contro 0.33 m e +0.25 m su tutte le stazioni (run del 12/01/2027).
 
 **8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.**
 
@@ -145,4 +145,4 @@ Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.6
 
 *Risposta Elisa.* Per ora la sensitività si fa così: i parametri e i valori della tabella, un parametro alla volta attorno al run di riferimento, senza combinazioni di parametri.
 
-*Aggiunta (Elisa, 12/01/2027).* Il run di riferimento è quello del 12/01/2027. Per la regola di scelta si aggiunge un run con l'altra soluzione asimmetrica ai nodi 104 e 582, dove le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ e le misure indicano l'altra (domanda 4).
+*Aggiunta (Elisa, 02/12/2026).* Il run di riferimento è quello del 12/01/2027. Per la regola di scelta si aggiunge un run con l'altra soluzione asimmetrica ai nodi 104 e 582, dove le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ e le misure indicano l'altra (domanda 4).
