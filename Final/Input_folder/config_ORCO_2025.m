@@ -115,6 +115,7 @@ psi_start = [0.10 0.25 0.40 0.60 0.75 0.90];   % starting shares of discharge to
 D_start   = [0.6 1.0 1.4];                     % starting branch depths, multiples of D0
 psi_margin = 0.01;          % a physical solution has psi_margin < psi < 1 - psi_margin
 tol_res = 1e-8;             % maximum residual norm of an accepted solution
+force_other_solution = [];  % sensitivity only: node IDs (mother section) where the other asymmetric solution is taken; [] = method (closest to psi_hyd)
 
 %% Run options
 interactive = false;        % true = ask flips/bifurcations/confluences with input()

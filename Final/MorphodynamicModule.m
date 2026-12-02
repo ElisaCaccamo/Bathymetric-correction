@@ -15,6 +15,8 @@
 %     corrected DTM;
 %   - balanced solution if it is the only one, otherwise the asymmetric
 %     solution closest to the share of the hydraulic module.
+%     Sensitivity only: at the nodes listed in force_other_solution (config)
+%     the other asymmetric solution is taken.
 % The bankfull split is applied to the discharge of the LiDAR flight; every
 % section is then computed with uniform flow, eta = z_DTM - D.
 % Segments without discharge at the flight (no_flow_segments in the config)
@@ -45,6 +47,7 @@ config_file = fullfile(input_dir, 'config_ORCO_2025.m');
 
 addpath(root_dir);   % external functions (W_bankfull_from_dtm, G_zi, validation_gnss_mean)
 run(config_file);
+if ~exist('force_other_solution', 'var'), force_other_solution = []; end   % older configs: method rule everywhere
 
 out_hydro  = fullfile(output_dir, '02_HydraulicModule');
 out_morpho = fullfile(output_dir, '03_MorphodynamicModule');
@@ -676,6 +679,20 @@ for kk = 1:numel(proc_order)
                     [~, k] = min(asym(:,1));
                 end
                 sel = asym(k, :);
+                % Sensitivity only (force_other_solution in the config): at the
+                % listed nodes take the asymmetric solution on the other side of
+                % the balanced share W1/W0, the closest to psi_hyd among those
+                if ismember(section_mother, force_other_solution)
+                    other = asym(sign(asym(:,1) - W1/W0) ~= sign(sel(1) - W1/W0), :);
+                    if isempty(other)
+                        warning('Bif %d: force_other_solution ignored, no asymmetric solution on the other side of W1/W0.', section_mother);
+                    else
+                        psi_ref = psi_hyd; if ~isfinite(psi_ref), psi_ref = W1/W0; end
+                        [~, k2] = min(abs(other(:,1) - psi_ref));
+                        fprintf('Bif %d: force_other_solution, psi %.3f -> %.3f\n', section_mother, sel(1), other(k2,1));
+                        sel = other(k2, :);
+                    end
+                end
                 bif_type_all(i) = 2;
             end
             psi_sol = sel(1); D1 = sel(2); D2 = sel(3); Sb = sel(4);
