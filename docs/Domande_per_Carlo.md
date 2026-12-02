@@ -46,7 +46,7 @@ Su tutte le 14 stazioni dei tratti a canali multipli il modulo morfodinamico spo
 
 **3. Portata bankfull non coerente lungo la rete.**
 
-*Contesto.* Ogni nodo calcola la sua portata bankfull localmente, con il moto uniforme della madre a larghezza, tirante e pendenza bankfull. I valori non sono coerenti lungo la rete: 15: 186, 106: 149, 205: 306, 244: 549, 469: 72, 584: 214, 645: 476, 1070: 23, 1293: 264, 1369: 1118 m³/s (a 1369 il tirante bankfull è 4.0 m).
+*Contesto.* Ogni nodo calcola la sua portata bankfull localmente, con il moto uniforme della madre a larghezza, tirante e pendenza bankfull. I valori non sono coerenti lungo la rete. Run di riferimento del 12/01/2027 (numerazione attuale dei nodi, dal 20/11 sera; prima gli ID erano più alti di 2): 13: 301, 104: 127, 203: 330, 242: 524, 467: 72, 582: 182, 643: 475, 1068: 26, 1291: 333, 1367: 638 m³/s, contro 10.76 m³/s al volo. Il nodo 643 sta su un ramo del 582 ma ha una portata bankfull più che doppia; il 1068 e il 1367 sono in serie sullo stesso asse, con 26 e 638 m³/s. (Nel run del 18/11 sera: 15: 186, 106: 149, 205: 306, 244: 549, 469: 72, 584: 214, 645: 476, 1070: 23, 1293: 264, 1369: 1118 m³/s.)
 
 *Domanda.* Conviene imporre una sola portata formativa all'ingresso della rete e ripartirla con $\psi$ a ogni nodo, così che la portata bankfull sia coerente lungo la rete? Oppure si accettano valori locali, dichiarando che ogni nodo è trattato come isolato? Se si impone una portata unica, con quale criterio sceglierla alla stazione di San Benigno?
 
