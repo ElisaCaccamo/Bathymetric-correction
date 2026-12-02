@@ -4,6 +4,40 @@ Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima 
 
 ## Domande aperte
 
+**4. Regola di scelta tra le soluzioni asimmetriche.**
+
+*Contesto: perché serve una regola.* Nei nodi con rapporto di forma $\beta$ sopra il valore critico il sistema del nodo (forma BRT, §9.1) ha tre soluzioni di equilibrio: una bilanciata, instabile, e due asimmetriche quasi speculari, una con più portata nel ramo 1 e l'altra nel ramo 2. La teoria dice che il nodo è asimmetrico e quanto, ma non quale ramo prevale: dipende dalla storia del nodo, che un modello di equilibrio non contiene. Il codice sceglie quindi con una regola esterna alla teoria: la soluzione asimmetrica con $\psi$ più vicina a $\psi_{hyd}$, la quota di portata del ramo 1 nel modulo idraulico al volo. Al volo il modulo morfodinamico agisce solo tramite $\psi$ (domanda 9), quindi questa scelta decide tutta la differenza tra i due moduli.
+
+*Contesto: dove la regola non decide.* Soluzioni asimmetriche nel run di riferimento del 12/01/2027 ($\psi$ = quota di portata del ramo 1; distanza da $\psi_{hyd}$ tra parentesi). Dal 20/11 sera gli ID dei nodi sono scesi di 2: 205, 584 e 645 sono ora 203, 582 e 643.
+
+| Nodo | $\psi_{hyd}$ | Soluzione scelta | Altra soluzione asimmetrica | Nota |
+| --- | --- | --- | --- | --- |
+| 104 | 0.54 | 0.35 (0.19) | 0.75 (0.21) | quasi equidistanti |
+| 582 | 0.67 | 0.48 (0.187) | 0.86 (0.189) | equidistanti: la scelta è di fatto casuale |
+| 203 | 0.74 | 0.53 (0.21) | 0.28 (0.46) | nessuna vicina a $\psi_{hyd}$ |
+| 643 | 0.35 | 0.46 (0.11) | 0.82 (0.47) | nessuna vicina a $\psi_{hyd}$ |
+| 242, 467, 1068, 1291, 1367 | | | | la soluzione scelta è chiaramente la più vicina (differenza delle distanze 0.07–0.38) |
+
+*Contesto: cosa dicono le misure.* Le portate dei rami non sono state misurate; si hanno solo le quote del fondo nelle stazioni sui rami. In una stazione su un ramo i due moduli hanno la stessa larghezza, pendenza e scabrezza: cambia solo la portata del ramo, quindi il tirante e la quota del fondo. Se il fondo del modulo idraulico è più alto di quello misurato (errore medio positivo), più portata nel ramo lo avvicinerebbe alle misure; se è più basso, meno portata. Confronto con le portate del modulo morfodinamico (run del 12/01/2027):
+
+| Nodo | Ramo (tratto) | Stazione | Errore medio HM [m] | Portata HM → MM [m³/s] | Errore medio MM [m] | La portata di MM va nella direzione delle misure? |
+| --- | --- | --- | --- | --- | --- | --- |
+| 104 | 1 (4 → 6) | s007-t06 | +0.52 | 5.79 → 3.74 | +0.57 | no |
+| 104 | 2 (5 → 7) | s007-t07 | −0.09 | 4.97 → 7.02 | −0.16 | no |
+| 104 | 2 (5 → 7) | s008 | +0.02 | 4.97 → 7.02 | −0.07 | sì, ma supera le misure |
+| 582 | 1 (21 → 22) | s045 | +0.69 | 7.18 → 5.20 | +0.76 | no |
+| 582 | 2 (25 → 26) | s044 | −0.05 | 3.58 → 5.56 | −0.17 | no |
+| 582 | 2 (25 → 26) | s047 | +0.12 | 3.58 → 5.56 | +0.04 | sì |
+| 643 | 2 (24) | s046 | +0.16 | 4.64 → 2.82 | +0.26 | no |
+
+Su tutte le 14 stazioni dei tratti a canali multipli il modulo morfodinamico sposta la portata nella direzione delle misure in 7; negli altri tratti multi-thread (nodi 104 e 582) in 2 su 6, ed è lì che è più lontano dalle misure del modulo idraulico (MM − HM +4.2 cm [+0.9, +5.7]). Ai nodi 104 e 582 la soluzione non scelta (0.75 e 0.86) sposterebbe la portata nella direzione delle misure. Limiti dell'indicazione: una o due stazioni per ramo, e i residui più grandi (s007-t06 +0.52 m, s045 +0.69 m) vengono probabilmente dalle pozze (§9.11), non dalla portata. È un limite del metodo, non solo della regola: dove le due soluzioni asimmetriche sono equidistanti da $\psi_{hyd}$ il metodo non sa decidere quale ramo prevale.
+
+*Domanda.*
+- $\psi_{hyd}$, che descrive la ripartizione alla portata del volo, è un riferimento adeguato per scegliere tra equilibri che si formano a bankfull?
+- Se no, quale criterio usare? Alternative: la soluzione in cui il ramo più basso nel DTM porta più portata; quella coerente con il ramo più largo nella maschera. Le misure del fondo non si possono usare per scegliere, perché servono alla validazione.
+- Quando le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ (104, 582), conviene una regola diversa, per esempio tenere la ripartizione del modulo idraulico e dichiarare il nodo indeterminato?
+- Nella sensitività (domanda 8) è previsto un run con l'altra soluzione asimmetrica ai nodi 104 e 582 (deciso da Elisa il 12/01/2027): basta, o servono anche le alternative sopra?
+
 **2. Fonte del coefficiente $`\theta^*_{BF}=1.62\,\theta^*_c`$.**
 
 *Contesto.* Il tirante bankfull della madre è il tirante di Shields $`D_S=1.62\,\theta^*_c\Delta d_{50}/S_0`$, limitato dal livello di sfioro del transetto e mai sotto il tirante critico $`D_c=\theta^*_c\Delta d_{50}/S_0`$ (§9.1). Nel run del 18/11 sera il limite che decide è: tirante critico (sponde più basse di $D_c$) in 5 madri su 10, Shields pieno in 2, livello di sfioro in 3. La fonte del coefficiente 1.62 non è documentata; un riferimento possibile è Parker et al. (2007), che esprimono la geometria bankfull dei fiumi ghiaiosi a canale singolo tramite il rapporto tra Shields bankfull e Shields critico.
@@ -15,12 +49,6 @@ Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima 
 *Contesto.* Ogni nodo calcola la sua portata bankfull localmente, con il moto uniforme della madre a larghezza, tirante e pendenza bankfull. I valori non sono coerenti lungo la rete: 15: 186, 106: 149, 205: 306, 244: 549, 469: 72, 584: 214, 645: 476, 1070: 23, 1293: 264, 1369: 1118 m³/s (a 1369 il tirante bankfull è 4.0 m).
 
 *Domanda.* Conviene imporre una sola portata formativa all'ingresso della rete e ripartirla con $\psi$ a ogni nodo, così che la portata bankfull sia coerente lungo la rete? Oppure si accettano valori locali, dichiarando che ogni nodo è trattato come isolato? Se si impone una portata unica, con quale criterio sceglierla alla stazione di San Benigno?
-
-**4. Regola di scelta tra le soluzioni asimmetriche.**
-
-*Contesto.* Quando il nodo ha soluzioni asimmetriche, si adotta quella con $\psi$ più vicina a $\psi_{hyd}$, la quota di portata del ramo 1 nel modulo idraulico al volo (§9.1). Nei nodi 205, 584 e 645 nessuna soluzione è vicina: $\psi$ = 0.47 contro $\psi_{hyd}$ = 0.74; 0.51 contro 0.66; 0.46 contro 0.35.
-
-*Domanda.* $\psi_{hyd}$, che descrive la ripartizione a portata ordinaria, è un riferimento adeguato per scegliere tra equilibri che si formano a bankfull? Alternative possibili: scegliere la soluzione in cui il ramo più basso nel DTM è quello che porta più portata, oppure quella coerente con il ramo più largo nella maschera.
 
 **7. Volo 2019 e DTM corretto del 2019 nel paper.**
 
@@ -94,6 +122,8 @@ E per il peso: diradare i punti ADCP a una spaziatura simile a quella dei GNSS (
 
 *Risposta Elisa.* Opzione (a): gli ADCP restano nella validazione insieme alle sezioni GNSS, con la media di stazione, come misure dirette di due tipi; nel paper si dichiara l'effetto della copertura. Esclusa la (c). Per il peso: punti ADCP diradati a circa 1.5 m, la spaziatura dei GNSS (`adcp_min_spacing = 1.5` nel config). Il diradamento conserva tutta la lunghezza dei transetti e passa da 1024 a 128 punti (9–25 per transetto): i transetti pesano nelle statistiche più o meno come una sezione GNSS, invece di 5–6. Il valore degli ADCP resta nella copertura: misurano le parti profonde dove non si poteva guadare, con quote che concordano con il GNSS entro 4–9 cm. La densità oltre 1.5 m non aggiunge informazione al confronto, che usa la media di stazione.
 
+*Aggiunta (Elisa, 12/01/2027).* Nessun gruppo solo GNSS: il confronto si fa su tutte le misure dirette, GNSS + ADCP (gruppo `all stations`, 59 stazioni, già negli output di `compare_modules_gnss` e `baseline_uniform_depth`); non si aggiunge un gruppo solo GNSS. Limite da dichiarare: la media di un transetto ADCP non è il fondo medio della sezione (i transetti coprono soprattutto le parti profonde), quindi RMSE ed errore medio su tutte le stazioni comprendono un effetto della copertura. Controllo da citare nel paper: sulle sole 48 sezioni GNSS RMSE 0.30 m ed errore medio +0.22 m, contro 0.33 m e +0.25 m su tutte le stazioni (run del 12/01/2027).
+
 **8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.**
 
 *Contesto.* Il run di riferimento è quello del 20/11 sera: 48 stazioni GNSS, RMSE 0.30 m, errore medio +0.22 m in entrambi i moduli. La proposta è di variare un parametro alla volta attorno ai valori di riferimento, tenendo fissi tutti gli altri, per circa 15 run in tutto. Per ogni run si guardano: RMSE ed errore medio di entrambi i moduli su tutte le stazioni (GNSS e ADCP diradati, domanda 6) e sul gruppo delle stazioni nei tratti a canali multipli (domanda 1); la differenza di RMSE tra modulo morfodinamico e idraulico; la quota di portata $\psi$ ai nodi e il numero di nodi asimmetrici; il P95 della mappa MM − HM.
@@ -114,3 +144,5 @@ Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.6
 *Domanda.* Basta variare un parametro alla volta, oppure servono combinazioni?
 
 *Risposta Elisa.* Per ora la sensitività si fa così: i parametri e i valori della tabella, un parametro alla volta attorno al run di riferimento, senza combinazioni di parametri.
+
+*Aggiunta (Elisa, 12/01/2027).* Il run di riferimento è quello del 12/01/2027. Per la regola di scelta si aggiunge un run con l'altra soluzione asimmetrica ai nodi 104 e 582, dove le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ e le misure indicano l'altra (domanda 4).
