@@ -97,8 +97,14 @@ nodes_file   = fullfile(sens_dir, 'sensitivity_nodes.csv');
 if nargin >= 1 && isfile(summary_file) && isfile(nodes_file)
     % only some runs: keep the results already in the files, replace the
     % rows of the runs that are repeated
-    S = readtable(summary_file, 'Delimiter', ',', 'TextType', 'string');
-    N = readtable(nodes_file, 'Delimiter', ',', 'TextType', 'string');
+    % the text columns are read as text: otherwise "value" is read as a
+    % number and the values that are not numbers (mask, [104 582], -) are lost
+    opts_S = detectImportOptions(summary_file, 'Delimiter', ',', 'TextType', 'string');
+    opts_S = setvartype(opts_S, {'run', 'chain', 'parameter', 'value', 'psi_nodes'}, 'string');
+    opts_N = detectImportOptions(nodes_file, 'Delimiter', ',', 'TextType', 'string');
+    opts_N = setvartype(opts_N, {'run', 'type'}, 'string');
+    S = readtable(summary_file, opts_S);
+    N = readtable(nodes_file, opts_N);
     S = S(~ismember(S.run, string(run_names)), :);
     N = N(~ismember(N.run, string(run_names)), :);
 else
