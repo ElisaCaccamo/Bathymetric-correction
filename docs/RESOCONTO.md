@@ -18,6 +18,112 @@ Statistiche di validazione: intervalli al 95% dal bootstrap delle stazioni; test
 
 ---
 
+## Analisi di sensitività (02/12/2026)
+
+Script `Final/SensitivityAnalysis.m`: un parametro alla volta attorno al run di riferimento del 12/01/2027 (piano del 30/11, domanda 8). Il config non è stato modificato: ogni variante scrive il proprio parametro in `Output_folder/05_Sensitivity/current_override.m`, insieme a `save_figures = false` e `run_diagnostics = false`. Risultati in `Output_folder/05_Sensitivity`: `sensitivity_summary.csv`, `sensitivity_nodes.csv` e una cartella per run con il log e i CSV di `ModuleComparison`. Una sola modifica al codice, un bug di `SensitivityAnalysis.m` che non tocca i risultati (punto 5).
+
+**Svolgimento.**
+
+1. **Controllo del riferimento in `Output_folder`, prima di iniziare.** h0 = 0.282 m; tutte le stazioni: RMSE HM 0.3316, MM 0.3356. Corrisponde al run del 12/01/2027.
+2. **Run di prova `SensitivityAnalysis({'other_sol_104_582'})`: superato.**
+   - Il log contiene il warning "Sensitivity override active" e le righe "Bif 104: force_other_solution, psi 0.348 -> 0.750" e "Bif 582: force_other_solution, psi 0.483 -> 0.859".
+   - Alla fine `current_override.m` non c'era più, e `sensitivity_summary.csv` aveva 2 righe (reference, other_sol_104_582).
+   - Un primo tentativo di prova era stato interrotto dalla chiusura della sessione: aveva lasciato `current_override.m` e gli output del modulo morfodinamico della variante. Ho cancellato il file, rifatto `MorphodynamicModule` e `ModuleComparison` con il config e controllato che gli output fossero di nuovo quelli di riferimento (CSV dei gruppi e delle metriche MM identici byte per byte, h0 0.282). Poi ho ripetuto la prova.
+3. **Analisi completa `SensitivityAnalysis`:** 121 min (14:46–16:48). Il run `dx_20` è fallito, gli altri 15 sono finiti senza errori. Poiché è fallito un run a tre script, alla fine ho rilanciato `SensitivityAnalysis({'reference_rerun'})` (11.3 min, 16:49–17:00, nessun errore; la riga `reference_rerun` è uguale a quella del run completo, nei CSV e nei ψ).
+4. **Riga "reference" ricostruita: errore di procedura mio.**
+   - Il run di prova è solo morfodinamico, quindi aveva lasciato in `03_MorphodynamicModule` e `04_Validation` gli output della variante `other_sol_104_582`. Non ho ripristinato il riferimento prima dell'analisi completa.
+   - L'analisi completa, senza argomenti, salva come riga "reference" le metriche degli output presenti in `Output_folder` all'avvio: la riga risultava quindi identica a `other_sol_104_582` in tutte le colonne (per esempio RMSE MM 0.3290 invece di 0.3356).
+   - Gli altri run non ne sono toccati. Ogni run solo morfodinamico rifà `MorphodynamicModule` e `ModuleComparison` a partire dagli output idraulici, che la prova non aveva modificato; i run a tre script rifanno tutto.
+   - Ho sostituito la riga "reference" di `sensitivity_summary.csv` e `sensitivity_nodes.csv` con quella calcolata dallo stesso script nel run di prova. Quella riga era stata calcolata sugli output di riferimento verificati al punto 1 ed è identica, colonna per colonna, a `reference_rerun` (differenza 0).
+5. **Bug corretto in `SensitivityAnalysis.m`** (02/12/2026, commit f5851f3).
+   - **Sintomo:** il rilancio di `SensitivityAnalysis({'reference_rerun'})` aveva svuotato la colonna `value` di quattro righe già scritte: `reference` (`-`), `node_width_mask` (`mask`), `choice_wider_mask` (`wider_mask`) e `other_sol_104_582` (`[104 582]`). Nessun numero era cambiato.
+   - **Causa:** quando i file dei risultati esistono già e si ripetono solo alcuni run, lo script li rilegge con `readtable`, che riconosceva `value` come colonna numerica. I valori che non sono numeri diventavano NaN e venivano riscritti vuoti.
+   - **Correzione:** le colonne di testo (`run`, `chain`, `parameter`, `value`, `psi_nodes`; `run`, `type` nel file dei nodi) sono lette come testo, con `detectImportOptions` + `setvartype`.
+   - **Verifica:** rilettura e riscrittura dei due CSV completi in MATLAB, uguali all'originale campo per campo.
+   - **Effetto sui risultati:** nessuno. I CSV finali sono quelli del run completo (formattazione originale), con la riga `reference` ricostruita come al punto 4.
+
+**Risultati** (stazioni nell'area corretta; MM − HM = differenza di RMSE, tra parentesi l'intervallo al 95% dal bootstrap delle stazioni; S_b/S0 sui nodi asimmetrici e bilanciati; P95 = 95° percentile di |MM − HM| sulla mappa).
+
+| Run | Valore | Tutte: RMSE HM | RMSE MM | RMSE baseline | ME HM | Multi-thread (all types): RMSE HM | RMSE MM | MM − HM [IC 95%] | Altri multi-thread: MM − HM [IC 95%] | h0 [m] | Nodi asimmetrici | S_b/S0 min | S_b/S0 max | P95 MM − HM [m] |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| reference | - | 0.3316 | 0.3356 | 0.4014 | +0.251 | 0.3319 | 0.3552 | +0.0233 [−0.0011, +0.0413] | +0.0420 [+0.0093, +0.0574] | 0.282 | 9 | 0.57 | 1.00 | 0.066 |
+| alpha_2 | 2 | 0.3316 | 0.3282 | 0.4014 | +0.251 | 0.3319 | 0.3108 | −0.0212 [−0.0428, +0.0201] | −0.0275 [−0.0596, +0.1178] | 0.282 | 10 | 0.57 | 0.99 | 0.076 |
+| alpha_6 | 6 | 0.3316 | 0.3339 | 0.4014 | +0.251 | 0.3319 | 0.3459 | +0.0139 [−0.0022, +0.0254] | +0.0235 [−0.0044, +0.0325] | 0.282 | 5 | 0.67 | 1.00 | 0.048 |
+| node_width_mask | mask | 0.3316 | 0.3303 | 0.4014 | +0.251 | 0.3319 | 0.3242 | −0.0077 [−0.0177, +0.0077] | −0.0116 [−0.0241, +0.0297] | 0.282 | 2 | 0.93 | 1.00 | 0.051 |
+| L_node_200 | 200 | 0.3316 | 0.3348 | 0.4014 | +0.251 | 0.3319 | 0.3523 | +0.0204 [+0.0081, +0.0344] | +0.0189 [+0.0038, +0.0424] | 0.282 | 7 | 0.70 | 1.00 | 0.051 |
+| L_node_800 | 800 | 0.3316 | 0.3319 | 0.4014 | +0.251 | 0.3319 | 0.3344 | +0.0024 [−0.0244, +0.0334] | +0.0008 [−0.0417, +0.0900] | 0.282 | 9 | 0.67 | 1.00 | 0.061 |
+| S_floor_0.10 | 0.10 | 0.3316 | 0.3356 | 0.4014 | +0.251 | 0.3319 | 0.3552 | +0.0233 [−0.0011, +0.0413] | +0.0420 [+0.0093, +0.0574] | 0.282 | 10 | 0.57 | 1.00 | 0.066 |
+| choice_wider_mask | wider_mask | 0.3316 | 0.3316 | 0.4014 | +0.251 | 0.3319 | 0.3319 | +0.0000 [−0.0254, +0.0346] | +0.0020 [−0.0391, +0.0827] | 0.282 | 9 | 0.70 | 1.00 | 0.087 |
+| other_sol_104_582 | [104 582] | 0.3316 | 0.3290 | 0.4014 | +0.251 | 0.3319 | 0.3168 | −0.0151 [−0.0332, +0.0173] | −0.0259 [−0.0489, +0.0816] | 0.282 | 9 | 0.70 | 1.00 | 0.080 |
+| n_0.025 | 0.025 | 0.3587 | 0.3619 | 0.4246 | +0.286 | 0.3537 | 0.3727 | +0.0190 [−0.0024, +0.0344] | +0.0331 [−0.0218, +0.0479] | 0.253 | 9 | 0.57 | 1.00 | 0.055 |
+| n_0.035 | 0.035 | 0.3080 | 0.3096 | 0.3805 | +0.217 | 0.3132 | 0.3233 | +0.0100 [−0.0228, +0.0381] | +0.0214 [−0.0371, +0.0602] | 0.309 | 9 | 0.56 | 1.00 | 0.077 |
+| n_0.040 | 0.040 | 0.2876 | 0.2835 | 0.3615 | +0.186 | 0.2972 | 0.2734 | −0.0238 [−0.0424, +0.0078] | −0.0333 [−0.0578, +0.0548] | 0.335 | 9 | 0.68 | 1.00 | 0.098 |
+| dx_5 | 5 | 0.3410 | 0.3366 | 0.4013 | +0.253 | 0.3651 | 0.3403 | −0.0247 [−0.0488, +0.0029] | −0.0335 [−0.0648, +0.0477] | 0.282 | 7 | 0.80 | 1.00 | 0.091 |
+| dx_20 | 20 | fallito | | | | | | | | | | | | |
+| glitch_tol_0.10 | 0.10 | 0.3353 | 0.3394 | 0.4014 | +0.253 | 0.3320 | 0.3554 | +0.0234 [−0.0007, +0.0415] | +0.0423 [+0.0093, +0.0579] | 0.282 | 9 | 0.57 | 1.00 | 0.066 |
+| glitch_tol_0.30 | 0.30 | 0.3316 | 0.3356 | 0.4014 | +0.251 | 0.3319 | 0.3552 | +0.0233 [−0.0011, +0.0413] | +0.0420 [+0.0093, +0.0574] | 0.282 | 9 | 0.57 | 1.00 | 0.066 |
+| reference_rerun | - | 0.3316 | 0.3356 | 0.4014 | +0.251 | 0.3319 | 0.3552 | +0.0233 [−0.0011, +0.0413] | +0.0420 [+0.0093, +0.0574] | 0.282 | 9 | 0.57 | 1.00 | 0.066 |
+
+Il riferimento ha 9 nodi asimmetrici e 1 bilanciato (nodo 13). Il numero di nodi asimmetrici è riportato come lo conta `sensitivity_summary.csv` (colonna `n_asymmetric`).
+
+**Nodi in cui ψ cambia** (da `sensitivity_nodes.csv`, |Δψ| ≥ 0.01 o cambio di tipo rispetto al riferimento; tra parentesi S_b/S0). Riferimento: 104 ψ 0.35, 203 0.53, 242 0.78, 467 0.72, 582 0.48, 643 0.46, 1068 0.79, 1291 0.66, 1367 0.23 (asimmetrici), 13 0.73 (bilanciato). 364 e 815 sono senza portata in tutti i run.
+
+Nodi 104 e 582: l'altra soluzione asimmetrica del riferimento ha ψ 0.75 (104) e 0.86 (582), come nel run `other_sol_104_582`. Indico come "riferimento" o "altra" la soluzione con ψ più vicino a 0.35/0.48 oppure a 0.75/0.86, e come "intermedia" quella che non sta entro 0.10 da nessuno dei due valori.
+
+| Run | Nodi in cui ψ cambia | 104 | 582 |
+| --- | --- | --- | --- |
+| alpha_2 (α = 2) | 104 0.35→0.83 (0.81→0.83); 203 0.53→0.64 (0.85→0.70); 242 0.78→0.85 (0.89→0.83); 467 0.72→0.79 (0.99→0.93); 582 0.48→0.90 (0.57→0.93); 643 0.46→0.34 (0.69→0.57); 1068 0.79→0.85 (1.00→0.97); 1291 0.66→0.76 (0.98→0.90); 1367 0.23→0.15 (1.00→0.96); 13 bilanciato 0.73 → asimmetrico 0.78 (1.00→0.99) | altra (0.83) | altra (0.90) |
+| alpha_6 (α = 6) | 104 0.35→0.42 (0.81→0.89); 203 0.53→0.45 (0.85→0.95); 242 0.78→0.73 (0.89→0.94); 467 asimmetrico 0.72 → bilanciato 0.68; 582 0.48→0.56 (0.57→0.67); 643 0.46→0.53 (0.69→0.76); 1068 asimmetrico 0.79 → bilanciato 0.79; 1291 asimmetrico 0.66 → bilanciato 0.61; 1367 asimmetrico 0.23 → bilanciato 0.24 | riferimento (0.42) | riferimento (0.56) |
+| node_width_mask | 104 0.35→0.56 (0.81→0.96); 582 0.48→0.77 (0.57→0.93); diventano bilanciati 203 (0.53→0.40), 242 (0.78→0.74), 467 (0.72→0.68), 643 (0.46→0.45), 1068 (0.79→0.81), 1291 (0.66→0.76), 1367 (0.23→0.30); 13 resta bilanciato, 0.73→0.64 | intermedia (0.56) | altra (0.77) |
+| L_node_200 | 203 0.53→0.55; 467 0.72→0.57 (0.99→0.89); 582 0.48→0.64 (0.57→0.80); 643 0.46→0.38 (0.69→0.70); 1068 asimmetrico 0.79 → bilanciato 0.59; 1367 asimmetrico 0.23 → bilanciato 0.24 | riferimento (0.35) | intermedia (0.64) |
+| L_node_800 | 104 0.35→0.36; 203 0.53→0.63 (0.85→0.82); 242 0.78→0.85 (0.89→0.93); 467 0.72→0.64; 582 0.48→0.87 (0.57→0.96); 643 0.46→0.38 (0.69→0.67); 1068 0.79→0.75; 1291 0.66→0.65 | riferimento (0.36) | altra (0.87) |
+| S_floor_0.10 | 1291 0.66→0.68 (0.98→0.97); 13 bilanciato 0.73 → asimmetrico 0.65 (1.00→0.93) | riferimento (0.35) | riferimento (0.48) |
+| choice_wider_mask | 203 0.53→0.28 (0.85→0.96); 582 0.48→0.86 (0.57→0.97) | riferimento (0.35) | altra (0.86) |
+| other_sol_104_582 | 104 0.35→0.75 (0.81→0.90); 582 0.48→0.86 (0.57→0.97) | altra (0.75) | altra (0.86) |
+
+Per completezza, nei run a tre script: in `n_0.025`, `glitch_tol_0.10` e `glitch_tol_0.30` nessun nodo cambia; in `n_0.035` cambiano 104 (0.35→0.74) e 242 (0.78→0.70); in `n_0.040` cambiano 104 (→0.72), 242 (→0.70), 582 (→0.87) e 1367 (0.23→0.40). Le righe di `dx_5` non sono confrontabili nodo per nodo con il riferimento, perché con un altro `dx` cambiano gli ID delle sezioni. In `dx_5` i ψ sono 207:0.50, 402:0.57, 480:0.68, 1155:0.80, 1276:0.26, 2565:0.69 e 2717:0.43 (asimmetrici), 926:0.65, 2120:0.80 e 26:0.51 (bilanciati); 722 e 1616 sono senza portata.
+
+**`other_sol_104_582`: errore medio alle stazioni dei nodi 104, 582 e 643** (`other_sol_104_582/GNSS_module_comparison_stations.csv`; portate dei segmenti da `discharge_balance_segments.csv`), confrontato con la tabella della §9.16 (riferimento):
+
+| Nodo | Ramo | Stazione | ME HM | Q MM riferimento → altra soluzione [m³/s] | ME MM riferimento (§9.16) | ME MM altra soluzione |
+| --- | --- | --- | --- | --- | --- | --- |
+| 104 | 1 | s007-t06 | +0.52 | 3.74 → 8.07 | +0.57 | +0.48 |
+| 104 | 2 | s007-t07 | −0.09 | 7.02 → 2.69 | −0.16 | +0.00 |
+| 104 | 2 | s008 | +0.02 | 7.02 → 2.69 | −0.07 | +0.13 |
+| 582 | 1 | s045 | +0.69 | 5.20 → 9.24 | +0.76 | +0.63 |
+| 582 | 2 | s044 | −0.05 | 5.56 → 1.52 | −0.17 | +0.10 |
+| 582 | 2 | s047 | +0.12 | 5.56 → 1.52 | +0.04 | +0.22 |
+| 643 | 2 | s046 | +0.16 | 2.82 → 4.94 | +0.26 | +0.15 |
+
+Le portate HM non cambiano (5.79 / 4.97 al nodo 104, 7.18 / 3.58 al nodo 582, 4.64 nel segmento 24).
+
+**Tempi.**
+- Run solo morfodinamici: 5.5–5.8 min (alpha_2 5.8; alpha_6, node_width_mask, L_node_200, L_node_800 e S_floor_0.10 5.5; choice_wider_mask e other_sol_104_582 5.6).
+- Run a tre script: n_0.025 10.7, n_0.035 10.7, n_0.040 10.8, dx_5 12.1, dx_20 0.3 (fallito), glitch_tol_0.10 10.8, glitch_tol_0.30 10.8, reference_rerun 11.0.
+- Run di prova: 5.6 min. reference_rerun ripetuto da solo: 11.3 min.
+
+**Errore di `dx_20`.**
+
+```
+Sensitivity run dx_20 FAILED: Segment 11: discharge of the upstream segment (9) not computed yet. Topological order error.
+```
+
+Con sezioni ogni 20 m il pre-processing trova 4 testate di rete senza segmento a monte (righe 1, 7, 8, 10 = segmenti 0, 6, 7, 9; nel riferimento la testata è una sola). Lo segnala il warning "Found 4 network heads with no upstream segment". Il modulo idraulico salta i segmenti 6, 7 e 9 ("network head: upstream discharge not defined. Section skipped"), poi si ferma al segmento 11, che ha il 9 a monte. Il codice si è fermato con il suo controllo; non è stato corretto niente. La riga `dx_20` dei CSV è vuota (ok = 0).
+
+**Warning nuovi rispetto a `reference_rerun`** (a parte "Sensitivity override active", presente in tutte le varianti come previsto):
+- `dx_20`: le testate multiple e le sezioni saltate descritte sopra;
+- `dx_5`: "Section 207: W_bf = 2.64 m < W_old = 19.00 m -> W_bf = W_old", e "Exported image displays axes toolbar" (già noto da run precedenti);
+- `glitch_tol_0.10`: "Exported image displays axes toolbar".
+
+Gli altri run hanno solo tipi di warning presenti anche nel riferimento. Sezioni corrette come glitch: 2 nel riferimento e con `glitch_tol` = 0.30, 7 con `glitch_tol` = 0.10 (ID 148, 370, 726, 1104, 1233, 1237, 1350).
+
+**Controlli finali: tutti superati.**
+- **`reference_rerun` uguale a `reference`:** differenza 0 in tutti gli RMSE e gli errori medi di tutti i gruppi, e in h0, P95, nodi asimmetrici e S_b/S0. Anche ψ, tipo e S_b/S0 dei 12 nodi in `sensitivity_nodes.csv` sono identici.
+- **`current_override.m`:** non esiste.
+- **`Output_folder` contiene di nuovo il riferimento:** h0 = 0.282 m; tutte le stazioni RMSE HM 0.3316, MM 0.3356; multi-thread (all types) 0.3319 / 0.3552.
+
+---
+
 ## Run del 12/01/2027 — nuovo riferimento
 
 Teoria metodologica §9.16 (baseline: §9.15).
