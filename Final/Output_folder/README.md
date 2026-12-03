@@ -17,4 +17,4 @@ Only the outputs of the most recent run are kept here (older runs are not archiv
 | File | Content |
 | --- | --- |
 | `log_01_HM.txt`, `log_02_MM.txt`, `log_03_comparison.txt` | console logs of the three scripts of the most recent run |
-| `RESOCONTO.md` | pointer only: since 12/01/2027 the run report (in Italian: next steps first, then one section per run, newest first) is `docs/RESOCONTO.md`, versioned on GitHub; details in `docs/TeoriaMetodologica_moduli_idraulico_morfodinamico.md` (§9) |
+| `RESOCONTO.md` | pointer only: since 01/12/2026 the run report (in Italian: next steps first, then one section per run, newest first) is `docs/RESOCONTO.md`, versioned on GitHub; details in `docs/TeoriaMetodologica_moduli_idraulico_morfodinamico.md` (§9) |

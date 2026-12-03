@@ -2,7 +2,7 @@ function T = SensitivityAnalysis(run_names)
 %SENSITIVITYANALYSIS  One-at-a-time sensitivity analysis around the reference run.
 %
 % Plan decided on 30/11/2026 (question 8 in docs/Domande_per_Carlo.md),
-% reference run of 12/01/2027: every run changes ONE parameter of
+% reference run of 01/12/2026: every run changes ONE parameter of
 % Input_folder/config_ORCO_2025.m, all the others stay at the reference
 % value; no combinations. Fixed (not free parameters): bankfull_factor = 1.62,
 % tau_star_critical = 0.03, Ikeda r = 0.65, flight discharge Q_upstream = 10.76.
@@ -42,7 +42,7 @@ function T = SensitivityAnalysis(run_names)
 %                                       % rows of the same runs replaced)
 % Without arguments the files are rewritten and the first row ("reference")
 % holds the metrics of the outputs in Output_folder before any run, which
-% must be the reference run of 12/01/2027.
+% must be the reference run of 01/12/2026.
 % Theory and decisions: docs/TeoriaMetodologica_moduli_idraulico_morfodinamico.md
 % (§9.4, §9.16), docs/Domande_per_Carlo.md (questions 4 and 8).
 

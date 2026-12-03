@@ -1,30 +1,31 @@
 # Resoconto dei run (`Final`)
 
-Dal 12/01/2027 il resoconto sta in `docs/RESOCONTO.md` su GitHub (copia identica nella cartella locale `docs`). `Final/Output_folder` contiene solo gli output del run più recente (**12/01/2027**, nuovo riferimento). I run precedenti non sono conservati: di ognuno restano qui sotto le informazioni rilevanti, dal più nuovo al più vecchio. I dettagli completi sono nella Teoria metodologica (`docs/TeoriaMetodologica_moduli_idraulico_morfodinamico.md`, sezioni indicate per ogni run); lo stato del codice di ogni giorno è nella cronologia di GitHub.
+Dal 01/12/2026 il resoconto sta in `docs/RESOCONTO.md` su GitHub (copia identica nella cartella locale `docs`). `Final/Output_folder` contiene solo gli output del run più recente (**01/12/2026**, nuovo riferimento). I run precedenti non sono conservati: di ognuno restano qui sotto le informazioni rilevanti, dal più nuovo al più vecchio. I dettagli completi sono nella Teoria metodologica (`docs/TeoriaMetodologica_moduli_idraulico_morfodinamico.md`, sezioni indicate per ogni run); lo stato del codice di ogni giorno è nella cronologia di GitHub.
 
 Statistiche di validazione: intervalli al 95% dal bootstrap delle stazioni; test del segno con pareggi entro 1 mm (MM più vicino / HM più vicino / pari).
 
 ---
 
-## Prossimi passi (aggiornati al 02/12/2026)
+## Prossimi passi (aggiornati al 03/12/2026)
 
-1. **Punti del run del 12/01/2027: chiusi** (sezione qui sotto, "Decisioni dopo il run"). Confronto su tutte le misure dirette (GNSS + ADCP), senza gruppo solo GNSS; altri tratti multi-thread spiegati con la regola di scelta ai nodi 104 e 582 (domanda 4, ora la prima tra le aperte).
-2. **Domande per Carlo** (`docs/Domande_per_Carlo.md`): aperte la 4 (regola di scelta, riscritta il 02/12/2026 con i dati del run, la prima), la 2 (fonte di 1.62), la 3 e la 7; con risposta la 9 e la 5 (Carlo), la 1, la 6 e la 8 (Elisa, 30/11).
-3. **Analisi di sensitività** (piano deciso il 30/11, domanda 8): un parametro alla volta attorno al run del 12/01/2027, circa 15 run. Parametri: n di Manning, `dx`, `glitch_tol`, α, larghezza al nodo, `L_node`, `S_floor_prctile`, regola di scelta della soluzione, compreso un run con l'altra soluzione asimmetrica ai nodi 104 e 582 (deciso il 02/12/2026; `force_other_solution = [104 582]` nel config, opzione aggiunta il 02/12/2026, default `[]`). Fissi: θ_BF/θ_c = 1.62, θ*_c = 0.03, coefficiente di Ikeda (letteratura) e portata del volo (misurata). Metriche: RMSE ed errore medio di raw, baseline, HM e MM su tutte le stazioni e sul gruppo `multi-thread (all types)`, MM − HM, ψ e numero di nodi asimmetrici, P95 della mappa MM − HM. **Script pronto il 02/12/2026:** `Final/SensitivityAnalysis.m` (15 varianti, poi il riferimento rifatto; risultati in `Output_folder/05_Sensitivity`), da far girare con Claude Code; riportare qui i risultati in una nuova sezione.
-4. **Errore medio positivo:** su tutte le stazioni +0.25 m (HM), +0.31 m nella baseline. Il residuo fuori dalle pozze (+0.14 m, analisi del 20/11) va guardato con la sensitività (scabrezza, larghezze).
+1. **Analisi di sensitività: fatta** (sezione qui sotto, 03/12/2026). 15 run su 16 riusciti; `dx_20` fallito. Due decisioni aperte:
+   - **`dx_20`:** correggere il pre-processing (testate di rete con sezioni ogni 20 m) e rifare il run, oppure dichiarare l'intervallo di `dx` in cui il metodo funziona;
+   - **scabrezza:** n = 0.030 con la curva di sensitività nel paper, oppure un altro valore giustificato dalla letteratura (mai tarato sulle misure di validazione).
+2. **Domande per Carlo** (`docs/Domande_per_Carlo.md`): aperte la 4 (regola di scelta, la prima; dal 03/12/2026 con i risultati della sensitività), la 2 (fonte di 1.62), la 3, la 7 e la 10 (rivista e struttura del paper); con risposta la 9 e la 5 (Carlo), la 1, la 6 e la 8 (Elisa, 30/11).
+3. **Errore medio positivo:** su tutte le stazioni +0.25 m (HM), +0.31 m nella baseline. Con n da 0.025 a 0.040 scende da +0.29 a +0.19 m ma non si annulla; il residuo fuori dalle pozze (+0.14 m, analisi del 20/11) resta da spiegare.
+4. **Notazione paper–codice:** ridenominazione delle variabili (lista nella Scaletta) dopo la decisione su `dx_20`, poi allineamento dei documenti.
 5. **Confronto 2019–2025:** se entra nel paper (domanda 7); documentare la correzione 2019 (checklist nella Scaletta).
-6. **Scabrezza:** giustificare n = 0.03 (la baseline usa lo stesso n).
-7. **Paper:** come presentare il contributo del modulo morfodinamico (coerenza fisica della ripartizione ai nodi, non accuratezza: nel multi-thread MM non è più vicino di HM).
+6. **Paper:** contributo del modulo morfodinamico come coerenza fisica della ripartizione ai nodi, non accuratezza. La sensitività mostra che il segno di MM − HM nel multi-thread segue la soluzione scelta ai nodi 104 e 582, e che anche il numero di nodi asimmetrici dipende da α e dalla larghezza al nodo.
 
 ---
 
-## Analisi di sensitività (02/12/2026)
+## Analisi di sensitività (03/12/2026)
 
-Script `Final/SensitivityAnalysis.m`: un parametro alla volta attorno al run di riferimento del 12/01/2027 (piano del 30/11, domanda 8). Il config non è stato modificato: ogni variante scrive il proprio parametro in `Output_folder/05_Sensitivity/current_override.m`, insieme a `save_figures = false` e `run_diagnostics = false`. Risultati in `Output_folder/05_Sensitivity`: `sensitivity_summary.csv`, `sensitivity_nodes.csv` e una cartella per run con il log e i CSV di `ModuleComparison`. Una sola modifica al codice, un bug di `SensitivityAnalysis.m` che non tocca i risultati (punto 5).
+Script `Final/SensitivityAnalysis.m`: un parametro alla volta attorno al run di riferimento del 01/12/2026 (piano del 30/11, domanda 8). Il config non è stato modificato: ogni variante scrive il proprio parametro in `Output_folder/05_Sensitivity/current_override.m`, insieme a `save_figures = false` e `run_diagnostics = false`. Risultati in `Output_folder/05_Sensitivity`: `sensitivity_summary.csv`, `sensitivity_nodes.csv` e una cartella per run con il log e i CSV di `ModuleComparison`. Una sola modifica al codice, un bug di `SensitivityAnalysis.m` che non tocca i risultati (punto 5).
 
 **Svolgimento.**
 
-1. **Controllo del riferimento in `Output_folder`, prima di iniziare.** h0 = 0.282 m; tutte le stazioni: RMSE HM 0.3316, MM 0.3356. Corrisponde al run del 12/01/2027.
+1. **Controllo del riferimento in `Output_folder`, prima di iniziare.** h0 = 0.282 m; tutte le stazioni: RMSE HM 0.3316, MM 0.3356. Corrisponde al run del 01/12/2026.
 2. **Run di prova `SensitivityAnalysis({'other_sol_104_582'})`: superato.**
    - Il log contiene il warning "Sensitivity override active" e le righe "Bif 104: force_other_solution, psi 0.348 -> 0.750" e "Bif 582: force_other_solution, psi 0.483 -> 0.859".
    - Alla fine `current_override.m` non c'era più, e `sensitivity_summary.csv` aveva 2 righe (reference, other_sol_104_582).
@@ -35,7 +36,7 @@ Script `Final/SensitivityAnalysis.m`: un parametro alla volta attorno al run di 
    - L'analisi completa, senza argomenti, salva come riga "reference" le metriche degli output presenti in `Output_folder` all'avvio: la riga risultava quindi identica a `other_sol_104_582` in tutte le colonne (per esempio RMSE MM 0.3290 invece di 0.3356).
    - Gli altri run non ne sono toccati. Ogni run solo morfodinamico rifà `MorphodynamicModule` e `ModuleComparison` a partire dagli output idraulici, che la prova non aveva modificato; i run a tre script rifanno tutto.
    - Ho sostituito la riga "reference" di `sensitivity_summary.csv` e `sensitivity_nodes.csv` con quella calcolata dallo stesso script nel run di prova. Quella riga era stata calcolata sugli output di riferimento verificati al punto 1 ed è identica, colonna per colonna, a `reference_rerun` (differenza 0).
-5. **Bug corretto in `SensitivityAnalysis.m`** (02/12/2026, commit f5851f3).
+5. **Bug corretto in `SensitivityAnalysis.m`** (03/12/2026, commit 4549a91).
    - **Sintomo:** il rilancio di `SensitivityAnalysis({'reference_rerun'})` aveva svuotato la colonna `value` di quattro righe già scritte: `reference` (`-`), `node_width_mask` (`mask`), `choice_wider_mask` (`wider_mask`) e `other_sol_104_582` (`[104 582]`). Nessun numero era cambiato.
    - **Causa:** quando i file dei risultati esistono già e si ripetono solo alcuni run, lo script li rilegge con `readtable`, che riconosceva `value` come colonna numerica. I valori che non sono numeri diventavano NaN e venivano riscritti vuoti.
    - **Correzione:** le colonne di testo (`run`, `chain`, `parameter`, `value`, `psi_nodes`; `run`, `type` nel file dei nodi) sono lette come testo, con `detectImportOptions` + `setvartype`.
@@ -64,7 +65,7 @@ Script `Final/SensitivityAnalysis.m`: un parametro alla volta attorno al run di 
 | glitch_tol_0.30 | 0.30 | 0.3316 | 0.3356 | 0.4014 | +0.251 | 0.3319 | 0.3552 | +0.0233 [−0.0011, +0.0413] | +0.0420 [+0.0093, +0.0574] | 0.282 | 9 | 0.57 | 1.00 | 0.066 |
 | reference_rerun | - | 0.3316 | 0.3356 | 0.4014 | +0.251 | 0.3319 | 0.3552 | +0.0233 [−0.0011, +0.0413] | +0.0420 [+0.0093, +0.0574] | 0.282 | 9 | 0.57 | 1.00 | 0.066 |
 
-Il riferimento ha 9 nodi asimmetrici e 1 bilanciato (nodo 13). Il numero di nodi asimmetrici è riportato come lo conta `sensitivity_summary.csv` (colonna `n_asymmetric`).
+Il riferimento ha 9 nodi asimmetrici (104, 203, 242, 467, 582, 643, 1068, 1291, 1367) e 1 bilanciato (13), più 364 e 815 senza portata. Nei documenti era scritto "10 asimmetrici": errore di conteggio, corretto il 03/12/2026.
 
 **Nodi in cui ψ cambia** (da `sensitivity_nodes.csv`, |Δψ| ≥ 0.01 o cambio di tipo rispetto al riferimento; tra parentesi S_b/S0). Riferimento: 104 ψ 0.35, 203 0.53, 242 0.78, 467 0.72, 582 0.48, 643 0.46, 1068 0.79, 1291 0.66, 1367 0.23 (asimmetrici), 13 0.73 (bilanciato). 364 e 815 sono senza portata in tutti i run.
 
@@ -97,6 +98,23 @@ Per completezza, nei run a tre script: in `n_0.025`, `glitch_tol_0.10` e `glitch
 
 Le portate HM non cambiano (5.79 / 4.97 al nodo 104, 7.18 / 3.58 al nodo 582, 4.64 nel segmento 24).
 
+**Lettura dei risultati (03/12/2026).**
+
+- **Baseline senza rete:** il modulo idraulico resta migliore della baseline di 6.6–7.4 cm di RMSE su tutte le stazioni, per ogni valore di n (0.025: 6.6; 0.030: 7.0; 0.035: 7.3; 0.040: 7.4 cm). Il contributo della rete non dipende dalla scabrezza.
+- **Scabrezza:** è il parametro che pesa di più. Da n = 0.025 a 0.040 l'RMSE del modulo idraulico scende da 0.359 a 0.288 m e l'errore medio da +0.286 a +0.186 m, in modo monotono: il valore migliore è al bordo dell'intervallo. Una n più alta dà tiranti più grandi e compensa in parte l'errore medio positivo; scegliere n sulle misure vorrebbe dire tararla sui dati di validazione.
+- **MM − HM nel multi-thread** va da −2.5 a +2.3 cm e cambia segno; nessun intervallo al 95% esclude lo zero a favore di MM (solo `L_node_200` lo esclude, a favore di HM: +2.0 cm [+0.8, +3.4]). Il segno segue la soluzione scelta ai nodi 104 e 582:
+
+| Soluzione ai nodi 104 e 582 | Run | MM − HM multi-thread |
+| --- | --- | --- |
+| quella del riferimento a entrambi | reference, S_floor_0.10, glitch_tol 0.10 e 0.30, n_0.025, alpha_6 | da +1.4 a +2.3 cm |
+| riferimento al 104, intermedia al 582 | L_node_200 | +2.0 cm |
+| l'altra (o intermedia) a uno dei due | n_0.035, L_node_800, choice_wider_mask, node_width_mask | da −0.8 a +1.0 cm |
+| l'altra a entrambi | alpha_2, other_sol_104_582, n_0.040 | da −2.4 a −1.5 cm |
+
+- **Nodi asimmetrici:** da 2 (larghezza al nodo dalla maschera) a 10 (α = 2, `S_floor_0.10`); con α = 6 sono 5. Non solo il ramo dominante, ma anche l'asimmetria del nodo dipende da α e dalla larghezza al nodo.
+- **`dx`:** con 5 m cambia anche il modulo idraulico nel multi-thread (RMSE HM 0.365 contro 0.332); con 20 m il pre-processing non ricostruisce la rete (sotto).
+- **Robusti:** `glitch_tol` (al massimo +0.4 cm) e `S_floor_prctile` (nessun effetto sulle stazioni: al nodo 13 ψ passa da 0.73 a 0.65, ma sui rami 1 e 2 non ci sono stazioni). Il P95 della mappa MM − HM resta tra 0.05 e 0.10 m.
+
 **Tempi.**
 - Run solo morfodinamici: 5.5–5.8 min (alpha_2 5.8; alpha_6, node_width_mask, L_node_200, L_node_800 e S_floor_0.10 5.5; choice_wider_mask e other_sol_104_582 5.6).
 - Run a tre script: n_0.025 10.7, n_0.035 10.7, n_0.040 10.8, dx_5 12.1, dx_20 0.3 (fallito), glitch_tol_0.10 10.8, glitch_tol_0.30 10.8, reference_rerun 11.0.
@@ -124,13 +142,13 @@ Gli altri run hanno solo tipi di warning presenti anche nel riferimento. Sezioni
 
 ---
 
-## Run del 12/01/2027 — nuovo riferimento
+## Run del 01/12/2026 — nuovo riferimento
 
 Teoria metodologica §9.16 (baseline: §9.15).
 
 **Cosa cambiava** (deciso il 30/11). ADCP diradati a 1.5 m (`adcp_min_spacing` = 1.5 nel config); nuovo gruppo "multi-thread (all types)" in `compare_modules_gnss` e `baseline_uniform_depth`; baseline senza rete (sezione 6 di `ModuleComparison`, primo run di questa funzione).
 
-**Esito.** Primo tentativo: `Preprocessing_HydraulicModule.m` e `MorphodynamicModule.m` senza errori, `ModuleComparison.m` fermato con un errore alla sezione 6 (sotto). Corretta la sezione 6 di `ModuleComparison.m` e il commento di `wetarea_file` nel config, poi rilanciato solo `ModuleComparison.m` (HM e MM non dipendono dalla modifica): nessun errore, nessun warning. Il log stampa "Wet-area mask on the raw DTM grid: 1992156 wet pixels, all inside the DTM." La correzione è su GitHub dal 12/01/2027 (commit a72bec3): `Final` locale e GitHub sono di nuovo identici.
+**Esito.** Primo tentativo: `Preprocessing_HydraulicModule.m` e `MorphodynamicModule.m` senza errori, `ModuleComparison.m` fermato con un errore alla sezione 6 (sotto). Corretta la sezione 6 di `ModuleComparison.m` e il commento di `wetarea_file` nel config, poi rilanciato solo `ModuleComparison.m` (HM e MM non dipendono dalla modifica): nessun errore, nessun warning. Il log stampa "Wet-area mask on the raw DTM grid: 1992156 wet pixels, all inside the DTM." La correzione è su GitHub dal 01/12/2026 (commit a72bec3): `Final` locale e GitHub sono di nuovo identici.
 
 **Errore del primo tentativo.**
 
@@ -151,17 +169,17 @@ La maschera copre un rettangolo più grande del DTM (6654 × 8116 m contro 5908.
 
 **Perché viene fuori solo ora.** La baseline è la prima funzione che usa la maschera bagnata insieme al DTM grezzo dando per scontato che abbiano la stessa griglia. Il pre-processing e il modulo morfodinamico (righe 977–1031 di `Preprocessing_HydraulicModule.m` e la parte corrispondente di `MorphodynamicModule.m`) non lo assumono: portano ogni pixel bagnato sul DTM con le coordinate (`intrinsicToWorld` → `worldToIntrinsic`). Il loro log stampa infatti `isequal(R_dtm, Rmask_wetarea)` = 0 a ogni run, senza conseguenze. Il commento del config su `wetarea_file` ("same grid as the DTM") non era corretto: il pixel è lo stesso, l'estensione no.
 
-**Correzione** (12/01/2027, approvata). Nella sezione 6 di `ModuleComparison.m` l'`assert` sulla dimensione è sostituito dallo stesso passaggio sulle coordinate del pre-processing: i pixel bagnati sono portati sulla griglia del DTM grezzo, con tre controlli (stesso passo di 0.5 m, nessun pixel fuori dal DTM, nessuno scarto dai nodi). A `baseline_uniform_depth` si passa la maschera sulla griglia del DTM; il riferimento della maschera serve solo per l'area della cella, perché quello del DTM è di tipo postings e non ha `CellExtentInWorldX`. Nel config il commento di `wetarea_file` ora dice: stesso pixel del DTM, estensione maggiore. La riesportazione della maschera è stata scartata: gli altri moduli leggono già bene quella attuale.
+**Correzione** (01/12/2026, approvata). Nella sezione 6 di `ModuleComparison.m` l'`assert` sulla dimensione è sostituito dallo stesso passaggio sulle coordinate del pre-processing: i pixel bagnati sono portati sulla griglia del DTM grezzo, con tre controlli (stesso passo di 0.5 m, nessun pixel fuori dal DTM, nessuno scarto dai nodi). A `baseline_uniform_depth` si passa la maschera sulla griglia del DTM; il riferimento della maschera serve solo per l'area della cella, perché quello del DTM è di tipo postings e non ha `CellExtentInWorldX`. Nel config il commento di `wetarea_file` ora dice: stesso pixel del DTM, estensione maggiore. La riesportazione della maschera è stata scartata: gli altri moduli leggono già bene quella attuale.
 
 **Diradamento degli ADCP.** Il log riporta "ADCP: 8 transects, 1024 points (128 kept, minimum spacing 1.50 m)", come atteso. I punti GNSS sono identici al run del 20/11 sera (1002 righe uguali nei file dei residui di HM e MM). Nel totale i punti ADCP passano dal 51% all'11%.
 
 **Warning.** Quelli di HM e MM sono identici al 20/11 sera. In `ModuleComparison` non compare più il warning sulla barra degli assi nelle figure esportate; non ci sono warning nuovi.
 
-**Nodi.** Identici al 20/11 sera (il codice dei due moduli non è cambiato): 10 nodi asimmetrici, il nodo di testa 13 bilanciato (ψ = 0.73), 364 e 815 senza portata; S_b 0.57–1.00 S₀; bilancio chiuso, 10.76 m³/s all'uscita.
+**Nodi.** Identici al 20/11 sera (il codice dei due moduli non è cambiato): 9 nodi asimmetrici, il nodo di testa 13 bilanciato (ψ = 0.73), 364 e 815 senza portata; S_b 0.57–1.00 S₀; bilancio chiuso, 10.76 m³/s all'uscita.
 
 **Validazione** (punti dentro l'area corretta, intervalli al 95% dal bootstrap delle stazioni):
 
-| Insieme | 20/11 sera: RMSE HM / MM, errore medio | 12/01/2027: RMSE HM / MM, errore medio | Punti |
+| Insieme | 20/11 sera: RMSE HM / MM, errore medio | 01/12/2026: RMSE HM / MM, errore medio | Punti |
 | --- | --- | --- | --- |
 | 48 GNSS | 0.30 / 0.30, +0.22 | invariato (punti GNSS identici) | 956 |
 | 59 stazioni (con ADCP) | 0.40 / 0.40, +0.34 | 0.33 [0.27–0.39] / 0.34 [0.28–0.39], +0.25 [+0.20, +0.31] | 1957 → 1083 |

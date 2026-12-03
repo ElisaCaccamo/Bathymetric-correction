@@ -8,7 +8,7 @@ Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima 
 
 *Contesto: perché serve una regola.* Nei nodi con rapporto di forma $\beta$ sopra il valore critico il sistema del nodo (forma BRT, §9.1) ha tre soluzioni di equilibrio: una bilanciata, instabile, e due asimmetriche quasi speculari, una con più portata nel ramo 1 e l'altra nel ramo 2. La teoria dice che il nodo è asimmetrico e quanto, ma non quale ramo prevale: dipende dalla storia del nodo, che un modello di equilibrio non contiene. Il codice sceglie quindi con una regola esterna alla teoria: la soluzione asimmetrica con $\psi$ più vicina a $\psi_{hyd}$, la quota di portata del ramo 1 nel modulo idraulico al volo. Al volo il modulo morfodinamico agisce solo tramite $\psi$ (domanda 9), quindi questa scelta decide tutta la differenza tra i due moduli.
 
-*Contesto: dove la regola non decide.* Soluzioni asimmetriche nel run di riferimento del 12/01/2027 ($\psi$ = quota di portata del ramo 1; distanza da $\psi_{hyd}$ tra parentesi). Dal 20/11 sera gli ID dei nodi sono scesi di 2: 205, 584 e 645 sono ora 203, 582 e 643.
+*Contesto: dove la regola non decide.* Soluzioni asimmetriche nel run di riferimento del 01/12/2026 ($\psi$ = quota di portata del ramo 1; distanza da $\psi_{hyd}$ tra parentesi). Dal 20/11 sera gli ID dei nodi sono scesi di 2: 205, 584 e 645 sono ora 203, 582 e 643.
 
 | Nodo | $\psi_{hyd}$ | Soluzione scelta | Altra soluzione asimmetrica | Nota |
 | --- | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima 
 | 643 | 0.35 | 0.46 (0.11) | 0.82 (0.47) | nessuna vicina a $\psi_{hyd}$ |
 | 242, 467, 1068, 1291, 1367 | | | | la soluzione scelta è chiaramente la più vicina (differenza delle distanze 0.07–0.38) |
 
-*Contesto: cosa dicono le misure.* Le portate dei rami non sono state misurate; si hanno solo le quote del fondo nelle stazioni sui rami. In una stazione su un ramo i due moduli hanno la stessa larghezza, pendenza e scabrezza: cambia solo la portata del ramo, quindi il tirante e la quota del fondo. Se il fondo del modulo idraulico è più alto di quello misurato (errore medio positivo), più portata nel ramo lo avvicinerebbe alle misure; se è più basso, meno portata. Confronto con le portate del modulo morfodinamico (run del 12/01/2027):
+*Contesto: cosa dicono le misure.* Le portate dei rami non sono state misurate; si hanno solo le quote del fondo nelle stazioni sui rami. In una stazione su un ramo i due moduli hanno la stessa larghezza, pendenza e scabrezza: cambia solo la portata del ramo, quindi il tirante e la quota del fondo. Se il fondo del modulo idraulico è più alto di quello misurato (errore medio positivo), più portata nel ramo lo avvicinerebbe alle misure; se è più basso, meno portata. Confronto con le portate del modulo morfodinamico (run del 01/12/2026):
 
 | Nodo | Ramo (tratto) | Stazione | Errore medio HM [m] | Portata HM → MM [m³/s] | Errore medio MM [m] | La portata di MM va nella direzione delle misure? |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -32,11 +32,22 @@ Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima 
 
 Su tutte le 14 stazioni dei tratti a canali multipli il modulo morfodinamico sposta la portata nella direzione delle misure in 7; negli altri tratti multi-thread (nodi 104 e 582) in 2 su 6, ed è lì che è più lontano dalle misure del modulo idraulico (MM − HM +4.2 cm [+0.9, +5.7]). Ai nodi 104 e 582 la soluzione non scelta (0.75 e 0.86) sposterebbe la portata nella direzione delle misure. Limiti dell'indicazione: una o due stazioni per ramo, e i residui più grandi (s007-t06 +0.52 m, s045 +0.69 m) vengono probabilmente dalle pozze (§9.11), non dalla portata. È un limite del metodo, non solo della regola: dove le due soluzioni asimmetriche sono equidistanti da $\psi_{hyd}$ il metodo non sa decidere quale ramo prevale.
 
+*Contesto: cosa dice l'analisi di sensitività (03/12/2026).* Nella sensitività (un parametro alla volta attorno al run del 01/12/2026) la differenza di RMSE MM − HM sulle 14 stazioni a canali multipli va da −2.5 a +2.3 cm, e il segno segue la soluzione scelta ai nodi 104 e 582:
+
+| Soluzione ai nodi 104 e 582 | Run | MM − HM |
+| --- | --- | --- |
+| quella del riferimento a entrambi | riferimento, $\alpha$ = 6, $n$ = 0.025, `glitch_tol`, `S_floor_prctile` | da +1.4 a +2.3 cm |
+| l'altra (o intermedia) a uno dei due | $n$ = 0.035, `L_node` 200 e 800 m, regola `wider_mask`, larghezza al nodo dalla maschera | da −0.8 a +2.0 cm |
+| l'altra a entrambi | $\alpha$ = 2, altra soluzione imposta, $n$ = 0.040 | da −2.4 a −1.5 cm |
+
+Nessun intervallo al 95% esclude lo zero a favore di MM. Con l'altra soluzione imposta ai nodi 104 e 582 l'errore medio si avvicina a zero in 5 delle 7 stazioni della tabella sopra (per esempio s007-t07 da −0.16 a 0.00 m, s044 da −0.17 a +0.10 m) e se ne allontana in s008 (da −0.07 a +0.13 m) e s047 (da +0.04 a +0.22 m). Inoltre il numero di nodi asimmetrici va da 2 a 10 secondo $\alpha$ e la larghezza al nodo: con la larghezza della maschera al volo invece di quella bankfull 7 nodi su 9 diventano bilanciati. Quindi anche l'asimmetria, non solo il ramo dominante, dipende dai parametri del nodo.
+
 *Domanda.*
 - $\psi_{hyd}$, che descrive la ripartizione alla portata del volo, è un riferimento adeguato per scegliere tra equilibri che si formano a bankfull?
 - Se no, quale criterio usare? Alternative: la soluzione in cui il ramo più basso nel DTM porta più portata; quella coerente con il ramo più largo nella maschera. Le misure del fondo non si possono usare per scegliere, perché servono alla validazione.
 - Quando le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ (104, 582), conviene una regola diversa, per esempio tenere la ripartizione del modulo idraulico e dichiarare il nodo indeterminato?
 - Nella sensitività (domanda 8) è previsto un run con l'altra soluzione asimmetrica ai nodi 104 e 582 (deciso da Elisa il 02/12/2026): basta, o servono anche le alternative sopra?
+- Visto che l'asimmetria stessa dipende da $\alpha$ e dalla larghezza al nodo (sensitività del 03/12/2026), come conviene presentare nel paper cosa il metodo determina al nodo?
 
 **2. Fonte del coefficiente $`\theta^*_{BF}=1.62\,\theta^*_c`$.**
 
@@ -46,7 +57,7 @@ Su tutte le 14 stazioni dei tratti a canali multipli il modulo morfodinamico spo
 
 **3. Portata bankfull non coerente lungo la rete.**
 
-*Contesto.* Ogni nodo calcola la sua portata bankfull localmente, con il moto uniforme della madre a larghezza, tirante e pendenza bankfull. I valori non sono coerenti lungo la rete. Run di riferimento del 12/01/2027 (numerazione attuale dei nodi, dal 20/11 sera; prima gli ID erano più alti di 2): 13: 301, 104: 127, 203: 330, 242: 524, 467: 72, 582: 182, 643: 475, 1068: 26, 1291: 333, 1367: 638 m³/s, contro 10.76 m³/s al volo. Il nodo 643 sta su un ramo del 582 ma ha una portata bankfull più che doppia; il 1068 e il 1367 sono in serie sullo stesso asse, con 26 e 638 m³/s. (Nel run del 18/11 sera: 15: 186, 106: 149, 205: 306, 244: 549, 469: 72, 584: 214, 645: 476, 1070: 23, 1293: 264, 1369: 1118 m³/s.)
+*Contesto.* Ogni nodo calcola la sua portata bankfull localmente, con il moto uniforme della madre a larghezza, tirante e pendenza bankfull. I valori non sono coerenti lungo la rete. Run di riferimento del 01/12/2026 (numerazione attuale dei nodi, dal 20/11 sera; prima gli ID erano più alti di 2): 13: 301, 104: 127, 203: 330, 242: 524, 467: 72, 582: 182, 643: 475, 1068: 26, 1291: 333, 1367: 638 m³/s, contro 10.76 m³/s al volo. Il nodo 643 sta su un ramo del 582 ma ha una portata bankfull più che doppia; il 1068 e il 1367 sono in serie sullo stesso asse, con 26 e 638 m³/s. (Nel run del 18/11 sera: 15: 186, 106: 149, 205: 306, 244: 549, 469: 72, 584: 214, 645: 476, 1070: 23, 1293: 264, 1369: 1118 m³/s.)
 
 *Domanda.* Conviene imporre una sola portata formativa all'ingresso della rete e ripartirla con $\psi$ a ogni nodo, così che la portata bankfull sia coerente lungo la rete? Oppure si accettano valori locali, dichiarando che ogni nodo è trattato come isolato? Se si impone una portata unica, con quale criterio sceglierla alla stazione di San Benigno?
 
@@ -121,7 +132,7 @@ La §9.1 del documento di teoria ([Modifiche al metodo](TeoriaMetodologica_modul
 - (c) Le quattro classi attuali, cioè canale singolo (37 stazioni), a valle di una biforcazione (5), a valle di una confluenza (1), altri tratti a canali multipli (5), riportate solo come descrizione: RMSE ed errore medio per classe, senza intervalli di confidenza né test statistici, perché con 1–5 stazioni non sarebbero significativi.
 
 *Risposta Elisa.* Si combinano le tre opzioni, ognuna con un ruolo diverso.
-- Il confronto tra i moduli (differenza di RMSE con intervallo bootstrap delle stazioni, test dei segni) si fa su un solo gruppo: tutte le stazioni nei tratti a canali multipli insieme (11 stazioni GNSS; 15 con ADCP e sottostazioni nel run del 19/11). Nel codice è il gruppo `multi-thread (all types)` di `compare_modules_gnss.m` e `baseline_uniform_depth.m`. Dal 20/11 s015-t30 è nel canale singolo, quindi il gruppo ha 10 stazioni GNSS e 14 con ADCP e sottostazioni (corretto il 12/01/2027). Nel run del 12/01/2027: RMSE HM 0.33 m, MM 0.36 m, differenza MM − HM +2.3 cm [−0.1, +4.1], test dei segni 5 / 9, p = 0.42.
+- Il confronto tra i moduli (differenza di RMSE con intervallo bootstrap delle stazioni, test dei segni) si fa su un solo gruppo: tutte le stazioni nei tratti a canali multipli insieme (11 stazioni GNSS; 15 con ADCP e sottostazioni nel run del 19/11). Nel codice è il gruppo `multi-thread (all types)` di `compare_modules_gnss.m` e `baseline_uniform_depth.m`. Dal 20/11 s015-t30 è nel canale singolo, quindi il gruppo ha 10 stazioni GNSS e 14 con ADCP e sottostazioni (corretto il 01/12/2026). Nel run del 01/12/2026: RMSE HM 0.33 m, MM 0.36 m, differenza MM − HM +2.3 cm [−0.1, +4.1], test dei segni 5 / 9, p = 0.42.
 - Nel canale singolo i due moduli coincidono per costruzione: si riporta solo per completezza, e serve per il confronto con il DTM grezzo e con la baseline senza rete.
 - Le quattro classi restano solo descrittive (c): RMSE ed errore medio per classe, senza intervalli né test nel testo.
 - La differenza tra i moduli in funzione della distanza dal nodo a monte (b) è la figura descrittiva (pannello destro di `GNSS_station_assignment.png`), senza test.
@@ -147,7 +158,7 @@ E per il peso: diradare i punti ADCP a una spaziatura simile a quella dei GNSS (
 
 *Risposta Elisa.* Opzione (a): gli ADCP restano nella validazione insieme alle sezioni GNSS, con la media di stazione, come misure dirette di due tipi; nel paper si dichiara l'effetto della copertura. Esclusa la (c). Per il peso: punti ADCP diradati a circa 1.5 m, la spaziatura dei GNSS (`adcp_min_spacing = 1.5` nel config). Il diradamento conserva tutta la lunghezza dei transetti e passa da 1024 a 128 punti (9–25 per transetto): i transetti pesano nelle statistiche più o meno come una sezione GNSS, invece di 5–6. Il valore degli ADCP resta nella copertura: misurano le parti profonde dove non si poteva guadare, con quote che concordano con il GNSS entro 4–9 cm. La densità oltre 1.5 m non aggiunge informazione al confronto, che usa la media di stazione.
 
-*Aggiunta (Elisa, 02/12/2026).* Nessun gruppo solo GNSS: il confronto si fa su tutte le misure dirette, GNSS + ADCP (gruppo `all stations`, 59 stazioni, già negli output di `compare_modules_gnss` e `baseline_uniform_depth`); non si aggiunge un gruppo solo GNSS. Limite da dichiarare: la media di un transetto ADCP non è il fondo medio della sezione (i transetti coprono soprattutto le parti profonde), quindi RMSE ed errore medio su tutte le stazioni comprendono un effetto della copertura. Controllo da citare nel paper: sulle sole 48 sezioni GNSS RMSE 0.30 m ed errore medio +0.22 m, contro 0.33 m e +0.25 m su tutte le stazioni (run del 12/01/2027).
+*Aggiunta (Elisa, 02/12/2026).* Nessun gruppo solo GNSS: il confronto si fa su tutte le misure dirette, GNSS + ADCP (gruppo `all stations`, 59 stazioni, già negli output di `compare_modules_gnss` e `baseline_uniform_depth`); non si aggiunge un gruppo solo GNSS. Limite da dichiarare: la media di un transetto ADCP non è il fondo medio della sezione (i transetti coprono soprattutto le parti profonde), quindi RMSE ed errore medio su tutte le stazioni comprendono un effetto della copertura. Controllo da citare nel paper: sulle sole 48 sezioni GNSS RMSE 0.30 m ed errore medio +0.22 m, contro 0.33 m e +0.25 m su tutte le stazioni (run del 01/12/2026).
 
 **8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.**
 
@@ -170,4 +181,4 @@ Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.6
 
 *Risposta Elisa.* Per ora la sensitività si fa così: i parametri e i valori della tabella, un parametro alla volta attorno al run di riferimento, senza combinazioni di parametri.
 
-*Aggiunta (Elisa, 02/12/2026).* Il run di riferimento è quello del 12/01/2027. Per la regola di scelta si aggiunge un run con l'altra soluzione asimmetrica ai nodi 104 e 582, dove le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ e le misure indicano l'altra (domanda 4).
+*Aggiunta (Elisa, 02/12/2026).* Il run di riferimento è quello del 01/12/2026. Per la regola di scelta si aggiunge un run con l'altra soluzione asimmetrica ai nodi 104 e 582, dove le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ e le misure indicano l'altra (domanda 4).
