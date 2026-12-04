@@ -71,18 +71,20 @@ Nessun intervallo al 95% esclude lo zero a favore di MM. Con l'altra soluzione i
 
 Se (a): chi può fornire i dettagli della correzione 2019?
 
+## Domande con risposta
+
 **10. Rivista e struttura del paper.**
 
 *Contesto: la rivista.* Il 02/12/2026 abbiamo confrontato cinque riviste sui loro siti (dettagli nel Quadro generale della Scaletta). Proposta: *Water Resources Research* come prima scelta, perché pubblica metodi di stima della batimetria su base idraulica (Legleiter, 2015; Schaperow et al., 2019; Neal et al., 2021); open access, APC 3,240 $, nessun costo per la lunghezza. Seconda scelta *JGR: Earth Surface*, lo stesso filone di Ragno et al. (2023): rivista ibrida, 1,000 $ di tariffa base più 125 $ per ogni publication unit oltre 25; il rischio è che si aspetti un risultato morfodinamico, mentre il modulo morfodinamico non migliora quello idraulico. Alternative: *Earth Surface Dynamics*, *Earth Surface Processes and Landforms*, *Geomorphology*. Il corpo del testo è lo stesso per tutte: si scrive nel formato AGU (Key Points, abstract sotto 250 parole, Plain Language Summary, sezione Open Research, circa 25 publication units). Deciso da Elisa il 02/12/2026: corresponding author di ateneo (Elisa o Carlo), dati e release di `Final/` su Zenodo, esperimento 2D tra gli sviluppi futuri, Study Area e Data in una sola sezione.
 
 *Contesto: il modello di Ragno et al. (2023).* Elisa propone di seguire la struttura di Ragno et al. (2023), perché la metodologia è simile. Quel lavoro ha: Key Points, Abstract e Plain Language Summary; un'Introduction che chiude con domande esplicite; la formulazione del problema con lo schema del nodo e il sistema di equazioni; analisi lineare e configurazioni di equilibrio; una Discussion per temi; Conclusions in un elenco numerato; un'appendice, la lista dei simboli, il codice su Zenodo e il Supporting Information. È però un lavoro solo teorico: non ha sito, dati né validazione. La proposta prende da lì le domande esplicite, la formulazione con schema e sistema, la Discussion per temi, le conclusioni numerate, l'appendice con la lista dei simboli e il codice su Zenodo; aggiunge una sezione su sito e dati e una sul disegno della validazione e della sensitività.
 
-*Proposta di scaletta.*
+*Proposta di scaletta* (nell'ordine confermato il 04/12/2026: fino ad allora la sezione 2 era Study site and data e la 3 il metodo).
 
 - **Parti iniziali.** Titolo; tre Key Points (al massimo 140 caratteri ciascuno); Abstract (sotto 250 parole, con l'RMSE 0.65 → 0.40 → 0.33 m); Plain Language Summary.
 - **1. Introduction.** Perché la batimetria conta; cinque gruppi di metodi (ottici e LiDAR batimetrico; velocimetria da immagini; statistici ed euristici; correzione da sezioni rilevate; inversione idraulica); modelli di nodo; gap in tre punti (ripartizione ai nodi, teoria delle biforcazioni usata al contrario, valore della rete non misurato); contributo; domande esplicite.
-- **2. Study site and data.** 2.1 L'Orco e il tratto studiato; 2.2 LiDAR del 17/03/2025 e maschera bagnata; 2.3 portata a San Benigno (10.76 m³/s); 2.4 rilievi diretti del 07/03/2025 (48 sezioni GNSS, 8 transetti ADCP); 2.5 granulometria. Tabella 1 (dati), Figura 1 (mappa).
-- **3. Formulation of the method.** 3.1 Quadro generale e topologia della rete (Figura 2, workflow); 3.2 modulo idraulico (canale singolo, biforcazione, confluenza); 3.3 modulo morfodinamico al nodo: condizioni bankfull, sistema BRT a 6 equazioni, equilibri multipli e regola di scelta, ritorno al volo con ψ (Figura 3, schema del nodo); 3.4 DTM corretto.
+- **2. Formulation of the method.** Scritta in forma generale: 2.1 Quadro generale e topologia della rete (Figura 1, workflow); 2.2 modulo idraulico (canale singolo, biforcazione, confluenza); 2.3 modulo morfodinamico al nodo: condizioni bankfull, sistema BRT a 6 equazioni, equilibri multipli e regola di scelta, ritorno al volo con ψ (Figura 2, schema del nodo); 2.4 DTM corretto.
+- **3. Study site and data.** Il sito come applicazione del metodo: 3.1 L'Orco e il tratto studiato; 3.2 LiDAR e ortofoto del 17/03/2025, maschera bagnata; 3.3 portata a San Benigno (10.76 m³/s); 3.4 rilievi diretti del 07/03/2025 (48 sezioni GNSS, 8 transetti ADCP); 3.5 granulometria; 3.6 applicazione del metodo all'Orco (valori dei parametri e numeri della rete). Tabella 1 (dati), Figura 3 (mappa).
 - **4. Validation and sensitivity design.** Stazioni e medie di stazione, metriche, bootstrap delle stazioni, test dei segni; baseline senza rete; piano di sensitività. Tabella 2 (parametri).
 - **5. Results.** 5.1 Fondo ricostruito rispetto al DTM grezzo e alla baseline (Figura 4, Tabella 3); 5.2 dove conta la rete: classi descrittive e distanza dal nodo (Figura 5); 5.3 equilibri ai nodi: ψ, nodi asimmetrici, MM − HM, nodi 104 e 582 (Figura 6); 5.4 sensitività (Figura 7).
 - **6. Discussion.** 6.1 Interpretazione fisica degli errori (errore medio positivo, pozze, moto uniforme); 6.2 cosa aggiunge la chiusura morfodinamica: coerenza della ripartizione e identificabilità del ramo dominante; 6.3 confronto con la letteratura (Farina et al., 2025; Legleiter, 2015; Neal et al., 2021); 6.4 limiti, trasferibilità, sviluppi futuri (modello 2D; confronto 2019–2025, se non entra nei Results, domanda 7).
@@ -96,7 +98,12 @@ Domande esplicite proposte per l'Introduction: (1) quanto si riduce l'errore sul
 - La scaletta va bene? In particolare: il modulo al nodo presentato come uso inverso della teoria BRT, e i risultati al nodo come analisi di cosa la teoria determina (l'asimmetria) e cosa no (il ramo dominante).
 - Le quattro domande esplicite vanno bene?
 
-## Domande con risposta
+*Risposta di Carlo (04/12/2026, riferita da Elisa).*
+
+- Rivista: *Water Resources Research*.
+- Scaletta confermata, con una modifica: il metodo viene prima di sito e dati, perché il sito va presentato solo come applicazione. La proposta sopra è già nel nuovo ordine. I valori usati sull'Orco passano dal metodo alla nuova 3.6 (Application of the method to the Orco); figure: 1 workflow, 2 schema del nodo, 3 mappa del sito, 4–7 Results.
+- Per essere allineati alla rivista il paper deve dire in modo esplicito cosa il metodo insegna oltre l'Orco (contributo trasferibile, ruolo della ripartizione ai nodi, cosa la teoria del nodo determina e cosa no, trasferibilità, incertezza, confronto con i metodi pubblicati su WRR, Open Research): elenco completo nel Quadro generale della Scaletta, «Allineamento a Water Resources Research».
+- Le quattro domande esplicite: da confermare quando si scrive l'Introduction.
 
 **9. Modifiche al metodo al nodo: da rivedere.**
 
