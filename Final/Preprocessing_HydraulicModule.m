@@ -137,12 +137,9 @@ for i = 1:length(dtm_files)
         end
     end
 
-    % Verify upstream-downstream direction of river segments
-    if z_interp(1) < z_interp(end)
-        x_interp = flipud(x_interp);
-        y_interp = flipud(y_interp);
-        z_interp = flipud(z_interp);
-    end
+    % Upstream-downstream direction: set by segments_to_flip in the config
+    % (section "Flip river segments" below). The automatic check that stood
+    % here (flipud on row vectors) had no effect and was removed on 09/12/2026.
 
     num_points = length(x_interp);
     [~, mask_name, ~] = fileparts(mask_files(i).name);
