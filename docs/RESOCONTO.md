@@ -6,14 +6,14 @@ Statistiche di validazione: intervalli al 95% dal bootstrap delle stazioni; test
 
 ---
 
-## Prossimi passi (aggiornati al 03/12/2026)
+## Prossimi passi (aggiornati al 09/12/2026)
 
-1. **Analisi di sensitività: fatta** (sezione qui sotto, 03/12/2026). 15 run su 16 riusciti; `dx_20` fallito. Due decisioni aperte:
-   - **`dx_20`:** correggere il pre-processing (testate di rete con sezioni ogni 20 m) e rifare il run, oppure dichiarare l'intervallo di `dx` in cui il metodo funziona;
-   - **scabrezza:** n = 0.030 con la curva di sensitività nel paper, oppure un altro valore giustificato dalla letteratura (mai tarato sulle misure di validazione).
-2. **Domande per Carlo** (`docs/Domande_per_Carlo.md`): aperte la 4 (regola di scelta, la prima; dal 03/12/2026 con i risultati della sensitività), la 2 (fonte di 1.62), la 3, la 7 e la 10 (rivista e struttura del paper); con risposta la 9 e la 5 (Carlo), la 1, la 6 e la 8 (Elisa, 30/11).
+1. **Analisi di sensitività: fatta** (sezione qui sotto, 03/12/2026). 15 run su 16 riusciti; `dx_20` fallito.
+   - **`dx_20` (deciso il 09/12/2026, opzione a):** il pre-processing ricava la topologia dagli estremi dell'asse dei tratti, non più dall'ultima sezione ricampionata (Teoria §9.17, punto 24 della §9.4). Da far girare (Claude Code): `SensitivityAnalysis({'dx_5','dx_20','reference_rerun'})`, circa 35 minuti; controllo: a 10 m rete e risultati uguali al run del 01/12/2026.
+   - **Scabrezza:** domanda 11 a Carlo (dal 09/12/2026). Se si sceglie un nuovo valore di n, il riferimento cambia e la sensitività va rifatta tutta (circa 2 ore e mezza).
+2. **Domande per Carlo** (`docs/Domande_per_Carlo.md`): aperte la 4 (regola di scelta, la prima; dal 03/12/2026 con i risultati della sensitività), la 11 (scabrezza, dal 09/12/2026), la 2 (fonte di 1.62), la 3 e la 7; con risposta la 10 (Carlo, 04/12/2026: Water Resources Research), la 9 e la 5 (Carlo), la 1, la 6 e la 8 (Elisa, 30/11).
 3. **Errore medio positivo:** su tutte le stazioni +0.25 m (HM), +0.31 m nella baseline. Con n da 0.025 a 0.040 scende da +0.29 a +0.19 m ma non si annulla; il residuo fuori dalle pozze (+0.14 m, analisi del 20/11) resta da spiegare.
-4. **Notazione paper–codice:** ridenominazione delle variabili (lista nella Scaletta) dopo la decisione su `dx_20`, poi allineamento dei documenti.
+4. **Notazione paper–codice:** ridenominazione delle variabili (lista nella Scaletta) dopo i run di `dx_5` e `dx_20`, poi allineamento dei documenti.
 5. **Confronto 2019–2025:** se entra nel paper (domanda 7); documentare la correzione 2019 (checklist nella Scaletta).
 6. **Paper:** contributo del modulo morfodinamico come coerenza fisica della ripartizione ai nodi, non accuratezza. La sensitività mostra che il segno di MM − HM nel multi-thread segue la soluzione scelta ai nodi 104 e 582, e che anche il numero di nodi asimmetrici dipende da α e dalla larghezza al nodo.
 

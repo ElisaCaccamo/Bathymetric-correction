@@ -56,6 +56,7 @@ end
 all_centerlines = []; % cross-sections IDs | 3 centerline coordinates | cross-sections widths | segment code
 sections_ids = []; % Start and end IDs of each river segment
 sections_ids_with_coords = []; % Start and end IDs with coordinates of each river segment
+segment_ends_cl = [];          % [x_start, y_start, x_end, y_end] of the centerline of each segment (for the topology, independent of dx)
 id_counter = 1;
 
 x_matrix = [];
@@ -200,6 +201,10 @@ for i = 1:length(dtm_files)
     end_coords = [x_interp(end), y_interp(end), z_interp(end)];
     sections_ids_with_coords = [sections_ids_with_coords; ...
         ids(1), start_coords, ids(end), end_coords];
+    % Ends of the centerline itself: the last cross-section falls on the last
+    % multiple of dx, up to dx before the end of the centerline, so the
+    % topology is built from the centerline ends (09/12/2026, dx_20 run)
+    segment_ends_cl = [segment_ends_cl; xyz_cl(1, 1:2), xyz_cl(end, 1:2)];
 end
 
 disp('Done!');
@@ -282,6 +287,7 @@ for i = 1:length(tratti_da_invertire)
 
         % Update coordinates
         sections_ids_with_coords(idx, [2:4, 6:8]) = sections_ids_with_coords(idx, [6:8, 2:4]);
+        segment_ends_cl(idx, :) = segment_ends_cl(idx, [3 4 1 2]);
     else
         warning('River segment %s to flip not found among the masks.', codice_tratto);
     end
@@ -336,16 +342,18 @@ all_ids = [sections_ids(:, 1); sections_ids(:, 2)]; % start and end IDs
 adjacency_matrix(2:end, 1) = all_ids;
 adjacency_matrix(1, 2:end) = all_ids;
 
-% Loop to fill adjacency matrix (distance_threshold from config)
+% Loop to fill adjacency matrix (distance_threshold from config).
+% Distances between the ends of the centerlines, not between the first and
+% last cross-sections: the topology does not depend on dx (09/12/2026)
 for i = 1:num_sections
-    start_coords = [x_start(i), y_start(i)]; % [x, y] start river segment i
+    start_coords = segment_ends_cl(i, 1:2); % [x, y] start river segment i
 
     for j = 1:num_sections
             if i == j
             continue;
         end
 
-        end_coords = [x_end(j), y_end(j)]; % [x, y] end of river segment j
+        end_coords = segment_ends_cl(j, 3:4); % [x, y] end of river segment j
         dist = sqrt(sum((start_coords - end_coords).^2)); % Euclidean distance
 
         if dist < distance_threshold
@@ -465,6 +473,13 @@ for b = 1:size(forced_bifurcations, 1)
         continue;
     end
 
+    % Skip it if the bifurcation was already found automatically (09/12/2026:
+    % with the topology from the centerline ends a forced row may become automatic)
+    if ~isempty(bif_info_tratti) && any(cellfun(@(c) isequal(c, main_code), bif_info_tratti(:, 1)))
+        warning('Forced bifurcation %s already found automatically: skipped.', mat2str(forced_bifurcations(b, :)));
+        continue;
+    end
+
     % Add river segments codes to bif_info_tratti
     bif_info_tratti(end+1, :) = {main_code, [branch1_code, branch2_code]};
 
@@ -489,6 +504,12 @@ for c = 1:size(forced_confluences, 1)
 
     if isempty(b1_idx) || isempty(b2_idx) || isempty(merge_idx)
         warning('Could not find all river segments in all_centerlines (confluence %s).', mat2str(forced_confluences(c, :)));
+        continue;
+    end
+
+    % Skip it if the confluence was already found automatically (09/12/2026)
+    if ~isempty(conf_info_tratti) && any(cellfun(@(c) isequal(c, merging_code), conf_info_tratti(:, 1)))
+        warning('Forced confluence %s already found automatically: skipped.', mat2str(forced_confluences(c, :)));
         continue;
     end
 

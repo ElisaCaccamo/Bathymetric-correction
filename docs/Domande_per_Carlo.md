@@ -49,6 +49,43 @@ Nessun intervallo al 95% esclude lo zero a favore di MM. Con l'altra soluzione i
 - Nella sensitività (domanda 8) è previsto un run con l'altra soluzione asimmetrica ai nodi 104 e 582 (deciso da Elisa il 02/12/2026): basta, o servono anche le alternative sopra?
 - Visto che l'asimmetria stessa dipende da $\alpha$ e dalla larghezza al nodo (sensitività del 03/12/2026), come conviene presentare nel paper cosa il metodo determina al nodo?
 
+**11. Scabrezza: valore di $n$ e come giustificarlo.**
+
+*Contesto: dove entra $n$.* Il coefficiente di Manning è unico per tutta la rete ($n$ = 0.030 nel config) e non è stato tarato. Entra in tutte le parti del metodo:
+- nel modulo idraulico, nel tirante di moto uniforme di ogni sezione alla portata del volo, quindi direttamente nella quota del fondo ricostruita, e nella ripartizione $\psi_{hyd}$ ai nodi;
+- nel modulo morfodinamico, nella portata bankfull della madre, $`Q_{bf}=W_0\,D_0^{5/3}\sqrt{S_0}/n`$, e nel moto uniforme dei rami del sistema BRT (§9.1);
+- nella baseline senza rete, $`h_0=(Q\,n/(W\sqrt{S}))^{3/5}`$.
+
+*Contesto: cosa dice la sensitività (03/12/2026, §9.17).* Tra i parametri provati $n$ è quello che pesa di più. Su tutte le 59 stazioni:
+
+| $n$ | RMSE HM [m] | Errore medio HM [m] | RMSE baseline [m] | Baseline − HM [cm] | MM − HM multi-thread [cm] |
+| --- | --- | --- | --- | --- | --- |
+| 0.025 | 0.359 | +0.286 | 0.425 | 6.6 | +1.9 |
+| 0.030 (riferimento) | 0.332 | +0.251 | 0.401 | 7.0 | +2.3 |
+| 0.035 | 0.308 | +0.217 | 0.381 | 7.3 | +1.0 |
+| 0.040 | 0.288 | +0.186 | 0.362 | 7.4 | −2.4 |
+
+L'errore scende in modo monotono e il valore migliore è all'estremo dell'intervallo provato: una $n$ più alta dà tiranti più grandi e compensa in parte l'errore medio positivo (§9.11, dovuto soprattutto alle pozze). Il vantaggio del modulo idraulico sulla baseline non dipende da $n$ (6.6–7.4 cm). Con $n$ = 0.040 cambia invece la soluzione scelta ai nodi 104 e 582 (diventa l'altra, domanda 4) e MM − HM cambia segno. Scegliere $n$ guardando questa tabella vorrebbe dire tararla sulle misure di validazione, che non si può fare.
+
+*Contesto: stime di $n$ dalla granulometria, senza usare le misure.* Campioni del config (Pratoregio e San Benigno, 2019): $d_{50}$ = 0.055 e 0.066 m, $d_{84}$ = 0.12 m.
+- Strickler, $`n=d_{50}^{1/6}/21.1`$: 0.029–0.030. È la scabrezza dei soli grani, valida quando la sommergenza relativa $R/d_{84}$ è alta; il valore attuale corrisponde a questa.
+- Limerinos (1970), in unità SI $`n=0.113\,R^{1/6}/(1.16+2\log_{10}(R/d_{84}))`$: 0.048 con $R$ = 0.28 m (tirante della baseline), 0.044 con 0.40 m, 0.041 con 0.60 m. Tarata per $R$ > 0.31 m.
+- Ferguson (2007), legge a potenza variabile, $`U/u_*=a_1a_2(R/d_{84})/\sqrt{a_1^2+a_2^2(R/d_{84})^{5/3}}`$ con $a_1$ = 6.5, $a_2$ = 2.5, da cui $`n=R^{1/6}/(\sqrt{g}\,U/u_*)`$: 0.056, 0.048 e 0.042 agli stessi $R$.
+
+Al volo $R/d_{84}$ è circa 2–5: in queste condizioni la resistenza è più alta della scabrezza dei grani e le leggi di resistenza danno $n$ sopra l'intervallo provato nella sensitività. A bankfull il tirante è più grande, quindi le stesse leggi danno valori più vicini a quello dei grani: con una sola $n$ il metodo usa la stessa scabrezza in due condizioni (volo e bankfull) in cui la resistenza è diversa.
+
+*Opzioni considerate.*
+- **(a) Tenere $n$ = 0.030**, dichiarata come scabrezza dei grani (Strickler), con la curva di sensitività nel paper e la nota che al volo la resistenza è probabilmente sottostimata. Nessun nuovo run. Rischio: un revisore può chiedere perché non si usa una legge per sommergenza bassa quando la granulometria c'è.
+- **(b) Un solo valore da una legge di resistenza al tirante tipico del volo** (circa 0.044–0.048), fissato prima di guardare la validazione e dichiarato con la formula. Fisicamente giustificato e non tarato. Richiede un nuovo run di riferimento e di rifare l'analisi di sensitività attorno al nuovo valore (circa 2 ore e mezza di calcolo con Claude Code, sotto). Resta il problema del bankfull, dove un valore pensato per il volo è troppo alto.
+- **(c) $n$ diversa in ogni sezione, calcolata dal suo tirante** con la legge di Ferguson (2007), al volo e a bankfull. È la soluzione più coerente: le pozze avrebbero $n$ più bassa, le zone basse più alta, e il bankfull userebbe la sua resistenza. Richiede di modificare i due moduli ($n$ diventa un'incognita insieme al tirante) e di rifare riferimento e sensitività.
+
+*Se si sceglie (b) o (c): cosa succede alla sensitività.* L'analisi resta, ma va rifatta tutta attorno al nuovo riferimento: $n$ entra in $\psi_{hyd}$, nella portata bankfull e nel moto uniforme dei rami, quindi cambiano la soluzione scelta ai nodi (con $n$ = 0.040 cambia ai nodi 104 e 582) e i confronti MM − HM di tutte le varianti. Per $n$ stessa le varianti diventano il valore dei grani (0.030) e quelli delle due leggi di resistenza; con la (c), il coefficiente della legge ($a_1$, $a_2$ di Ferguson, o Limerinos al posto di Ferguson). I risultati del 03/12/2026 restano come prova del metodo, non come sensitività del riferimento del paper.
+
+*Domanda.*
+- Quale opzione: (a), (b) o (c)? Oppure (a) nel paper e (b) nella Discussion come verifica?
+- Se (b): quale legge (Limerinos o Ferguson) e a quale tirante di riferimento (quello della baseline, il tirante medio del modulo idraulico, la mediana delle sezioni)?
+- Va considerato anche che a bankfull serve una $n$ diversa da quella del volo?
+
 **2. Fonte del coefficiente $`\theta^*_{BF}=1.62\,\theta^*_c`$.**
 
 *Contesto.* Il tirante bankfull della madre è il tirante di Shields $`D_S=1.62\,\theta^*_c\Delta d_{50}/S_0`$, limitato dal livello di sfioro del transetto e mai sotto il tirante critico $`D_c=\theta^*_c\Delta d_{50}/S_0`$ (§9.1). Nel run del 18/11 sera il limite che decide è: tirante critico (sponde più basse di $D_c$) in 5 madri su 10, Shields pieno in 2, livello di sfioro in 3. La fonte del coefficiente 1.62 non è documentata; un riferimento possibile è Parker et al. (2007), che esprimono la geometria bankfull dei fiumi ghiaiosi a canale singolo tramite il rapporto tra Shields bankfull e Shields critico.
