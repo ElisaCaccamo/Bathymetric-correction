@@ -1,6 +1,6 @@
 # Domande per Carlo
 
-Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima le domande ancora aperte, poi quelle con risposta (riviste il 30/11) (di Carlo, o che ci siamo date da sole, "Risposta Elisa"). Dal 15/12/2026 il testo delle domande 1, 6 e 8, decise da Elisa, è nella §9.19 del documento di teoria e qui resta una riga con il rimando; la 5 rimanda alla risposta alla 9. I numeri restano, perché sono citati negli altri documenti.
+Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima le domande ancora aperte, poi quelle con risposta (riviste il 30/11) (di Carlo, o che ci siamo date da sole, "Risposta Elisa"). Dal 15/12/2026 il testo delle domande 5, 1, 6 e 8 è nella §9.19 del documento di teoria e qui resta una riga con il rimando (la risposta alla 5 è in quella alla 9). I numeri restano, perché sono citati negli altri documenti.
 
 ## Domande aperte
 
@@ -160,7 +160,7 @@ La §9.1 del documento di teoria ([Modifiche al metodo](TeoriaMetodologica_modul
 
 *Verifica fatta (27/11).* Nel run di riferimento il tirante bankfull non è limitato in 2 nodi (104 e 1367): lì le quote $\eta_i$ restano sotto il pelo libero del volo, ma danno tiranti molto diversi tra i due rami (0.13 e 0.79 m al 104, 0.03 e 0.80 m al 1367) contro 0.23–0.44 m del modulo morfodinamico. Le quote sopra il pelo libero si hanno solo nei nodi con tirante limitato (242, 643, 1291; 582 al limite). Il dettaglio è nella §9.1 del documento di teoria.
 
-**5. Ruolo del trasporto solido alla portata del volo.** Risposta nella risposta di Carlo alla domanda 9 (dal 15/12/2026 il testo è solo lì).
+**5. Ruolo del trasporto solido alla portata del volo.** Ha risposta nella risposta di Carlo alla domanda 9; testo completo della domanda nella §9.19 del documento di teoria (spostato il 15/12/2026).
 
 **1. Classi delle stazioni GNSS per la validazione.** Decisa da Elisa il 30/11; testo completo della domanda e della risposta nella §9.19 del documento di teoria (spostato il 15/12/2026).
 

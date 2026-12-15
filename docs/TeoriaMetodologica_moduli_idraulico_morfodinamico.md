@@ -16,7 +16,7 @@ Resoconto breve per giornata, dal più recente. Il dettaglio è nella §9; i pun
 - **`dx` = 20 m:** il run finisce con una sola testata e la stessa rete (12 biforcazioni, 10 confluenze, stessi tratti). Punto 24 della §9.4 chiuso. L'analisi di sensitività è completa (16 run su 16).
 - **`dx` = 5 m:** identico al 03/12/2026, quindi la differenza del modulo idraulico nel multi-thread (0.365 contro 0.332 m) non viene dalla topologia ma dalla discretizzazione.
 - **Ai nodi 104 e 582** anche `dx` cambia la soluzione scelta: a 20 m ψ = 0.71 e 0.88, cioè le "altre" soluzioni del riferimento (0.75 e 0.86), e MM − HM nel multi-thread passa a −0.2 cm. Aggiunto alla domanda 4.
-- **Domande per Carlo (Elisa):** la 2 ha risposta (fonte di 1.62: Parker et al., 2007, $r$ = 1.63; punto 2 della §9.4); il testo delle domande 1, 6 e 8, decise da Elisa, è spostato nella §9.19; la 5 rimanda alla risposta alla 9.
+- **Domande per Carlo (Elisa):** la 2 ha risposta (fonte di 1.62: Parker et al., 2007, $r$ = 1.63; punto 2 della §9.4); il testo delle domande 5, 1, 6 e 8 è spostato nella §9.19 (la risposta alla 5 è in quella alla 9).
 - **Nomi delle variabili (Elisa, punto deciso il 02/12/2026):** rinominate nel codice le variabili della lista della Scaletta (§9.18). Da verificare con un `reference_rerun` che i risultati restino identici.
 
 **09/12/2026, decisioni su `dx` = 20 m e sulla scabrezza (Elisa).**
@@ -1349,9 +1349,17 @@ Deciso il 02/12/2026 (Elisa): stessi simboli nel paper e nel codice, con il suff
 Cambiano di conseguenza i file di output `HM_D_HM_all_<tag>.mat`, `HM_eta_HM_all_<tag>.mat`, `MM_D_MM_all_<tag>.mat`, `MM_eta_MM_all_<tag>.mat` (prima `*_h_rect_all_*` e `*_z_rect_all_*`) e l'intestazione di `GNSS_baseline_parameters.csv`. `D0_bf_all` contiene $D_0^{bf}$ nelle sezioni madre e $D_1^{bf}$, $D_2^{bf}$ nelle sezioni dei rami, come prima `h_bf_all`. Restano i nomi locali scalari (`h_rect`, `z_rect` e simili) e gli altri della lista, già uguali. I workspace salvati prima del 15/12/2026 hanno i nomi vecchi: dopo la ridenominazione si fa girare la catena completa (`reference_rerun`), che deve dare risultati identici al 01/12/2026.
 
 
-### 9.19 Domande decise da Elisa: classi delle stazioni, ADCP, piano della sensitività
+### 9.19 Domande chiuse: trasporto solido al volo, classi delle stazioni, ADCP, piano della sensitività
 
-Testo completo delle domande 1, 6 e 8 di `Domande_per_Carlo.md`, con le risposte di Elisa, spostato qui il 15/12/2026 (in quel file resta una riga con il rimando; i numeri restano). I riferimenti a § sono quelli di questo documento.
+Testo completo delle domande 1, 6 e 8 di `Domande_per_Carlo.md`, con le risposte di Elisa, e della domanda 5, la cui risposta è in quella alla 9; spostato qui il 15/12/2026 (in quel file resta una riga con il rimando; i numeri restano). I riferimenti a § sono quelli di questo documento.
+
+**5. Ruolo del trasporto solido alla portata del volo.**
+
+*Contesto.* Il trasporto solido entra nel modulo morfodinamico alle condizioni bankfull: al nodo, il sistema BRT (moto uniforme nei rami, bilanci di cella e continuità solida per le classi fine e grossolana) fissa la ripartizione della portata $\psi$, i tiranti e la composizione dei rami. Poi si torna alla portata del volo (10.8 m³/s) per ricostruire il fondo: la portata del volo si ripartisce con la stessa $\psi$ e il tirante di ogni sezione si calcola con il moto uniforme. A questa portata i flussi solidi calcolati sono dell'ordine di 10⁻¹⁶–10⁻²¹ m³/s, cioè nulli, molto sotto la soglia di moto. Il trasporto solido determina quindi il fondo al volo solo attraverso $\psi$; le ripartizioni dei flussi solidi al volo, $\psi_x$, agiscono su quantità nulle.
+
+*Domanda.* È coerente con l'impostazione del metodo (configurazione del nodo formata a bankfull, ritorno al volo solo per la ripartizione della portata)? Va presentato così nel paper?
+
+*Risposta di Carlo (nella risposta alla 9).* Sì: al volo il modulo morfodinamico agisce solo tramite $\psi$, e il dislivello e la composizione dei rami calcolati a bankfull restano diagnostica. Va presentato così nel paper.
 
 **1. Classi delle stazioni GNSS per la validazione.**
 
@@ -1466,4 +1474,4 @@ Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.6
 | 09/12/2026 | Decisione sul punto 24 (opzione a): topologia dagli estremi dell'asse in `Preprocessing_HydraulicModule.m`, nodi forzati già trovati saltati; §9.17 e "Stato del lavoro". Punto 25: domanda 11 a Carlo. Nota sul controllo del verso dei tratti senza effetto. |
 | 09/12/2026 | Tolto il controllo automatico del verso dei tratti, senza effetto (`flipud` su vettori riga); il verso resta dato da `segments_to_flip`. |
 | 15/12/2026 | Run di `dx` con la nuova topologia: riga `dx` = 20 m della §9.17, esito della correzione, punto 24 della §9.4 chiuso, "Stato del lavoro". Nuova §9.18: variabili rinominate in tutto `Final/` (D_HM_all, D_MM_all, eta_HM_all, eta_MM_all, D0/D1/D2_bf_all, W_axis). |
-| 15/12/2026 | Domanda 2 con risposta (Parker et al., 2007, $r$ = 1.63; punto 2 della §9.4). Nuova §9.19 con il testo delle domande 1, 6 e 8, tolto da `Domande_per_Carlo.md`. |
+| 15/12/2026 | Domanda 2 con risposta (Parker et al., 2007, $r$ = 1.63; punto 2 della §9.4). Nuova §9.19 con il testo delle domande 5, 1, 6 e 8, tolto da `Domande_per_Carlo.md`. |
