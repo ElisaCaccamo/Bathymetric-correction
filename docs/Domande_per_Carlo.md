@@ -1,6 +1,6 @@
 # Domande per Carlo
 
-Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima le domande ancora aperte, poi quelle con risposta (riviste il 30/11) (di Carlo, o che ci siamo date da sole, "Risposta Elisa").
+Per ognuna: il contesto, la domanda, e dove serve le opzioni considerate. Prima le domande ancora aperte, poi quelle con risposta (riviste il 30/11) (di Carlo, o che ci siamo date da sole, "Risposta Elisa"). Dal 15/12/2026 il testo delle domande 1, 6 e 8, decise da Elisa, è nella §9.19 del documento di teoria e qui resta una riga con il rimando; la 5 rimanda alla risposta alla 9. I numeri restano, perché sono citati negli altri documenti.
 
 ## Domande aperte
 
@@ -86,12 +86,6 @@ Al volo $R/d_{84}$ è circa 2–5: in queste condizioni la resistenza è più al
 - Se (b): quale legge (Limerinos o Ferguson) e a quale tirante di riferimento (quello della baseline, il tirante medio del modulo idraulico, la mediana delle sezioni)?
 - Va considerato anche che a bankfull serve una $n$ diversa da quella del volo?
 
-**2. Fonte del coefficiente $`\theta^*_{BF}=1.62\,\theta^*_c`$.**
-
-*Contesto.* Il tirante bankfull della madre è il tirante di Shields $`D_S=1.62\,\theta^*_c\Delta d_{50}/S_0`$, limitato dal livello di sfioro del transetto e mai sotto il tirante critico $`D_c=\theta^*_c\Delta d_{50}/S_0`$ (§9.1). Nel run del 18/11 sera il limite che decide è: tirante critico (sponde più basse di $D_c$) in 5 madri su 10, Shields pieno in 2, livello di sfioro in 3. La fonte del coefficiente 1.62 non è documentata; un riferimento possibile è Parker et al. (2007), che esprimono la geometria bankfull dei fiumi ghiaiosi a canale singolo tramite il rapporto tra Shields bankfull e Shields critico.
-
-*Domanda.* Da quale riferimento viene 1.62?
-
 **3. Portata bankfull non coerente lungo la rete.**
 
 *Contesto.* Ogni nodo calcola la sua portata bankfull localmente, con il moto uniforme della madre a larghezza, tirante e pendenza bankfull. I valori non sono coerenti lungo la rete. Run di riferimento del 01/12/2026 (numerazione attuale dei nodi, dal 20/11 sera; prima gli ID erano più alti di 2): 13: 301, 104: 127, 203: 330, 242: 524, 467: 72, 582: 182, 643: 475, 1068: 26, 1291: 333, 1367: 638 m³/s, contro 10.76 m³/s al volo. Il nodo 643 sta su un ramo del 582 ma ha una portata bankfull più che doppia; il 1068 e il 1367 sono in serie sullo stesso asse, con 26 e 638 m³/s. (Nel run del 18/11 sera: 15: 186, 106: 149, 205: 306, 244: 549, 469: 72, 584: 214, 645: 476, 1070: 23, 1293: 264, 1369: 1118 m³/s.)
@@ -109,6 +103,14 @@ Al volo $R/d_{84}$ è circa 2–5: in queste condizioni la resistenza è più al
 Se (a): chi può fornire i dettagli della correzione 2019?
 
 ## Domande con risposta
+
+**2. Fonte del coefficiente $`\theta^*_{BF}=1.62\,\theta^*_c`$.**
+
+*Contesto.* Il tirante bankfull della madre è il tirante di Shields $`D_S=1.62\,\theta^*_c\Delta d_{50}/S_0`$, limitato dal livello di sfioro del transetto e mai sotto il tirante critico $`D_c=\theta^*_c\Delta d_{50}/S_0`$ (§9.1). Nel run del 18/11 sera il limite che decide è: tirante critico (sponde più basse di $D_c$) in 5 madri su 10, Shields pieno in 2, livello di sfioro in 3. La fonte del coefficiente 1.62 non è documentata; un riferimento possibile è Parker et al. (2007), che esprimono la geometria bankfull dei fiumi ghiaiosi a canale singolo tramite il rapporto tra Shields bankfull e Shields critico.
+
+*Domanda.* Da quale riferimento viene 1.62?
+
+*Risposta Elisa (15/12/2026).* Il coefficiente viene da Parker et al. (2007), *Physical basis for quasi-universal relations describing bankfull hydraulic geometry of single-thread gravel bed rivers*, J. Geophys. Res., 112, F04005, doi:10.1029/2006JF000549. La relazione di formazione del canale (eq. 22) pone il numero di Shields bankfull uguale a $r$ volte quello critico, con $r$ = 1.63 (eq. 33), ricavato dal numero di Shields bankfull medio 0.0489 dei dati di base (eq. 32) e da $`\theta^*_c`$ = 0.03, il valore costante di Parker (1978). Nelle relazioni finali Parker et al. usano $`\theta^*_c`$ come funzione debole della portata adimensionale (eq. 36): il valore 0.03 serve solo a stimare $r$, che è lo stesso uso che ne fa il metodo. Il lavoro riporta anche $r$ da 1.49 a 2.67 secondo la classe di vegetazione delle sponde (§7). Il nostro 1.62 è il valore di Parker et al. arrotondato in modo diverso. Da decidere (Elisa): scrivere 1.63 nel codice e nel paper, come Parker et al.; la differenza sul tirante di Shields è dello 0.6%.
 
 **10. Rivista e struttura del paper.**
 
@@ -158,71 +160,10 @@ La §9.1 del documento di teoria ([Modifiche al metodo](TeoriaMetodologica_modul
 
 *Verifica fatta (27/11).* Nel run di riferimento il tirante bankfull non è limitato in 2 nodi (104 e 1367): lì le quote $\eta_i$ restano sotto il pelo libero del volo, ma danno tiranti molto diversi tra i due rami (0.13 e 0.79 m al 104, 0.03 e 0.80 m al 1367) contro 0.23–0.44 m del modulo morfodinamico. Le quote sopra il pelo libero si hanno solo nei nodi con tirante limitato (242, 643, 1291; 582 al limite). Il dettaglio è nella §9.1 del documento di teoria.
 
-**5. Ruolo del trasporto solido alla portata del volo.**
+**5. Ruolo del trasporto solido alla portata del volo.** Risposta nella risposta di Carlo alla domanda 9 (dal 15/12/2026 il testo è solo lì).
 
-*Contesto.* Il trasporto solido entra nel modulo morfodinamico alle condizioni bankfull: al nodo, il sistema BRT (moto uniforme nei rami, bilanci di cella e continuità solida per le classi fine e grossolana) fissa la ripartizione della portata $\psi$, i tiranti e la composizione dei rami. Poi si torna alla portata del volo (10.8 m³/s) per ricostruire il fondo: la portata del volo si ripartisce con la stessa $\psi$ e il tirante di ogni sezione si calcola con il moto uniforme. A questa portata i flussi solidi calcolati sono dell'ordine di 10⁻¹⁶–10⁻²¹ m³/s, cioè nulli, molto sotto la soglia di moto. Il trasporto solido determina quindi il fondo al volo solo attraverso $\psi$; le ripartizioni dei flussi solidi al volo, $\psi_x$, agiscono su quantità nulle.
+**1. Classi delle stazioni GNSS per la validazione.** Decisa da Elisa il 30/11; testo completo della domanda e della risposta nella §9.19 del documento di teoria (spostato il 15/12/2026).
 
-*Domanda.* È coerente con l'impostazione del metodo (configurazione del nodo formata a bankfull, ritorno al volo solo per la ripartizione della portata)? Va presentato così nel paper?
+**6. Dati ADCP: copertura dei transetti e peso nella validazione.** Decisa da Elisa il 30/11 e il 02/12/2026; testo completo nella §9.19 del documento di teoria (spostato il 15/12/2026).
 
-*Risposta di Carlo (nella risposta alla 9).* Sì: al volo il modulo morfodinamico agisce solo tramite $\psi$, e il dislivello e la composizione dei rami calcolati a bankfull restano diagnostica. Va presentato così nel paper.
-
-**1. Classi delle stazioni GNSS per la validazione.**
-
-*Contesto.* Una delle sotto-domande del paper è dove il modulo morfodinamico migliora quello idraulico: nel canale singolo, a valle delle biforcazioni o a valle delle confluenze. Per rispondere, ognuna delle 48 stazioni GNSS (sezioni trasversali misurate) viene assegnata a un tipo di tratto, ricavato dalla topologia della rete. Con la rete corretta le stazioni sono: 37 nel canale singolo, 5 a valle di una biforcazione, 1 a valle di una confluenza, 5 in altri tratti a canali multipli. Nel canale singolo i due moduli hanno la stessa portata e lo stesso fondo, quindi lo stesso errore per costruzione: il confronto tra i moduli si gioca solo sulle altre 11 stazioni, e con 5, 1 e 5 stazioni per classe gli intervalli di confidenza sono molto larghi (per esempio RMSE 0.09–0.60 m negli altri tratti a canali multipli).
-
-*Domanda.* Come conviene raggruppare le stazioni per il confronto tra i moduli?
-- (a) Due classi: canale singolo (37) contro canali multipli (11).
-- (b) Nessuna classe: differenza tra i moduli in funzione della distanza dal nodo a monte (11 stazioni).
-- (c) Le quattro classi attuali, cioè canale singolo (37 stazioni), a valle di una biforcazione (5), a valle di una confluenza (1), altri tratti a canali multipli (5), riportate solo come descrizione: RMSE ed errore medio per classe, senza intervalli di confidenza né test statistici, perché con 1–5 stazioni non sarebbero significativi.
-
-*Risposta Elisa.* Si combinano le tre opzioni, ognuna con un ruolo diverso.
-- Il confronto tra i moduli (differenza di RMSE con intervallo bootstrap delle stazioni, test dei segni) si fa su un solo gruppo: tutte le stazioni nei tratti a canali multipli insieme (11 stazioni GNSS; 15 con ADCP e sottostazioni nel run del 19/11). Nel codice è il gruppo `multi-thread (all types)` di `compare_modules_gnss.m` e `baseline_uniform_depth.m`. Dal 20/11 s015-t30 è nel canale singolo, quindi il gruppo ha 10 stazioni GNSS e 14 con ADCP e sottostazioni (corretto il 01/12/2026). Nel run del 01/12/2026: RMSE HM 0.33 m, MM 0.36 m, differenza MM − HM +2.3 cm [−0.1, +4.1], test dei segni 5 / 9, p = 0.42.
-- Nel canale singolo i due moduli coincidono per costruzione: si riporta solo per completezza, e serve per il confronto con il DTM grezzo e con la baseline senza rete.
-- Le quattro classi restano solo descrittive (c): RMSE ed errore medio per classe, senza intervalli né test nel testo.
-- La differenza tra i moduli in funzione della distanza dal nodo a monte (b) è la figura descrittiva (pannello destro di `GNSS_station_assignment.png`), senza test.
-
-**6. Dati ADCP: copertura dei transetti e peso nella validazione.**
-
-*Contesto: come si fa la validazione.* Il modello ricostruisce in ogni sezione un fondo piatto, cioè una sola quota per tutta la larghezza bagnata, ottenuta come pelo libero meno il tirante medio della sezione. Per confrontarlo con i dati, i punti di ogni sezione misurata (stazione) vengono mediati, e ogni punto è confrontato con la media della sua stazione. Il confronto funziona se la stazione copre la sezione da sponda a sponda: allora la sua media è il fondo medio della sezione, la stessa grandezza che il modello ricostruisce. Le 48 sezioni GNSS rilevate a guado fanno così.
-
-*Contesto: il problema degli ADCP.* Ai dati GNSS si aggiungono 8 transetti ADCP dello stesso giorno (07/03/2025). L'ADCP è stato usato dove non si poteva guadare, quindi i transetti coprono soprattutto la parte profonda della sezione e non arrivano alle sponde, dove il fondo risale. La media di un transetto ADCP è quindi più bassa del fondo medio della sezione: confrontata con il fondo piatto del modello, dà un residuo più alto anche se modello e misure sono corretti.
-
-- Le quote ADCP sono affidabili: nei punti vicini a punti GNSS concordano entro 4–9 cm.
-- Nel run del 19/11 il residuo medio delle stazioni ADCP è 0.3–0.6 m più alto di quello delle stazioni GNSS vicine (per esempio tratto 35: a06 +0.74 m contro s022 +0.05 m).
-- Con gli ADCP l'errore medio su tutte le stazioni sale da +0.22 a +0.33 m e l'RMSE da 0.30 a 0.40 m: è un effetto della copertura, non dell'accuratezza del modello.
-
-*Contesto: il peso dei punti.* L'ADCP registra un punto ogni 0.1–0.3 m e resta fermo qualche secondo all'inizio dei transetti (49–271 punti per transetto); il GNSS ha un punto ogni 1.5 m circa (mediana 20 punti per stazione). Gli 8 transetti sono il 14% delle stazioni ma il 51% dei punti, e le statistiche (RMSE, errore medio) sono calcolate sui punti: un transetto ADCP pesa quanto 5–6 stazioni GNSS, anche nel bootstrap delle stazioni.
-
-*Domanda.* Come conviene usare gli ADCP nella validazione?
-- (a) Tenerli insieme alle sezioni GNSS con la media di stazione, dichiarando l'effetto della copertura.
-- (b) Tenerli separati: validazione GNSS per il fondo medio della sezione, e un confronto a parte per gli ADCP (per esempio punto per punto, o solo sulla quota minima del fondo).
-- (c) Usarli solo dove completano una sezione GNSS vicina (la parte profonda che non si poteva guadare), per ottenere sezioni complete da sponda a sponda.
-
-E per il peso: diradare i punti ADCP a una spaziatura simile a quella dei GNSS (circa 1.5 m), dare lo stesso peso a ogni stazione nelle statistiche, oppure tenere tutti i punti?
-
-*Risposta Elisa.* Opzione (a): gli ADCP restano nella validazione insieme alle sezioni GNSS, con la media di stazione, come misure dirette di due tipi; nel paper si dichiara l'effetto della copertura. Esclusa la (c). Per il peso: punti ADCP diradati a circa 1.5 m, la spaziatura dei GNSS (`adcp_min_spacing = 1.5` nel config). Il diradamento conserva tutta la lunghezza dei transetti e passa da 1024 a 128 punti (9–25 per transetto): i transetti pesano nelle statistiche più o meno come una sezione GNSS, invece di 5–6. Il valore degli ADCP resta nella copertura: misurano le parti profonde dove non si poteva guadare, con quote che concordano con il GNSS entro 4–9 cm. La densità oltre 1.5 m non aggiunge informazione al confronto, che usa la media di stazione.
-
-*Aggiunta (Elisa, 02/12/2026).* Nessun gruppo solo GNSS: il confronto si fa su tutte le misure dirette, GNSS + ADCP (gruppo `all stations`, 59 stazioni, già negli output di `compare_modules_gnss` e `baseline_uniform_depth`); non si aggiunge un gruppo solo GNSS. Limite da dichiarare: la media di un transetto ADCP non è il fondo medio della sezione (i transetti coprono soprattutto le parti profonde), quindi RMSE ed errore medio su tutte le stazioni comprendono un effetto della copertura. Controllo da citare nel paper: sulle sole 48 sezioni GNSS RMSE 0.30 m ed errore medio +0.22 m, contro 0.33 m e +0.25 m su tutte le stazioni (run del 01/12/2026).
-
-**8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.**
-
-*Contesto.* Il run di riferimento è quello del 20/11 sera: 48 stazioni GNSS, RMSE 0.30 m, errore medio +0.22 m in entrambi i moduli. La proposta è di variare un parametro alla volta attorno ai valori di riferimento, tenendo fissi tutti gli altri, per circa 15 run in tutto. Per ogni run si guardano: RMSE ed errore medio di entrambi i moduli su tutte le stazioni (GNSS e ADCP diradati, domanda 6) e sul gruppo delle stazioni nei tratti a canali multipli (domanda 1); la differenza di RMSE tra modulo morfodinamico e idraulico; la quota di portata $\psi$ ai nodi e il numero di nodi asimmetrici; il P95 della mappa MM − HM.
-
-| Parametro | Riferimento | Valori proposti | Motivo |
-| --- | --- | --- | --- |
-| $n$ di Manning | 0.030 | 0.025, 0.035, 0.040 | intervallo tipico dei fiumi ghiaiosi; il valore non è calibrato |
-| Passo tra le sezioni `dx` | 10 m | 5, 20 m | discretizzazione |
-| Soglia dei salti isolati `glitch_tol` | 0.20 m | 0.10, 0.30 m | pre-processing di $z_{DTM}$ |
-| Lunghezza delle celle $\alpha$ | 4 | 2, 6 | modello a due celle |
-| Larghezza al nodo | bankfull dal DTM | maschera al volo | già provato il 18/11 (§9.3) |
-| Finestra della pendenza al nodo `L_node` | 400 m | 200, 800 m | pendenza ai nodi |
-| Soglia minima della pendenza al nodo `S_floor_prctile` | 0.05 | 0.10 | comprende il nodo di testa 13 (deciso il 20/11: soglia minima, dichiarata come limite) |
-| Regola di scelta della soluzione | più vicina a $\psi_{hyd}$ | alternative della domanda 4 | equilibri multipli |
-
-Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.62`$ e $`\theta^*_c=0.03`$ (valori di letteratura), il coefficiente di Ikeda $r=0.65$ (letteratura) e la portata del volo (10.76 m³/s, portata giornaliera misurata).
-
-*Domanda.* Basta variare un parametro alla volta, oppure servono combinazioni?
-
-*Risposta Elisa.* Per ora la sensitività si fa così: i parametri e i valori della tabella, un parametro alla volta attorno al run di riferimento, senza combinazioni di parametri.
-
-*Aggiunta (Elisa, 02/12/2026).* Il run di riferimento è quello del 01/12/2026. Per la regola di scelta si aggiunge un run con l'altra soluzione asimmetrica ai nodi 104 e 582, dove le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ e le misure indicano l'altra (domanda 4).
+**8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.** Deciso da Elisa il 30/11 e il 02/12/2026; testo completo nella §9.19 del documento di teoria (spostato il 15/12/2026). Analisi fatta il 03/12/2026 e completata il 15/12/2026 (§9.17).

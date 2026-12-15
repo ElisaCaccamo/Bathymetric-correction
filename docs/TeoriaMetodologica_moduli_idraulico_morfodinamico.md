@@ -16,6 +16,7 @@ Resoconto breve per giornata, dal più recente. Il dettaglio è nella §9; i pun
 - **`dx` = 20 m:** il run finisce con una sola testata e la stessa rete (12 biforcazioni, 10 confluenze, stessi tratti). Punto 24 della §9.4 chiuso. L'analisi di sensitività è completa (16 run su 16).
 - **`dx` = 5 m:** identico al 03/12/2026, quindi la differenza del modulo idraulico nel multi-thread (0.365 contro 0.332 m) non viene dalla topologia ma dalla discretizzazione.
 - **Ai nodi 104 e 582** anche `dx` cambia la soluzione scelta: a 20 m ψ = 0.71 e 0.88, cioè le "altre" soluzioni del riferimento (0.75 e 0.86), e MM − HM nel multi-thread passa a −0.2 cm. Aggiunto alla domanda 4.
+- **Domande per Carlo (Elisa):** la 2 ha risposta (fonte di 1.62: Parker et al., 2007, $r$ = 1.63; punto 2 della §9.4); il testo delle domande 1, 6 e 8, decise da Elisa, è spostato nella §9.19; la 5 rimanda alla risposta alla 9.
 - **Nomi delle variabili (Elisa, punto deciso il 02/12/2026):** rinominate nel codice le variabili della lista della Scaletta (§9.18). Da verificare con un `reference_rerun` che i risultati restino identici.
 
 **09/12/2026, decisioni su `dx` = 20 m e sulla scabrezza (Elisa).**
@@ -773,7 +774,7 @@ Questa tabella è l'elenco aggiornato di tutti i punti ancora aperti dei due mod
 | # | Punto | Stato | Prossimo passo |
 | --- | --- | --- | --- |
 | 1 | **Stima della larghezza bankfull**, che controlla il rapporto di forma $\beta$ e quindi il tipo di soluzione al nodo (§9.3) | aperto; confermato dal run del 18/11 sera: a 1369 $\beta$ passa da 12.0 a 11.7 e il nodo diventa bilanciato (§9.8). Nel run del 19/11, con $z_{DTM}$ corretta, 1369 torna asimmetrico ($\beta$ = 14.9) e $\beta$ cambia di 2–5 in altri quattro nodi (§9.10). Run del 20/11: alla sezione 256 (ramo del nodo 244) una sola sponda viene trovata e specchiata, e $W_2^{dtm}$ passa da 78.3 a 88.1 m senza cambiare la soluzione: esempio della fragilità della stima | sponde cercate solo nel canale attivo che alimenta il nodo; da mettere nell'analisi di sensitività |
-| 2 | **Sponde basse:** in 9 madri su 12 il tirante bankfull è quello critico (5 su 10 nel run del 18/11 sera); $`\theta^*_{BF}=1.62\,\theta^*_c`$ (fonte da documentare) | aperto; il coefficiente 1.62 è un valore di letteratura (27/11: fonte da verificare, domanda 2 ridotta a questo); non si calibra e resta fisso nella sensitività | dichiarare nel paper dove il tirante si ferma a $D_c$ (risposta alla domanda 9) |
+| 2 | **Sponde basse:** in 9 madri su 12 il tirante bankfull è quello critico (5 su 10 nel run del 18/11 sera); $`\theta^*_{BF}=1.62\,\theta^*_c`$ | fonte trovata il 15/12/2026 (Risposta Elisa alla domanda 2): Parker et al. (2007), J. Geophys. Res., 112, F04005, eq. 22 e 33, $r$ = 1.63 dal numero di Shields bankfull medio 0.0489 e $`\theta^*_c`$ = 0.03; da decidere se scrivere 1.63 nel codice e nel paper; non si calibra e resta fisso nella sensitività | dichiarare nel paper dove il tirante si ferma a $D_c$ (risposta alla domanda 9) |
 | 3 | **Portata bankfull calcolata localmente** a ogni nodo, non coerente lungo la rete (run del 01/12/2026: 582: 182 m³/s, il nodo 643 su un suo ramo: 475 m³/s; 1068: 26, 1367: 638 m³/s; dal 20/11 sera gli ID dei nodi sono scesi di 2, prima 584 e 645) | aperto; domanda 3 a Carlo (valori aggiornati il 02/12/2026) | — |
 | 4 | **Regola di scelta della soluzione:** il sistema del nodo non dice quale ramo prevale; si sceglie la soluzione asimmetrica con $\psi$ più vicina a $\psi_{hyd}$. Nei nodi 203 e 643 (ex 205 e 645) nessuna soluzione è vicina; nei nodi 104 e 582 le due soluzioni sono quasi equidistanti | aperto (invariato nel run del 18/11 sera). Run del 19/11: il nodo 15 salta da $\psi$ = 0.41 a 0.82 solo perché $\psi_{hyd}$ passa da 0.49 a 0.67 (§9.10). **Run del 01/12/2026 (§9.16):** a 104 (0.35 / 0.75 contro 0.54) e 582 (0.48 / 0.86 contro 0.67) la scelta è di fatto casuale e le stazioni sui rami indicano la soluzione non scelta; da qui il modulo morfodinamico peggiore negli altri tratti multi-thread. Limite del metodo, da dichiarare | domanda 4 a Carlo (aperta, la prima; dati aggiunti il 02/12/2026); nella sensitività regola di scelta, run con l'altra soluzione ai nodi 104 e 582 (deciso il 02/12/2026; opzione `force_other_solution = [104 582]` nel config, aggiunta il 02/12/2026), regola `node_choice_rule = 'wider_mask'` e larghezza bankfull, in `SensitivityAnalysis.m`. **Sensitività (03/12/2026, §9.17):** il segno di MM − HM nel multi-thread segue la soluzione ai nodi 104 e 582 (da +1.4 a +2.3 cm con quella del riferimento, da −2.4 a −1.5 cm con l'altra a entrambi); i nodi asimmetrici vanno da 2 a 10 secondo $\alpha$ e larghezza al nodo; dati aggiunti alla domanda 4 |
 | 5 | **Dati ADCP** (8 transetti del 07/03/2025) | integrati nel codice il 19/11/2026 come stazioni a01–a08, senza distinzione dalle sezioni GNSS (§9.9); run del 19/11: residuo 0.3–0.6 m più alto delle GNSS vicine perché i transetti coprono soprattutto le parti profonde, non guadabili; errore medio su tutte le stazioni da +0.22 a +0.33 m (§9.9, §9.10). **Deciso il 30/11 (domanda 6, risposta Elisa):** insieme alle GNSS con la media di stazione, come misure dirette di due tipi, dichiarando l'effetto della copertura (opzione a; esclusa la c); punti diradati a 1.5 m (`adcp_min_spacing = 1.5`, 1024 → 128 punti) | rilanciare i tre script e riportare l'effetto del diradamento su RMSE ed errore medio; nel paper: valore degli ADCP = copertura delle parti profonde, non la densità. **Run del 01/12/2026 (§9.16):** 128 punti ADCP (11% del totale invece del 51%); 59 stazioni RMSE da 0.40 a 0.33 m, errore medio da +0.34 a +0.25 m; 48 GNSS invariate. **Chiuso** per il codice; resta da dichiarare nel paper. **02/12/2026 (Elisa):** il confronto si fa su tutte le misure dirette (GNSS + ADCP), senza un gruppo solo GNSS; limite dichiarato: la media di un transetto ADCP non è il fondo medio della sezione, quindi su tutte le stazioni c'è un effetto della copertura; controllo sulle sole 48 GNSS: RMSE 0.30 m, +0.22 m (contro 0.33 m, +0.25 m) |
@@ -1347,6 +1348,72 @@ Deciso il 02/12/2026 (Elisa): stessi simboli nel paper e nel codice, con il suff
 
 Cambiano di conseguenza i file di output `HM_D_HM_all_<tag>.mat`, `HM_eta_HM_all_<tag>.mat`, `MM_D_MM_all_<tag>.mat`, `MM_eta_MM_all_<tag>.mat` (prima `*_h_rect_all_*` e `*_z_rect_all_*`) e l'intestazione di `GNSS_baseline_parameters.csv`. `D0_bf_all` contiene $D_0^{bf}$ nelle sezioni madre e $D_1^{bf}$, $D_2^{bf}$ nelle sezioni dei rami, come prima `h_bf_all`. Restano i nomi locali scalari (`h_rect`, `z_rect` e simili) e gli altri della lista, già uguali. I workspace salvati prima del 15/12/2026 hanno i nomi vecchi: dopo la ridenominazione si fa girare la catena completa (`reference_rerun`), che deve dare risultati identici al 01/12/2026.
 
+
+### 9.19 Domande decise da Elisa: classi delle stazioni, ADCP, piano della sensitività
+
+Testo completo delle domande 1, 6 e 8 di `Domande_per_Carlo.md`, con le risposte di Elisa, spostato qui il 15/12/2026 (in quel file resta una riga con il rimando; i numeri restano). I riferimenti a § sono quelli di questo documento.
+
+**1. Classi delle stazioni GNSS per la validazione.**
+
+*Contesto.* Una delle sotto-domande del paper è dove il modulo morfodinamico migliora quello idraulico: nel canale singolo, a valle delle biforcazioni o a valle delle confluenze. Per rispondere, ognuna delle 48 stazioni GNSS (sezioni trasversali misurate) viene assegnata a un tipo di tratto, ricavato dalla topologia della rete. Con la rete corretta le stazioni sono: 37 nel canale singolo, 5 a valle di una biforcazione, 1 a valle di una confluenza, 5 in altri tratti a canali multipli. Nel canale singolo i due moduli hanno la stessa portata e lo stesso fondo, quindi lo stesso errore per costruzione: il confronto tra i moduli si gioca solo sulle altre 11 stazioni, e con 5, 1 e 5 stazioni per classe gli intervalli di confidenza sono molto larghi (per esempio RMSE 0.09–0.60 m negli altri tratti a canali multipli).
+
+*Domanda.* Come conviene raggruppare le stazioni per il confronto tra i moduli?
+- (a) Due classi: canale singolo (37) contro canali multipli (11).
+- (b) Nessuna classe: differenza tra i moduli in funzione della distanza dal nodo a monte (11 stazioni).
+- (c) Le quattro classi attuali, cioè canale singolo (37 stazioni), a valle di una biforcazione (5), a valle di una confluenza (1), altri tratti a canali multipli (5), riportate solo come descrizione: RMSE ed errore medio per classe, senza intervalli di confidenza né test statistici, perché con 1–5 stazioni non sarebbero significativi.
+
+*Risposta Elisa.* Si combinano le tre opzioni, ognuna con un ruolo diverso.
+- Il confronto tra i moduli (differenza di RMSE con intervallo bootstrap delle stazioni, test dei segni) si fa su un solo gruppo: tutte le stazioni nei tratti a canali multipli insieme (11 stazioni GNSS; 15 con ADCP e sottostazioni nel run del 19/11). Nel codice è il gruppo `multi-thread (all types)` di `compare_modules_gnss.m` e `baseline_uniform_depth.m`. Dal 20/11 s015-t30 è nel canale singolo, quindi il gruppo ha 10 stazioni GNSS e 14 con ADCP e sottostazioni (corretto il 01/12/2026). Nel run del 01/12/2026: RMSE HM 0.33 m, MM 0.36 m, differenza MM − HM +2.3 cm [−0.1, +4.1], test dei segni 5 / 9, p = 0.42.
+- Nel canale singolo i due moduli coincidono per costruzione: si riporta solo per completezza, e serve per il confronto con il DTM grezzo e con la baseline senza rete.
+- Le quattro classi restano solo descrittive (c): RMSE ed errore medio per classe, senza intervalli né test nel testo.
+- La differenza tra i moduli in funzione della distanza dal nodo a monte (b) è la figura descrittiva (pannello destro di `GNSS_station_assignment.png`), senza test.
+
+**6. Dati ADCP: copertura dei transetti e peso nella validazione.**
+
+*Contesto: come si fa la validazione.* Il modello ricostruisce in ogni sezione un fondo piatto, cioè una sola quota per tutta la larghezza bagnata, ottenuta come pelo libero meno il tirante medio della sezione. Per confrontarlo con i dati, i punti di ogni sezione misurata (stazione) vengono mediati, e ogni punto è confrontato con la media della sua stazione. Il confronto funziona se la stazione copre la sezione da sponda a sponda: allora la sua media è il fondo medio della sezione, la stessa grandezza che il modello ricostruisce. Le 48 sezioni GNSS rilevate a guado fanno così.
+
+*Contesto: il problema degli ADCP.* Ai dati GNSS si aggiungono 8 transetti ADCP dello stesso giorno (07/03/2025). L'ADCP è stato usato dove non si poteva guadare, quindi i transetti coprono soprattutto la parte profonda della sezione e non arrivano alle sponde, dove il fondo risale. La media di un transetto ADCP è quindi più bassa del fondo medio della sezione: confrontata con il fondo piatto del modello, dà un residuo più alto anche se modello e misure sono corretti.
+
+- Le quote ADCP sono affidabili: nei punti vicini a punti GNSS concordano entro 4–9 cm.
+- Nel run del 19/11 il residuo medio delle stazioni ADCP è 0.3–0.6 m più alto di quello delle stazioni GNSS vicine (per esempio tratto 35: a06 +0.74 m contro s022 +0.05 m).
+- Con gli ADCP l'errore medio su tutte le stazioni sale da +0.22 a +0.33 m e l'RMSE da 0.30 a 0.40 m: è un effetto della copertura, non dell'accuratezza del modello.
+
+*Contesto: il peso dei punti.* L'ADCP registra un punto ogni 0.1–0.3 m e resta fermo qualche secondo all'inizio dei transetti (49–271 punti per transetto); il GNSS ha un punto ogni 1.5 m circa (mediana 20 punti per stazione). Gli 8 transetti sono il 14% delle stazioni ma il 51% dei punti, e le statistiche (RMSE, errore medio) sono calcolate sui punti: un transetto ADCP pesa quanto 5–6 stazioni GNSS, anche nel bootstrap delle stazioni.
+
+*Domanda.* Come conviene usare gli ADCP nella validazione?
+- (a) Tenerli insieme alle sezioni GNSS con la media di stazione, dichiarando l'effetto della copertura.
+- (b) Tenerli separati: validazione GNSS per il fondo medio della sezione, e un confronto a parte per gli ADCP (per esempio punto per punto, o solo sulla quota minima del fondo).
+- (c) Usarli solo dove completano una sezione GNSS vicina (la parte profonda che non si poteva guadare), per ottenere sezioni complete da sponda a sponda.
+
+E per il peso: diradare i punti ADCP a una spaziatura simile a quella dei GNSS (circa 1.5 m), dare lo stesso peso a ogni stazione nelle statistiche, oppure tenere tutti i punti?
+
+*Risposta Elisa.* Opzione (a): gli ADCP restano nella validazione insieme alle sezioni GNSS, con la media di stazione, come misure dirette di due tipi; nel paper si dichiara l'effetto della copertura. Esclusa la (c). Per il peso: punti ADCP diradati a circa 1.5 m, la spaziatura dei GNSS (`adcp_min_spacing = 1.5` nel config). Il diradamento conserva tutta la lunghezza dei transetti e passa da 1024 a 128 punti (9–25 per transetto): i transetti pesano nelle statistiche più o meno come una sezione GNSS, invece di 5–6. Il valore degli ADCP resta nella copertura: misurano le parti profonde dove non si poteva guadare, con quote che concordano con il GNSS entro 4–9 cm. La densità oltre 1.5 m non aggiunge informazione al confronto, che usa la media di stazione.
+
+*Aggiunta (Elisa, 02/12/2026).* Nessun gruppo solo GNSS: il confronto si fa su tutte le misure dirette, GNSS + ADCP (gruppo `all stations`, 59 stazioni, già negli output di `compare_modules_gnss` e `baseline_uniform_depth`); non si aggiunge un gruppo solo GNSS. Limite da dichiarare: la media di un transetto ADCP non è il fondo medio della sezione (i transetti coprono soprattutto le parti profonde), quindi RMSE ed errore medio su tutte le stazioni comprendono un effetto della copertura. Controllo da citare nel paper: sulle sole 48 sezioni GNSS RMSE 0.30 m ed errore medio +0.22 m, contro 0.33 m e +0.25 m su tutte le stazioni (run del 01/12/2026).
+
+**8. Piano dell'analisi di sensitività: parametri, intervalli e metriche.**
+
+*Contesto.* Il run di riferimento è quello del 20/11 sera: 48 stazioni GNSS, RMSE 0.30 m, errore medio +0.22 m in entrambi i moduli. La proposta è di variare un parametro alla volta attorno ai valori di riferimento, tenendo fissi tutti gli altri, per circa 15 run in tutto. Per ogni run si guardano: RMSE ed errore medio di entrambi i moduli su tutte le stazioni (GNSS e ADCP diradati, domanda 6) e sul gruppo delle stazioni nei tratti a canali multipli (domanda 1); la differenza di RMSE tra modulo morfodinamico e idraulico; la quota di portata $\psi$ ai nodi e il numero di nodi asimmetrici; il P95 della mappa MM − HM.
+
+| Parametro | Riferimento | Valori proposti | Motivo |
+| --- | --- | --- | --- |
+| $n$ di Manning | 0.030 | 0.025, 0.035, 0.040 | intervallo tipico dei fiumi ghiaiosi; il valore non è calibrato |
+| Passo tra le sezioni `dx` | 10 m | 5, 20 m | discretizzazione |
+| Soglia dei salti isolati `glitch_tol` | 0.20 m | 0.10, 0.30 m | pre-processing di $z_{DTM}$ |
+| Lunghezza delle celle $\alpha$ | 4 | 2, 6 | modello a due celle |
+| Larghezza al nodo | bankfull dal DTM | maschera al volo | già provato il 18/11 (§9.3) |
+| Finestra della pendenza al nodo `L_node` | 400 m | 200, 800 m | pendenza ai nodi |
+| Soglia minima della pendenza al nodo `S_floor_prctile` | 0.05 | 0.10 | comprende il nodo di testa 13 (deciso il 20/11: soglia minima, dichiarata come limite) |
+| Regola di scelta della soluzione | più vicina a $\psi_{hyd}$ | alternative della domanda 4 | equilibri multipli |
+
+Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.62`$ e $`\theta^*_c=0.03`$ (valori di letteratura), il coefficiente di Ikeda $r=0.65$ (letteratura) e la portata del volo (10.76 m³/s, portata giornaliera misurata).
+
+*Domanda.* Basta variare un parametro alla volta, oppure servono combinazioni?
+
+*Risposta Elisa.* Per ora la sensitività si fa così: i parametri e i valori della tabella, un parametro alla volta attorno al run di riferimento, senza combinazioni di parametri.
+
+*Aggiunta (Elisa, 02/12/2026).* Il run di riferimento è quello del 01/12/2026. Per la regola di scelta si aggiunge un run con l'altra soluzione asimmetrica ai nodi 104 e 582, dove le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ e le misure indicano l'altra (domanda 4).
+
 ---
 
 ## Registro modifiche
@@ -1399,3 +1466,4 @@ Cambiano di conseguenza i file di output `HM_D_HM_all_<tag>.mat`, `HM_eta_HM_all
 | 09/12/2026 | Decisione sul punto 24 (opzione a): topologia dagli estremi dell'asse in `Preprocessing_HydraulicModule.m`, nodi forzati già trovati saltati; §9.17 e "Stato del lavoro". Punto 25: domanda 11 a Carlo. Nota sul controllo del verso dei tratti senza effetto. |
 | 09/12/2026 | Tolto il controllo automatico del verso dei tratti, senza effetto (`flipud` su vettori riga); il verso resta dato da `segments_to_flip`. |
 | 15/12/2026 | Run di `dx` con la nuova topologia: riga `dx` = 20 m della §9.17, esito della correzione, punto 24 della §9.4 chiuso, "Stato del lavoro". Nuova §9.18: variabili rinominate in tutto `Final/` (D_HM_all, D_MM_all, eta_HM_all, eta_MM_all, D0/D1/D2_bf_all, W_axis). |
+| 15/12/2026 | Domanda 2 con risposta (Parker et al., 2007, $r$ = 1.63; punto 2 della §9.4). Nuova §9.19 con il testo delle domande 1, 6 e 8, tolto da `Domande_per_Carlo.md`. |
