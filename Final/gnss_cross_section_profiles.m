@@ -31,8 +31,8 @@ function Tsec = gnss_cross_section_profiles(gnss_path, T_hm, T_mm, stations, S, 
 %   stations      cell of station names, e.g. {'s006','s019','s020'}
 %   S             station table of station_reach_class
 %   all_centerlines  [ID X Y z_DTM W segment_code]
-%   ws_hm         struct with fields Q_map, h_rect_all, z_rect_all, widths_all, slope_sect
-%   ws_mm         struct with fields Q_map, h_rect_morpho, z_rect_morpho
+%   ws_hm         struct with fields Q_map, D_HM_all, eta_HM_all, widths_all, slope_sect
+%   ws_mm         struct with fields Q_map, D_MM_all, eta_MM_all
 %   dtm_raw, R    raw DTM and its spatial reference
 %   out_dir       output folder
 
@@ -115,8 +115,8 @@ for k = 1:ns
     plot(ax, [d(1) d(end)], [zm zm], 'k--', 'LineWidth', 1);
     if ~isempty(row)
         plot(ax, [d(1) d(end)], all_centerlines(row,4) * [1 1], ':', 'Color', col_raw, 'LineWidth', 1.5);
-        plot(ax, [d(1) d(end)], ws_hm.z_rect_all(row) * [1 1], '--', 'Color', col_hm, 'LineWidth', 0.8);
-        plot(ax, [d(1) d(end)], ws_mm.z_rect_morpho(row) * [1 1], '--', 'Color', col_mm, 'LineWidth', 0.8);
+        plot(ax, [d(1) d(end)], ws_hm.eta_HM_all(row) * [1 1], '--', 'Color', col_hm, 'LineWidth', 0.8);
+        plot(ax, [d(1) d(end)], ws_mm.eta_MM_all(row) * [1 1], '--', 'Color', col_mm, 'LineWidth', 0.8);
     end
     grid(ax, 'on');  box(ax, 'off');
     xlabel(ax, 'Distance along the measured cross-section [m]');
@@ -146,8 +146,8 @@ for k = 1:ns
         for q = rr(:)'
             rows_out(end+1, :) = {st, q, seg, all_centerlines(q,4), z_raw_cl(rr == q), ...
                 ws_hm.widths_all(q), ws_hm.slope_sect(q), ...
-                ws_hm.Q_map(q), ws_hm.h_rect_all(q), ws_hm.z_rect_all(q), ...
-                ws_mm.Q_map(q), ws_mm.h_rect_morpho(q), ws_mm.z_rect_morpho(q)}; %#ok<AGROW>
+                ws_hm.Q_map(q), ws_hm.D_HM_all(q), ws_hm.eta_HM_all(q), ...
+                ws_mm.Q_map(q), ws_mm.D_MM_all(q), ws_mm.eta_MM_all(q)}; %#ok<AGROW>
         end
     end
 end

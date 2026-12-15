@@ -47,9 +47,9 @@ stations_exclude  = {'s006'};                   % also reported separately in se
 %% Inputs
 ws_hm = load(fullfile(out_hydro, sprintf('HM_workspace_%s.mat', run_tag)), ...
     'all_centerlines', 'sections_ids', 'bif_info', 'conf_info', 'predecessor', 'topo_order', ...
-    'network_root', 'Q_map', 'h_rect_all', 'z_rect_all', 'widths_all', 'slope_sect');
+    'network_root', 'Q_map', 'D_HM_all', 'eta_HM_all', 'widths_all', 'slope_sect');
 ws_mm = load(fullfile(out_morpho, sprintf('MM_workspace_%s.mat', run_tag)), ...
-    'Q_map', 'h_rect_morpho', 'z_rect_morpho');
+    'Q_map', 'D_MM_all', 'eta_MM_all');
 all_centerlines = ws_hm.all_centerlines;
 
 rec_hm = fullfile(output_dir, '04_Validation', 'HydraulicModule', 'gnss_validation_mean_records.csv');
@@ -58,7 +58,7 @@ T_hm = readtable(rec_hm, 'TextType', 'char');
 T_mm = readtable(rec_mm, 'TextType', 'char');
 
 %% 1. Water balance of the flight discharge
-[Tnode, Tseg] = check_discharge_conservation(ws_hm.Q_map, ws_mm.Q_map, ws_hm.z_rect_all, ws_mm.z_rect_morpho, ...
+[Tnode, Tseg] = check_discharge_conservation(ws_hm.Q_map, ws_mm.Q_map, ws_hm.eta_HM_all, ws_mm.eta_MM_all, ...
     all_centerlines, ws_hm.sections_ids, ws_hm.predecessor, ws_hm.bif_info, ws_hm.conf_info, ...
     ws_hm.network_root, out_cmp);
 

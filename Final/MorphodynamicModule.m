@@ -68,22 +68,22 @@ end
 
 %% 1. Inputs from the hydraulic module
 % all_centerlines columns: [ID, X, Y, z_DTM (water surface), W mask, segment code]
-% slope_sect: segment slope from the pre-processing; z_rect_all: riverbed
+% slope_sect: segment slope from the pre-processing; eta_HM_all: riverbed
 % elevation of the hydraulic module
 hydro_file = fullfile(out_hydro, sprintf('HM_workspace_%s.mat', run_tag));
 if ~isfile(hydro_file)
     error('File %s not found: run Preprocessing_HydraulicModule first.', hydro_file);
 end
 load(hydro_file, 'all_centerlines', 'sections_ids', 'bif_info', 'conf_info', ...
-     'widths_all', 'slope_sect', 'z_rect_all', 'predecessor', 'topo_order', ...
+     'widths_all', 'slope_sect', 'eta_HM_all', 'predecessor', 'topo_order', ...
      'network_root', 'x_matrix', 'y_matrix', 'z_matrix');
 
 % Consistency checks on the imported variables
 N_chk = size(all_centerlines, 1);
 assert(isequal(all_centerlines(:,1), (1:N_chk)'), ...
     'Section IDs (all_centerlines(:,1)) must coincide with the row indices 1..N.');
-assert(numel(widths_all) == N_chk && numel(slope_sect) == N_chk && numel(z_rect_all) == N_chk, ...
-    'widths_all, slope_sect and z_rect_all do not match all_centerlines: different hydraulic runs?');
+assert(numel(widths_all) == N_chk && numel(slope_sect) == N_chk && numel(eta_HM_all) == N_chk, ...
+    'widths_all, slope_sect and eta_HM_all do not match all_centerlines: different hydraulic runs?');
 assert(size(x_matrix,1) == N_chk && size(y_matrix,1) == N_chk && size(z_matrix,1) == N_chk, ...
     'x_matrix, y_matrix and z_matrix must have one row per section.');
 assert(numel(predecessor) == size(sections_ids,1) && ...
@@ -91,7 +91,7 @@ assert(numel(predecessor) == size(sections_ids,1) && ...
     'predecessor/topo_order are not consistent with sections_ids.');
 widths_all = widths_all(:);
 slope_sect = slope_sect(:);
-z_rect_all = z_rect_all(:);
+eta_HM_all = eta_HM_all(:);
 
 %% 2. Grain size distribution of the surface mixture
 % Mean of the field grain-size curves (grain_passing, one row per sample):
@@ -141,8 +141,8 @@ save_fig(fig, save_figures, out_fig_morpho, 'MM_grain_size');
 
 %% 3. Corrected DTM of the hydraulic module (bankfull widths)
 % Used only to measure the bankfull widths (W_bankfull_from_dtm): inside the
-% wet area its bed is z_rect_all, consistent with the bankfull level
-% z_rect_all + D; outside the channel it coincides with the LiDAR DTM.
+% wet area its bed is eta_HM_all, consistent with the bankfull level
+% eta_HM_all + D; outside the channel it coincides with the LiDAR DTM.
 hydro_dtm_file = fullfile(out_hydro, sprintf('HM_DTM_corrected_%s.tif', run_tag));
 [Z, R] = readgeoraster(hydro_dtm_file);
 Z = double(Z);
@@ -169,7 +169,7 @@ section_to_index = @(id) id;   % section ID = row index (checked in section 1)
 %% ======================= PREALLOCATION =======================
 % --- Bankfull quantities (bifurcation nodes and their branches) ---
 Q_bf_all = NaN(N,1);
-h_bf_all = NaN(N,1);           % mother: D0 (Shields, limited by the banks); branches: D1, D2 from the node system
+D0_bf_all = NaN(N,1);           % mother: D0 (Shields, limited by the banks); branches: D1, D2 from the node system
 W_bf_all = NaN(N,1);           % mother: from the DTM; branches: W0 split with the DTM ratio W1^bf/W2^bf
 W_bf_dtm_all = NaN(N,1);       % branches: bankfull width from the DTM with the Shields depth of S0 (before rescaling)
 A_bf_all = NaN(N,1);
@@ -179,7 +179,7 @@ f1f_all = NaN(N,1); f1c_all = NaN(N,1);         % surface composition of branch 
 f2f_all = NaN(N,1); f2c_all = NaN(N,1);         % surface composition of branch 2 (node solution)
 q1_all = NaN(N,1); eta1_all = NaN(N,1);         % bankfull solution: q per unit width [m^2/s], bed elevation eta0 + D0 - D1 [m] (diagnostics)
 q2_all = NaN(N,1); eta2_all = NaN(N,1);
-h1_bf_all = NaN(N,1); h2_bf_all = NaN(N,1);     % bankfull depths D1, D2 of the branches
+D1_bf_all = NaN(N,1); D2_bf_all = NaN(N,1);     % bankfull depths D1, D2 of the branches
 bif_exitflag_all = NaN(N,1);                    % fsolve exit flag at each mother section (diagnostics)
 bif_resnorm_all = NaN(N,1);                     % norm of the node residual at the solution (diagnostics)
 S_node_all = NaN(N,1);                          % mother row -> S0 used in the node; first row of each branch -> slope MEASURED downstream (diagnostics only)
@@ -211,14 +211,14 @@ opts = struct();
 opts.ds = transect_ds;         % sampling step along the transect [m]
 opts.max_half_len = transect_half_len;   % transect half-length [m]
 opts.interp_method = 'linear';
-opts.h_bf_all = h_bf_all;
+opts.D0_bf_all = D0_bf_all;
 opts.W_old_rule = 'max';       % W_bf < W mask -> W_bf = W mask ('nan' discards the section, for debugging)
 opts.verbose = false;          % true to print diagnostics for each transect
 opts.limit_to_spill = true;    % bankfull level limited to the spill level of the transect
 opts.spill_band = spill_band;  % bank tops searched between W_mask/2 and spill_band*W_mask
 
-h_rect_morpho = NaN(N,1);      % depth at flight conditions
-z_rect_morpho = NaN(N,1);      % bed elevation of the morphodynamic module
+D_MM_all = NaN(N,1);      % depth at flight conditions
+eta_MM_all = NaN(N,1);      % bed elevation of the morphodynamic module
 
 sectionWet(N) = struct('h', NaN, 'quot', NaN, 'Q', NaN);
 hydro_data(N) = struct('W_bf',NaN,'A_bf',NaN,'left_pt',[NaN NaN],'right_pt',[NaN NaN],...
@@ -386,7 +386,7 @@ for kk = 1:numel(proc_order)
         end
         Q_map(i) = sum([Q1, Q2], 'omitnan');
         h_i = local_normal_h(Q_map(i), i, widths_all, slope_sect, ...
-            all_centerlines, h_rect_morpho, ks_cd50, ks_i_default);
+            all_centerlines, D_MM_all, ks_cd50, ks_i_default);
         if ~isfinite(h_i) || h_i <= 0
             warning('Confluence %d: non-physical depth (%.3g) -> skip', id_i, h_i);
             continue
@@ -412,22 +412,22 @@ for kk = 1:numel(proc_order)
         % always comes from uniform flow, eta = z_DTM - D, as in every other
         % section.
         h_i = local_normal_h(Q_map(i), i, widths_all, slope_sect, ...
-            all_centerlines, h_rect_morpho, ks_cd50, ks_i_default);
+            all_centerlines, D_MM_all, ks_cd50, ks_i_default);
         if ~isfinite(h_i) || h_i <= 0
             warning('Section %d: non-physical depth (%.3g) -> skip', i, h_i);
             continue;
         end
     end
 
-    h_rect_morpho(i) = h_i;
-    z_rect_morpho(i) = all_centerlines(i,4) - h_i;     % eta = z_DTM - D
+    D_MM_all(i) = h_i;
+    eta_MM_all(i) = all_centerlines(i,4) - h_i;     % eta = z_DTM - D
     sectionWet(i).h = h_i;
-    sectionWet(i).quot = z_rect_morpho(i);
+    sectionWet(i).quot = eta_MM_all(i);
     sectionWet(i).Q = Q_map(i);
     hydro_data(i).W_norm = W_i;
     hydro_data(i).q_norm = Q_map(i);
     hydro_data(i).h_morph = h_i;
-    hydro_data(i).z_morph = z_rect_morpho(i);
+    hydro_data(i).z_morph = eta_MM_all(i);
 
     % ==================== C) SEDIMENT TRANSPORT OF THE SECTION ====================
     f_i_f = f_seg_f(s_i);
@@ -511,10 +511,10 @@ for kk = 1:numel(proc_order)
     % at incipient motion). The SAME D0 is used for W0, Q_bf, the bankfull
     % transport of the mother and the node system.
     D0_S = (tau_star * delta * d_50) / S0;
-    opts.h_bf_all = h_bf_all;
+    opts.D0_bf_all = D0_bf_all;
     opts.h_min = (tau_star_critical * delta * d_50) / S0;
     [W0, left_pt, right_pt, A_bf, D0, code0] = W_bankfull_from_dtm( ...
-        i, z_rect_all, D0_S, Z, Xgrid, Ygrid, all_centerlines, opts);   % W0 = A0/D0 (>= W mask)
+        i, eta_HM_all, D0_S, Z, Xgrid, Ygrid, all_centerlines, opts);   % W0 = A0/D0 (>= W mask)
     if ~(isfinite(D0) && D0 > 0)
         D0 = D0_S;
     end
@@ -530,7 +530,7 @@ for kk = 1:numel(proc_order)
         warning('Section %d: invalid Q_bf (%.3f)', i, Q_bf);
         Q_bf = NaN;
     end
-    W_bf_all(i) = W0; A_bf_all(i) = A_bf; h_bf_all(i) = D0; Q_bf_all(i) = Q_bf;
+    W_bf_all(i) = W0; A_bf_all(i) = A_bf; D0_bf_all(i) = D0; Q_bf_all(i) = Q_bf;
     left_pt_all(i,:) = left_pt; right_pt_all(i,:) = right_pt;
     hydro_data(i).W_bf = W0; hydro_data(i).A_bf = A_bf; hydro_data(i).h_bf = D0;
     hydro_data(i).Q_bf = Q_bf; hydro_data(i).left_pt = left_pt; hydro_data(i).right_pt = right_pt;
@@ -546,10 +546,10 @@ for kk = 1:numel(proc_order)
     for jj = 1:2
         j = idc_list(jj);
         D_shields_all(j) = D0_S;
-        opts.h_bf_all = h_bf_all;
+        opts.D0_bf_all = D0_bf_all;
         opts.h_min = (tau_star_critical * delta * d_50) / S0;
         [W_dtm(jj), left_pt_j, right_pt_j, A_bf_all(j), ~, level_code_all(j)] = W_bankfull_from_dtm( ...
-            j, z_rect_all, D0_S, Z, Xgrid, Ygrid, all_centerlines, opts);
+            j, eta_HM_all, D0_S, Z, Xgrid, Ygrid, all_centerlines, opts);
         left_pt_all(j,:) = left_pt_j;
         right_pt_all(j,:) = right_pt_j;
         hydro_data(j).A_bf = A_bf_all(j);
@@ -577,9 +577,9 @@ for kk = 1:numel(proc_order)
 
     % --- Share of branch 1 in the hydraulic module at flight conditions ---
     % From the depths of the hydraulic module at the first section of each
-    % branch, h = z_DTM - z_rect_all, and uniform flow Q ~ W*h^(5/3)*sqrt(S):
+    % branch, h = z_DTM - eta_HM_all, and uniform flow Q ~ W*h^(5/3)*sqrt(S):
     % used only to choose among the asymmetric solutions (see below).
-    h_hyd = all_centerlines([id1 id2], 4) - z_rect_all([id1 id2]);
+    h_hyd = all_centerlines([id1 id2], 4) - eta_HM_all([id1 id2]);
     Qh = reshape(widths_all([id1 id2]), [], 1) .* max(h_hyd, 0).^(5/3) .* sqrt(max(slope_sect([id1 id2]), 0));
     if all(isfinite(Qh)) && sum(Qh) > 0
         psi_hyd = Qh(1) / sum(Qh);
@@ -590,7 +590,7 @@ for kk = 1:numel(proc_order)
 
     % --- Known quantities of the node ---
     q0 = Q_bf / W0;               % bankfull discharge per unit width [m^2/s]
-    eta0 = z_rect_all(i);         % bed elevation of the mother (hydraulic module)
+    eta0 = eta_HM_all(i);         % bed elevation of the mother (hydraulic module)
     [qs0f_bf, qs0c_bf] = local_qs_fine_coarse(rho, g, S0, D0, ...
         d_f, d_c, d_ref, f_i_f, teta_r, delta);       % bankfull capacity of the mother = sediment supply
     qsf_bf_all(i) = qs0f_bf; qsc_bf_all(i) = qs0c_bf;
@@ -717,8 +717,8 @@ for kk = 1:numel(proc_order)
     eta2_sol = eta0 + D0 - D2;
     q1_all(id1) = psi_sol * Q_bf / W1;   q2_all(id2) = (1 - psi_sol) * Q_bf / W2;
     eta1_all(id1) = eta1_sol;  eta2_all(id2) = eta2_sol;
-    h1_bf_all(id1) = D1;       h2_bf_all(id2) = D2;
-    h_bf_all(id1) = D1;        h_bf_all(id2) = D2;
+    D1_bf_all(id1) = D1;       D2_bf_all(id2) = D2;
+    D0_bf_all(id1) = D1;        D0_bf_all(id2) = D2;
     Q_bf_all(id1) = psi_sol * Q_bf;
     Q_bf_all(id2) = (1 - psi_sol) * Q_bf;
     hydro_data(id1).h_bf = D1; hydro_data(id2).h_bf = D2;
@@ -810,8 +810,8 @@ if run_diagnostics
         fprintf(['   bankfull: W0 = %.2f, W1 = %.2f, W2 = %.2f m | q1 = %.3f, q2 = %.3f m^2/s | D1 = %.2f, D2 = %.2f m | ' ...
                  'S_b/S0 = %.2f | eta1-eta0 = %.3f, eta2-eta0 = %.3f m | f1F = %.3f, f2F = %.3f\n'], ...
             W_bf_all(im), W_bf_all(ch(1)), W_bf_all(ch(2)), q1_all(ch(1)), q2_all(ch(2)), ...
-            h1_bf_all(ch(1)), h2_bf_all(ch(2)), Sb_all(im) / S_node_all(im), ...
-            eta1_all(ch(1)) - z_rect_all(im), eta2_all(ch(2)) - z_rect_all(im), f1f_all(ch(1)), f2f_all(ch(2)));
+            D1_bf_all(ch(1)), D2_bf_all(ch(2)), Sb_all(im) / S_node_all(im), ...
+            eta1_all(ch(1)) - eta_HM_all(im), eta2_all(ch(2)) - eta_HM_all(im), f1f_all(ch(1)), f2f_all(ch(2)));
     end
 
     % 3) Diagnostics of the bifurcation nodes, in three tables.
@@ -834,7 +834,7 @@ if run_diagnostics
         src_b = S_node_src_all([im ch(1) ch(2)]);
         fprintf('%-6d %-9.2e %-9.2e %-9.2e %-9.2e %-5s %-9.2e %-7.2f %-7.2f %-5d %-6.2f\n', ...
             bif_info{b,1}, S_b(1), S_b(2), S_b(3), Sb_all(im), sprintf('%d%d%d', src_b), ...
-            slope_sect(im), D_shields_all(im), h_bf_all(im), level_code_all(im), ...
+            slope_sect(im), D_shields_all(im), D0_bf_all(im), level_code_all(im), ...
             theta_bf_all(im) / tau_star_critical);
     end
     %  b) Widths and node solution. W0m, W1m, W2m: mask widths; W0bf: width of
@@ -885,7 +885,7 @@ if run_diagnostics
 end
 
 % 4) Sections without a morphodynamic bed elevation
-no_bed = find(isnan(z_rect_morpho));
+no_bed = find(isnan(eta_MM_all));
 fprintf('%d of %d sections without a morphodynamic bed elevation (%d of them in no_flow_segments)\n', ...
     numel(no_bed), N, nnz(ismember(all_centerlines(no_bed,6), no_flow_segments)));
 if ~isempty(no_bed)
@@ -893,8 +893,8 @@ if ~isempty(no_bed)
 end
 
 % 5) Comparison with the hydraulic module
-dz_morpho = z_rect_morpho - z_rect_all;
-fprintf('z_rect_morpho - z_rect_all: mean = %.3f m, max |dz| = %.3f m\n', ...
+dz_morpho = eta_MM_all - eta_HM_all;
+fprintf('eta_MM_all - eta_HM_all: mean = %.3f m, max |dz| = %.3f m\n', ...
     mean(dz_morpho, 'omitnan'), max(abs(dz_morpho), [], 'omitnan'));
 
 %% 6. Save the results of the morphodynamic module
@@ -902,26 +902,26 @@ fprintf('z_rect_morpho - z_rect_all: mean = %.3f m, max |dz| = %.3f m\n', ...
 fileID = fopen(fullfile(out_morpho, sprintf('MM_centerline_riverbed_%s.csv', run_tag)), 'w');
 fprintf(fileID, 'X,Y,Z\n');
 for i = 1:N
-    fprintf(fileID, '%.3f,%.3f,%.3f\n', all_centerlines(i,2), all_centerlines(i,3), z_rect_morpho(i));
+    fprintf(fileID, '%.3f,%.3f,%.3f\n', all_centerlines(i,2), all_centerlines(i,3), eta_MM_all(i));
 end
 fclose(fileID);
 
 % Depth and bed elevation of each cross-section
-save(fullfile(out_morpho, sprintf('MM_h_rect_all_%s.mat', run_tag)), 'h_rect_morpho');
-save(fullfile(out_morpho, sprintf('MM_z_rect_all_%s.mat', run_tag)), 'z_rect_morpho');
+save(fullfile(out_morpho, sprintf('MM_D_MM_all_%s.mat', run_tag)), 'D_MM_all');
+save(fullfile(out_morpho, sprintf('MM_eta_MM_all_%s.mat', run_tag)), 'eta_MM_all');
 
 % Bed elevation assigned to every point of each cross-section (same layout as z_matrix)
-z_rect_morpho_matrix = NaN(size(z_matrix));
+eta_MM_matrix = NaN(size(z_matrix));
 for i = 1:size(z_matrix, 1)
     pts = ~isnan(z_matrix(i, :));
-    z_rect_morpho_matrix(i, pts) = z_rect_morpho(i);
+    eta_MM_matrix(i, pts) = eta_MM_all(i);
 end
 
 % All results of the morphodynamic module
 save(fullfile(out_morpho, sprintf('MM_workspace_%s.mat', run_tag)), ...
-    'z_rect_morpho', 'h_rect_morpho', 'z_rect_morpho_matrix', 'Q_map', ...
-    'W_bf_all', 'W_bf_dtm_all', 'h_bf_all', 'Q_bf_all', 'A_bf_all', 'left_pt_all', 'right_pt_all', ...
-    'W_norm_all', 'q_norm_all', 'q1_all', 'q2_all', 'h1_bf_all', 'h2_bf_all', 'eta1_all', 'eta2_all', ...
+    'eta_MM_all', 'D_MM_all', 'eta_MM_matrix', 'Q_map', ...
+    'W_bf_all', 'W_bf_dtm_all', 'D0_bf_all', 'Q_bf_all', 'A_bf_all', 'left_pt_all', 'right_pt_all', ...
+    'W_norm_all', 'q_norm_all', 'q1_all', 'q2_all', 'D1_bf_all', 'D2_bf_all', 'eta1_all', 'eta2_all', ...
     'f1f_all', 'f1c_all', 'f2f_all', 'f2c_all', 'bif_exitflag_all', 'bif_resnorm_all', ...
     'S_node_all', 'S_node_src_all', 'Sb_all', 'psi_hyd_all', 'node_width_source', ...
     'D_shields_all', 'level_code_all', 'node_solutions', ...
@@ -1006,10 +1006,10 @@ max_err_y = max(abs(y_check - y_back));
 fprintf('Max roundtrip error: X=%.4f m, Y=%.4f m\n', max_err_x, max_err_y);
 
 %% Riverbed elevation along the cross-sections
-mask_valid = ~isnan(z_rect_morpho_matrix);
+mask_valid = ~isnan(eta_MM_matrix);
 x = x_matrix(mask_valid);
 y = y_matrix(mask_valid);
-z = z_rect_morpho_matrix(mask_valid);
+z = eta_MM_matrix(mask_valid);
 fig = figure;
 scatter(x, y, 10, z, 'filled');
 clim_riverbed = prctile(z, [1 99]);   % percentiles instead of min/max: robust to isolated outliers
@@ -1240,7 +1240,7 @@ function ks = local_ks_i(i, ks_cd50, ks_default)
     end
 end
 
-function h = local_normal_h(Q, i, widths_all, slope_sect, all_centerlines, h_rect_morpho, ks_cd50, ks_default)
+function h = local_normal_h(Q, i, widths_all, slope_sect, all_centerlines, D_MM_all, ks_cd50, ks_default)
 % Uniform-flow depth in a wide rectangular section (Gauckler-Strickler):
 %   Q = ks * W * h^(5/3) * sqrt(S)   ->   h = (Q / (ks * W * sqrt(S)))^(3/5)
 % With ks = 1/n_manning it is the same formula as the hydraulic module.
@@ -1262,7 +1262,7 @@ function h = local_normal_h(Q, i, widths_all, slope_sect, all_centerlines, h_rec
         S = slope_sect(i-1);
         ks = local_ks_i(i-1, ks_cd50, ks_default);
         if ~(W > 0 && S > 0)
-            h = h_rect_morpho(i-1);
+            h = D_MM_all(i-1);
             return
         end
     end

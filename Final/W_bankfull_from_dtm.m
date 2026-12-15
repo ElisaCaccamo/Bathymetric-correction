@@ -1,10 +1,10 @@
 function [W_bf, left_pt, right_pt, A_bf, D_bf, level_code] = W_bankfull_from_dtm( ...
-    i, z_rect_all, h_bf, ...
+    i, eta_HM_all, h_bf, ...
     Z, Xgrid, Ygrid, all_centerlines, opts)
 
 % INPUTS:
 % i                  : current section index (== all_centerlines(i,1), IDs are dense 1..N)
-% z_rect_all         : vector [n x 1] riverbed elevation
+% eta_HM_all         : vector [n x 1] riverbed elevation
 % h_bf               : bankfull water depth for section i [m]
 % Xgrid, Ygrid, Z    : DTM grid compatible with interp2
 % all_centerlines    : [N x 6] id, x, y, z (free surface), width_old, segment code
@@ -12,7 +12,7 @@ function [W_bf, left_pt, right_pt, A_bf, D_bf, level_code] = W_bankfull_from_dtm
 %      - ds              : sampling step along the transect (m)
 %      - max_half_len    : (default 100) max half-length of the transect (m)
 %      - interp_method    : (default 'linear') interp2 method
-%      - h_bf_all         : (optional vector) bankfull depths already computed,
+%      - D0_bf_all         : (optional vector) bankfull depths already computed,
 %                           used as fallback for the previous section
 %      - verbose          : (default false) print diagnostics
 %      - W_old_rule       : (default 'max') what to do when W_bf < W_old
@@ -31,14 +31,14 @@ function [W_bf, left_pt, right_pt, A_bf, D_bf, level_code] = W_bankfull_from_dtm
 %                          passes the critical depth theta_c*delta*d_50/S)
 %
 % BANKFULL LEVEL LIMITED BY THE BANKS
-% The Shields depth h_bf can put the level z_rect_all(i) + h_bf above the
+% The Shields depth h_bf can put the level eta_HM_all(i) + h_bf above the
 % terrain on one or both sides of the transect: clamping the level to the
 % profile maximum (the HIGHER bank) and mirroring the bank found on one side
 % would include floodplain that no bank contains. The level is therefore
 % limited to the spill level of the transect,
 %     z_spill = min(highest point on the left bank, highest point on the right bank)
 % i.e. the lowest level at which water leaves the channel, so that
-%     D_bf = min(h_bf, z_spill - z_rect_all(i)).
+%     D_bf = min(h_bf, z_spill - eta_HM_all(i)).
 % Shields stays the reference; the banks limit it where they are lower. The
 % level is set 1 cm below z_spill so that both banks are crossed.
 %
@@ -46,7 +46,7 @@ function [W_bf, left_pt, right_pt, A_bf, D_bf, level_code] = W_bankfull_from_dtm
 % channel can give a spill level only 10-20 cm above the bed, i.e. a
 % bankfull Shields number below the critical one (no sediment motion at
 % "bankfull"). The returned depth is therefore never below h_min:
-%     D_bf = max(min(h_bf, z_spill - z_rect_all(i)), h_min)
+%     D_bf = max(min(h_bf, z_spill - eta_HM_all(i)), h_min)
 % The width and the area stay those measured at the spill level (raising
 % the level above the lower bank would bring back the mirrored banks).
 % These sections are flagged with level_code = 2 (low banks).
@@ -54,16 +54,16 @@ function [W_bf, left_pt, right_pt, A_bf, D_bf, level_code] = W_bankfull_from_dtm
 % OUTPUTS:
 %  W_bf [1x1], A_bf [1x1], left_pt (x,y) [1x2], right_pt (x,y) [1x2]
 %  D_bf       : bankfull depth actually used for the area and the width
-%               (= h_bf, or z_spill - z_rect_all(i) when the banks are lower)
+%               (= h_bf, or z_spill - eta_HM_all(i) when the banks are lower)
 %  level_code : 0 = Shields level, 1 = level limited to the spill level,
 %               2 = limited to the spill level and depth raised to h_min
 %               (low banks: width at the spill level, depth h_min)
 %
 % NB: Z must be the bathymetry-corrected DTM: z_target and the area are
-% referred to the riverbed z_rect_all, while in the raw LiDAR DTM the wet
+% referred to the riverbed eta_HM_all, while in the raw LiDAR DTM the wet
 % area contains the water surface.
 
-[W_bf, left_pt, right_pt, A_bf, D_bf, spill_used] = bankfull_core(i, z_rect_all, h_bf, ...
+[W_bf, left_pt, right_pt, A_bf, D_bf, spill_used] = bankfull_core(i, eta_HM_all, h_bf, ...
     Z, Xgrid, Ygrid, all_centerlines, opts);
 level_code = double(spill_used);
 
@@ -101,7 +101,7 @@ if isfinite(W_bf) && W_bf < W_old_i
 end
 end
 
-function [W_bf, left_pt, right_pt, A_bf, D_bf, spill_used] = bankfull_core(i, z_rect_all, h_bf, ...
+function [W_bf, left_pt, right_pt, A_bf, D_bf, spill_used] = bankfull_core(i, eta_HM_all, h_bf, ...
     Z, Xgrid, Ygrid, all_centerlines, opts)
 
 % --- default outputs (used only if every path below fails) ---
@@ -130,17 +130,17 @@ max_half = opts.max_half_len;
 interp_method = opts.interp_method;
 verbose = isfield(opts, 'verbose') && opts.verbose;
 
-if isfield(opts,'h_bf_all') && ~isempty(opts.h_bf_all)
-    h_bf_all = opts.h_bf_all;
+if isfield(opts,'D0_bf_all') && ~isempty(opts.D0_bf_all)
+    D0_bf_all = opts.D0_bf_all;
 else
-    h_bf_all = [];
+    D0_bf_all = [];
 end
 
 s = -max_half:ds:max_half; % transect positions relative to center
 
 xc = x_coords(i); yc = y_coords(i);
 ht = h_bf;
-z_target = z_rect_all(i) + ht;
+z_target = eta_HM_all(i) + ht;
 
 % --- tangent / normal to the centerline ---
 % Central difference inside the same segment; one-sided at the segment ends
@@ -183,7 +183,7 @@ if verbose
     else
         fprintf('  zsec min=%.3f max=%.3f nNaN=%d\n', min(nz), max(nz), sum(isnan(zsec)));
     end
-    fprintf('  z_rect_all(i)=%.3f, ht=%.3f, z_target=%.3f\n', z_rect_all(i), ht, z_target);
+    fprintf('  eta_HM_all(i)=%.3f, ht=%.3f, z_target=%.3f\n', eta_HM_all(i), ht, z_target);
 
     in_grid_mask = xsec >= min(Xgrid(:)) & xsec <= max(Xgrid(:)) & ...
                    ysec >= min(Ygrid(:)) & ysec <= max(Ygrid(:));
@@ -230,13 +230,13 @@ if limit_to_spill
     if any(in_left) && any(in_right)
         z_spill = min(max(zsec_valid(in_left)), max(zsec_valid(in_right)));
         z_spill_target = z_spill - 0.01;               % 1 cm below: both banks are crossed
-        if z_target > z_spill_target && z_spill_target - z_rect_all(i) > 0.05
+        if z_target > z_spill_target && z_spill_target - eta_HM_all(i) > 0.05
             if verbose
                 fprintf('  spill level %.3f < Shields level %.3f -> D_bf = %.3f m\n', ...
-                        z_spill, z_target, z_spill_target - z_rect_all(i));
+                        z_spill, z_target, z_spill_target - eta_HM_all(i));
             end
             z_target = z_spill_target;
-            ht = z_target - z_rect_all(i);
+            ht = z_target - eta_HM_all(i);
             spill_used = true;
         end
     end
@@ -444,12 +444,12 @@ if area_section <= 0
     end
     if same_prev
         z_target_prev = NaN;
-        if ~isempty(h_bf_all) && numel(h_bf_all) >= i-1 && ~isnan(h_bf_all(i-1))
-            ht_prev = h_bf_all(i-1);
-            z_target_prev = z_rect_all(i-1) + ht_prev;
-            info_str = sprintf('ht_prev = %.3f (global h_bf_all)', ht_prev);
+        if ~isempty(D0_bf_all) && numel(D0_bf_all) >= i-1 && ~isnan(D0_bf_all(i-1))
+            ht_prev = D0_bf_all(i-1);
+            z_target_prev = eta_HM_all(i-1) + ht_prev;
+            info_str = sprintf('ht_prev = %.3f (global D0_bf_all)', ht_prev);
         else
-            z_target_prev = z_rect_all(i-1) + ht;
+            z_target_prev = eta_HM_all(i-1) + ht;
             info_str = sprintf('using current ht = %.3f with previous bed elevation', ht);
         end
 
@@ -458,12 +458,12 @@ if area_section <= 0
             fprintf('z_target_prev = %.3f (%s), area_prev = %.3f\n', z_target_prev, info_str, area_prev);
         end
 
-        if area_prev > 0 && z_target_prev > z_rect_all(i)
+        if area_prev > 0 && z_target_prev > eta_HM_all(i)
             % equivalent rectangular width: area / depth of z_target_prev
             % above the bed of THIS section (W_old rule applied by the caller)
             area_section = area_prev;
-            W_bf = area_section / (z_target_prev - z_rect_all(i));
-            D_bf = z_target_prev - z_rect_all(i);
+            W_bf = area_section / (z_target_prev - eta_HM_all(i));
+            D_bf = z_target_prev - eta_HM_all(i);
             left_pt = [xL, yL];
             right_pt = [xR, yR];
             A_bf = area_section;
@@ -491,10 +491,10 @@ end
 % Equivalent rectangular width = area / depth. The depth is the one of the
 % z_target actually used: if z_target was clamped to the profile maximum,
 % the area refers to that lower level, not to the original h_bf.
-ht_eff = z_target - z_rect_all(i);
+ht_eff = z_target - eta_HM_all(i);
 D_bf = ht_eff;
 if ht_eff <= 0
-    warning('Section %d: z_target (%.3f) not above the bed (%.3f) -> skip', i, z_target, z_rect_all(i));
+    warning('Section %d: z_target (%.3f) not above the bed (%.3f) -> skip', i, z_target, eta_HM_all(i));
     return;
 end
 W_from_area = area_section / ht_eff;

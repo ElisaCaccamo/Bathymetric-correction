@@ -37,10 +37,10 @@ Su tutte le 14 stazioni dei tratti a canali multipli il modulo morfodinamico spo
 | Soluzione ai nodi 104 e 582 | Run | MM − HM |
 | --- | --- | --- |
 | quella del riferimento a entrambi | riferimento, $\alpha$ = 6, $n$ = 0.025, `glitch_tol`, `S_floor_prctile` | da +1.4 a +2.3 cm |
-| l'altra (o intermedia) a uno dei due | $n$ = 0.035, `L_node` 200 e 800 m, regola `wider_mask`, larghezza al nodo dalla maschera | da −0.8 a +2.0 cm |
-| l'altra a entrambi | $\alpha$ = 2, altra soluzione imposta, $n$ = 0.040 | da −2.4 a −1.5 cm |
+| l'altra (o intermedia) a uno dei due | $n$ = 0.035, `L_node` 200 e 800 m, regola `wider_mask`, larghezza al nodo dalla maschera, `dx` = 5 m | da −2.5 a +2.0 cm |
+| l'altra a entrambi | $\alpha$ = 2, altra soluzione imposta, $n$ = 0.040, `dx` = 20 m (run del 15/12/2026: ψ = 0.71 al 104 e 0.88 al 582) | da −2.4 a −0.2 cm |
 
-Nessun intervallo al 95% esclude lo zero a favore di MM. Con l'altra soluzione imposta ai nodi 104 e 582 l'errore medio si avvicina a zero in 5 delle 7 stazioni della tabella sopra (per esempio s007-t07 da −0.16 a 0.00 m, s044 da −0.17 a +0.10 m) e se ne allontana in s008 (da −0.07 a +0.13 m) e s047 (da +0.04 a +0.22 m). Inoltre il numero di nodi asimmetrici va da 2 a 10 secondo $\alpha$ e la larghezza al nodo: con la larghezza della maschera al volo invece di quella bankfull 7 nodi su 9 diventano bilanciati. Quindi anche l'asimmetria, non solo il ramo dominante, dipende dai parametri del nodo.
+Nessun intervallo al 95% esclude lo zero a favore di MM. Con l'altra soluzione imposta ai nodi 104 e 582 l'errore medio si avvicina a zero in 5 delle 7 stazioni della tabella sopra (per esempio s007-t07 da −0.16 a 0.00 m, s044 da −0.17 a +0.10 m) e se ne allontana in s008 (da −0.07 a +0.13 m) e s047 (da +0.04 a +0.22 m). Inoltre il numero di nodi asimmetrici va da 2 a 10 secondo $\alpha$ e la larghezza al nodo: con la larghezza della maschera al volo invece di quella bankfull 7 nodi su 9 diventano bilanciati. Quindi anche l'asimmetria, non solo il ramo dominante, dipende dai parametri del nodo. Il run del 15/12/2026 aggiunge il passo tra le sezioni: a parità di metodo, con `dx` = 20 m i nodi 104 e 582 prendono l'altra soluzione e con `dx` = 5 m i nodi asimmetrici sono 7; la scelta a quei due nodi cambia con quasi ogni parametro provato.
 
 *Domanda.*
 - $\psi_{hyd}$, che descrive la ripartizione alla portata del volo, è un riferimento adeguato per scegliere tra equilibri che si formano a bankfull?

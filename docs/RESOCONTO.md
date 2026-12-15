@@ -6,7 +6,7 @@ Statistiche di validazione: intervalli al 95% dal bootstrap delle stazioni; test
 
 ---
 
-## Prossimi passi (aggiornati al 15/12/2026)
+## Prossimi passi (aggiornati al 15/12/2026, dopo la ridenominazione)
 
 1. **Analisi di sensitività: fatta** (sezione del 03/12/2026: 15 run su 16 riusciti, `dx_20` fallito).
    - **`dx_20` con la nuova topologia: fatto** (sezione qui sotto, run del 15/12/2026).
@@ -16,7 +16,7 @@ Statistiche di validazione: intervalli al 95% dal bootstrap delle stazioni; test
    - **Scabrezza:** domanda 11 a Carlo (dal 09/12/2026). Se si sceglie un nuovo valore di n, il riferimento cambia e la sensitività va rifatta tutta (circa 2 ore e mezza).
 2. **Domande per Carlo** (`docs/Domande_per_Carlo.md`): aperte la 4 (regola di scelta, la prima; dal 03/12/2026 con i risultati della sensitività), la 11 (scabrezza, dal 09/12/2026), la 2 (fonte di 1.62), la 3 e la 7; con risposta la 10 (Carlo, 04/12/2026: Water Resources Research), la 9 e la 5 (Carlo), la 1, la 6 e la 8 (Elisa, 30/11).
 3. **Errore medio positivo:** su tutte le stazioni +0.25 m (HM), +0.31 m nella baseline. Con n da 0.025 a 0.040 scende da +0.29 a +0.19 m ma non si annulla; il residuo fuori dalle pozze (+0.14 m, analisi del 20/11) resta da spiegare.
-4. **Notazione paper–codice:** ridenominazione delle variabili (lista nella Scaletta) e poi allineamento dei documenti. I run di `dx_5` e `dx_20` sono fatti (15/12/2026).
+4. **Notazione paper–codice: variabili rinominate il 15/12/2026** (Teoria §9.18): `D_HM_all`, `D_MM_all`, `eta_HM_all`, `eta_MM_all`, `D0_bf_all`, `D1_bf_all`, `D2_bf_all`, `W_axis`; cambiano anche i nomi dei file `.mat` di output dei due moduli e la colonna `W_axis_m` di `GNSS_baseline_parameters.csv`. **Da far girare (Claude Code):** `SensitivityAnalysis({'reference_rerun'})`, circa 11 minuti; risultati identici al run del 01/12/2026.
 5. **Confronto 2019–2025:** se entra nel paper (domanda 7); documentare la correzione 2019 (checklist nella Scaletta).
 6. **Paper:** contributo del modulo morfodinamico come coerenza fisica della ripartizione ai nodi, non accuratezza. La sensitività mostra che il segno di MM − HM nel multi-thread segue la soluzione scelta ai nodi 104 e 582, e che anche il numero di nodi asimmetrici dipende da α e dalla larghezza al nodo.
 

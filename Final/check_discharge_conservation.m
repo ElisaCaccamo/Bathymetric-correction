@@ -13,7 +13,7 @@ function [Tnode, Tseg] = check_discharge_conservation(Q_hm, Q_mm, z_hm, z_mm, al
 %
 % INPUTS
 %   Q_hm, Q_mm    Q_map of the two modules (one value per section) [m^3/s]
-%   z_hm, z_mm    bed elevation of the two modules (z_rect_all, z_rect_morpho)
+%   z_hm, z_mm    bed elevation of the two modules (eta_HM_all, eta_MM_all)
 %   all_centerlines, sections_ids, predecessor, bif_info, conf_info, network_root
 %                 network of the hydraulic module (HM_workspace)
 %   out_dir       output folder of the csv files

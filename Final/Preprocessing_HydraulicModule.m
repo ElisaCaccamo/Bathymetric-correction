@@ -752,8 +752,8 @@ disp('Pre-processing outputs saved.');
 
 %% 2. HYDRAULIC MODULE
 % g, n_manning, Q_upstream, level_upstream from config
-h_rect_all = NaN(n_points,1); % Depth
-z_rect_all = NaN(n_points,1); % riverbed elevation matrix
+D_HM_all = NaN(n_points,1); % Depth
+eta_HM_all = NaN(n_points,1); % riverbed elevation matrix
 sectionWet(1:n_points) = struct('h', NaN, 'quot', NaN, 'Q', NaN); % structure
 Q_map = NaN(n_points, 1);       % Discharge preallocation for each section
 root_start_id = sections_ids(network_root, 1);
@@ -790,8 +790,8 @@ for k = 1:n_points
         sectionWet(i).h = h_rect;
         sectionWet(i).quot = z_rect;
         sectionWet(i).Q = Q_map(i);
-        h_rect_all(i) = h_rect;
-        z_rect_all(i) = z_rect;
+        D_HM_all(i) = h_rect;
+        eta_HM_all(i) = z_rect;
 
         % Find the two branches of the bifurcation
         bif_idx = find(bif_ids == all_centerlines(i,1));
@@ -839,8 +839,8 @@ for k = 1:n_points
                         all_centerlines(i,1));
                 else
                     idx_current = section_to_index(all_centerlines(i,1));
-                    if ~all(isnan(h_rect_all(idx_current)))
-                        h_init = [h_rect_all(idx_current); h_rect_all(idx_current)];
+                    if ~all(isnan(D_HM_all(idx_current)))
+                        h_init = [D_HM_all(idx_current); D_HM_all(idx_current)];
                     else
                         h_init = [level_upstream; level_upstream];
                     end
@@ -883,10 +883,10 @@ for k = 1:n_points
                     sectionWet(idx2).h = h_rect2;
                     sectionWet(idx2).quot = z_rect2;
                     sectionWet(idx2).Q = Q2;
-                    h_rect_all(idx1) = h_rect1;
-                    h_rect_all(idx2) = h_rect2;
-                    z_rect_all(idx1) = z_rect1;
-                    z_rect_all(idx2) = z_rect2;
+                    D_HM_all(idx1) = h_rect1;
+                    D_HM_all(idx2) = h_rect2;
+                    eta_HM_all(idx1) = z_rect1;
+                    eta_HM_all(idx2) = z_rect2;
             end
     % ----------------------------- CONFLUENCE -----------------------------
     elseif ismember(all_centerlines(i,1), conf_ids) % If confluence
@@ -908,8 +908,8 @@ for k = 1:n_points
         sectionWet(i).h = h_rect;
         sectionWet(i).quot = z_rect;
         sectionWet(i).Q = Q_total;
-        h_rect_all(i) = h_rect;
-        z_rect_all(i) = z_rect;
+        D_HM_all(i) = h_rect;
+        eta_HM_all(i) = z_rect;
         % propagate only inside the same segment: the first section of another
         % segment takes its discharge from its own upstream segment
         if i < n_points && ...
@@ -953,8 +953,8 @@ for k = 1:n_points
         sectionWet(i).h = h_rect;
         sectionWet(i).quot = z_rect;
         sectionWet(i).Q = Q_local;
-        h_rect_all(i) = h_rect;
-        z_rect_all(i) = z_rect;
+        D_HM_all(i) = h_rect;
+        eta_HM_all(i) = z_rect;
         % Discharge propagation, only inside the same segment: the first
         % section of another segment takes its discharge from its own upstream
         % segment (otherwise it would inherit the discharge of the previous
@@ -976,25 +976,25 @@ fileID = fopen(fullfile(out_hydro, sprintf('HM_centerline_riverbed_%s.csv', run_
 fprintf(fileID, 'X,Y,Z\n');
 
 for i = 1:length(x_coords)
-    fprintf(fileID, '%.3f,%.3f,%.3f\n', x_coords(i), y_coords(i), z_rect_all(i));
+    fprintf(fileID, '%.3f,%.3f,%.3f\n', x_coords(i), y_coords(i), eta_HM_all(i));
 end
 
 fclose(fileID);
 % Save depth for each cross-section
-save(fullfile(out_hydro, sprintf('HM_h_rect_all_%s.mat', run_tag)), 'h_rect_all');
+save(fullfile(out_hydro, sprintf('HM_D_HM_all_%s.mat', run_tag)), 'D_HM_all');
 % Create a bathymetry corrected matrix like z_matrix
-z_rect_all_matrix = NaN(size(z_matrix));
+eta_HM_matrix = NaN(size(z_matrix));
 
 for i = 1:size(z_matrix, 1)
     mask = ~isnan(z_matrix(i, :));
-    z_rect_all_matrix(i, mask) = z_rect_all(i);
+    eta_HM_matrix(i, mask) = eta_HM_all(i);
 end
 % Save river bottom elevation for each cross-section
-save(fullfile(out_hydro, sprintf('HM_z_rect_all_%s.mat', run_tag)), 'z_rect_all');
+save(fullfile(out_hydro, sprintf('HM_eta_HM_all_%s.mat', run_tag)), 'eta_HM_all');
 % Variables needed by the morphodynamic module (MorphodynamicModule.m)
 save(fullfile(out_hydro, sprintf('HM_workspace_%s.mat', run_tag)), ...
     'all_centerlines', 'sections_ids', 'bif_info', 'conf_info', ...
-    'widths_all', 'slope_sect', 'z_rect_all', 'h_rect_all', 'Q_map', ...
+    'widths_all', 'slope_sect', 'eta_HM_all', 'D_HM_all', 'Q_map', ...
     'predecessor', 'topo_order', 'network_root', ...
     'x_matrix', 'y_matrix', 'z_matrix');
 
@@ -1073,10 +1073,10 @@ fprintf('Max roundtrip error: X=%.4f m, Y=%.4f m\n', max_err_x, max_err_y);
 
 %% Riverbed elevation along cross-sections
 % Extract valid points (not NaN) and plot riverbed elevation
-mask_valid = ~isnan(z_rect_all_matrix);
+mask_valid = ~isnan(eta_HM_matrix);
 x = x_matrix(mask_valid);
 y = y_matrix(mask_valid);
-z = z_rect_all_matrix(mask_valid);
+z = eta_HM_matrix(mask_valid);
 fig = figure;
 scatter(x, y, 10, z, 'filled');
 clim_riverbed = prctile(z, [1 99]);   % percentiles instead of min/max: robust to isolated outliers
@@ -1149,7 +1149,7 @@ disp('Done!');
 %% Checking
 is_bif_conf = ismember(all_centerlines(:,1), bif_ids) | ismember(all_centerlines(:,1), conf_ids);
 z_coords_check = all_centerlines(:,4);
-residuo_formula = z_rect_all - (z_coords_check - h_rect_all);
+residuo_formula = eta_HM_all - (z_coords_check - D_HM_all);
 inconsistenti = find(abs(residuo_formula) > 0.01 & ~is_bif_conf);
 fprintf('%d points (single channel) where z_rect is NOT consistent with z_coords - h_rect\n', numel(inconsistenti));
 if ~isempty(inconsistenti)
@@ -1170,7 +1170,7 @@ fprintf('%-8s %-12s %-16s\n', 'Segment', 'N_rises', 'Max_rise_m');
 for t = unique(all_centerlines(:,6))'
     idx = find(all_centerlines(:,6) == t);
     if numel(idx) < 3, continue; end
-    dz = diff(z_rect_all(idx));
+    dz = diff(eta_HM_all(idx));
     rises = dz(dz > 1);   % 1 m threshold, adjust if too/not sensitive enough
     if ~isempty(rises)
         fprintf('%-8d %-12d %-16.2f\n', t, numel(rises), max(rises));
@@ -1182,7 +1182,7 @@ if run_diagnostics
     % Anomaly of segment 12
     idx = find(all_centerlines(:,6) == 12);
     if numel(idx) > 1
-        dz = diff(z_rect_all(idx));
+        dz = diff(eta_HM_all(idx));
         [max_dz, k] = max(dz);
         row_prev = idx(k); row_next = idx(k+1);
 
@@ -1192,7 +1192,7 @@ if run_diagnostics
         % Context: a few sections before and after the jump
         ctx = max(1,k-3):min(numel(idx),k+3);
         T = table(all_centerlines(idx(ctx),1), widths_all(idx(ctx)), sect_slope(idx(ctx)), ...
-            Q_map(idx(ctx)), h_rect_all(idx(ctx)), z_rect_all(idx(ctx)), ...
+            Q_map(idx(ctx)), D_HM_all(idx(ctx)), eta_HM_all(idx(ctx)), ...
             ismember(all_centerlines(idx(ctx),1), bif_ids), ...
             ismember(all_centerlines(idx(ctx),1), conf_ids), ...
             'VariableNames', {'ID','width','slope','Q','h_rect','z_rect','is_bif','is_conf'});
@@ -1237,7 +1237,7 @@ if run_diagnostics
             all_centerlines(row_prev,1), all_centerlines(row_next,1));
         ctx = max(1,k-3):min(numel(idx),k+3);
         T = table(all_centerlines(idx(ctx),1), widths_all(idx(ctx)), sect_slope(idx(ctx)), ...
-            Q_map(idx(ctx)), h_rect_all(idx(ctx)), z_rect_all(idx(ctx)), ...
+            Q_map(idx(ctx)), D_HM_all(idx(ctx)), eta_HM_all(idx(ctx)), ...
             ismember(all_centerlines(idx(ctx),1), bif_ids), ...
             ismember(all_centerlines(idx(ctx),1), conf_ids), ...
             'VariableNames', {'ID','width','slope','Q','h_rect','z_rect','is_bif','is_conf'});
@@ -1301,7 +1301,7 @@ if run_diagnostics
     dmat = sqrt((x_matrix - x0).^2 + (y_matrix - y0).^2);
     hit_rows = find(min(dmat, [], 2, 'omitnan') < 60);
     T = table(all_centerlines(hit_rows,1), all_centerlines(hit_rows,6), all_centerlines(hit_rows,4), ...
-        widths_all(hit_rows), sect_slope(hit_rows), Q_map(hit_rows), h_rect_all(hit_rows), z_rect_all(hit_rows), ...
+        widths_all(hit_rows), sect_slope(hit_rows), Q_map(hit_rows), D_HM_all(hit_rows), eta_HM_all(hit_rows), ...
         'VariableNames', {'ID','segment','z_coords','width','slope','Q','h_rect','z_rect'});
     disp(T)
 end

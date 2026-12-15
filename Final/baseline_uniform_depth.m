@@ -11,8 +11,8 @@ function [Tgroup, Tst, info] = baseline_uniform_depth(T_hm, T_mm, S, mask_wet, R
 % measures how much the network adds.
 %
 % HOW
-%   h0 = ( Q n / (W sqrt(S)) )^(3/5)        (Manning, wide rectangular section)
-%   W  = A_wet / L                           mean wet width of all the channels together
+%   h0 = ( Q n / (W_axis sqrt(S)) )^(3/5)        (Manning, wide rectangular section)
+%   W_axis  = A_wet / L                           mean wet width of all the channels together
 %   S  = - slope of the straight line fitted to the water surface z_DTM along
 %        the same path (least squares)
 %   bed = raw DTM - h0                       in every wet pixel (raw DTM = water surface)
@@ -37,7 +37,7 @@ function [Tgroup, Tst, info] = baseline_uniform_depth(T_hm, T_mm, S, mask_wet, R
 %                               intervals; paired RMSE differences raw - baseline
 %                               and baseline - HM; sign test HM vs baseline
 %   GNSS_baseline_stations.csv  one row per station
-%   GNSS_baseline_parameters.csv  h0, W, L, S, A_wet, Q, n
+%   GNSS_baseline_parameters.csv  h0, W_axis, L, S, A_wet, Q, n
 %
 % opts (optional struct): exclude (default {'s006'}), B (default 2000),
 %   tie_tol (default 0.001 m), as in compare_modules_gnss.
@@ -96,12 +96,12 @@ if ~(S_axis > 0)
 end
 
 %% 3) Uniform depth
-W = A_wet / L;
-h0 = (Q * n_manning / (W * sqrt(S_axis)))^(3/5);
-info = table(h0, W, L, S_axis, A_wet, Q, n_manning, numel(unique(ac(rows,6))), ...
-    'VariableNames', {'h0_m','W_m','L_m','S','A_wet_m2','Q_m3s','n_manning','n_segments_on_axis'});
-fprintf('\nSimple baseline (no network): A_wet = %.0f m2, L = %.0f m, W = A_wet/L = %.1f m, S = %.2e, h0 = %.3f m\n', ...
-    A_wet, L, W, S_axis, h0);
+W_axis = A_wet / L;
+h0 = (Q * n_manning / (W_axis * sqrt(S_axis)))^(3/5);
+info = table(h0, W_axis, L, S_axis, A_wet, Q, n_manning, numel(unique(ac(rows,6))), ...
+    'VariableNames', {'h0_m','W_axis_m','L_m','S','A_wet_m2','Q_m3s','n_manning','n_segments_on_axis'});
+fprintf('\nSimple baseline (no network): A_wet = %.0f m2, L = %.0f m, W_axis = A_wet/L = %.1f m, S = %.2e, h0 = %.3f m\n', ...
+    A_wet, L, W_axis, S_axis, h0);
 writetable(info, fullfile(out_dir, 'GNSS_baseline_parameters.csv'));
 
 %% 4) Residuals at the validation points (same points as compare_modules_gnss)
