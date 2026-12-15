@@ -6,16 +6,86 @@ Statistiche di validazione: intervalli al 95% dal bootstrap delle stazioni; test
 
 ---
 
-## Prossimi passi (aggiornati al 09/12/2026)
+## Prossimi passi (aggiornati al 15/12/2026)
 
-1. **Analisi di sensitività: fatta** (sezione qui sotto, 03/12/2026). 15 run su 16 riusciti; `dx_20` fallito.
-   - **`dx_20` (deciso il 09/12/2026, opzione a):** il pre-processing ricava la topologia dagli estremi dell'asse dei tratti, non più dall'ultima sezione ricampionata (Teoria §9.17, punto 24 della §9.4). Da far girare (Claude Code): `SensitivityAnalysis({'dx_5','dx_20','reference_rerun'})`, circa 35 minuti; controllo: a 10 m rete e risultati uguali al run del 01/12/2026.
+1. **Analisi di sensitività: fatta** (sezione del 03/12/2026: 15 run su 16 riusciti, `dx_20` fallito).
+   - **`dx_20` con la nuova topologia: fatto** (sezione qui sotto, run del 15/12/2026).
+     - A 10 m rete e risultati sono identici al run del 01/12/2026.
+     - `dx_20` finisce senza errori, con una testata e la stessa rete.
+     - `dx_5` è identico al run del 03/12/2026: l'RMSE di HM nel multi-thread resta 0.365 m, contro 0.332 m a 10 m.
    - **Scabrezza:** domanda 11 a Carlo (dal 09/12/2026). Se si sceglie un nuovo valore di n, il riferimento cambia e la sensitività va rifatta tutta (circa 2 ore e mezza).
 2. **Domande per Carlo** (`docs/Domande_per_Carlo.md`): aperte la 4 (regola di scelta, la prima; dal 03/12/2026 con i risultati della sensitività), la 11 (scabrezza, dal 09/12/2026), la 2 (fonte di 1.62), la 3 e la 7; con risposta la 10 (Carlo, 04/12/2026: Water Resources Research), la 9 e la 5 (Carlo), la 1, la 6 e la 8 (Elisa, 30/11).
 3. **Errore medio positivo:** su tutte le stazioni +0.25 m (HM), +0.31 m nella baseline. Con n da 0.025 a 0.040 scende da +0.29 a +0.19 m ma non si annulla; il residuo fuori dalle pozze (+0.14 m, analisi del 20/11) resta da spiegare.
-4. **Notazione paper–codice:** ridenominazione delle variabili (lista nella Scaletta) dopo i run di `dx_5` e `dx_20`, poi allineamento dei documenti.
+4. **Notazione paper–codice:** ridenominazione delle variabili (lista nella Scaletta) e poi allineamento dei documenti. I run di `dx_5` e `dx_20` sono fatti (15/12/2026).
 5. **Confronto 2019–2025:** se entra nel paper (domanda 7); documentare la correzione 2019 (checklist nella Scaletta).
 6. **Paper:** contributo del modulo morfodinamico come coerenza fisica della ripartizione ai nodi, non accuratezza. La sensitività mostra che il segno di MM − HM nel multi-thread segue la soluzione scelta ai nodi 104 e 582, e che anche il numero di nodi asimmetrici dipende da α e dalla larghezza al nodo.
+
+---
+
+## Run di `dx` con la nuova topologia (15/12/2026)
+
+Run eseguito il 15/12/2026 con `SensitivityAnalysis({'dx_5','dx_20','reference_rerun'})`: 34 min (14:17–14:51), nessun errore. Il codice è quello del pre-processing del 09/12/2026 (commit eeb06db e 1948d90):
+- topologia dagli estremi dell'asse dei tratti (`segment_ends_cl`);
+- biforcazioni e confluenze forzate saltate se già trovate in automatico;
+- tolto il controllo automatico del verso dei tratti.
+
+Codice e config non modificati. Prima del run ho salvato una copia di `Output_folder/05_Sensitivity`, con la riga `reference` del 01/12/2026 e i log del 03/12/2026, per i confronti qui sotto. Alla fine `current_override.m` non esiste. Le righe degli altri run nei due CSV sono rimaste invariate.
+
+**Tempi.** `dx_5` 12.5 min, `dx_20` 10.0 min, `reference_rerun` 11.3 min.
+
+**1. `reference_rerun` (dx = 10 m): identico al run del 01/12/2026.**
+- **Metriche e nodi:** la riga `reference_rerun` di `sensitivity_summary.csv` coincide, campo per campo, con la riga `reference` di prima del run. Coincidono anche le righe di `sensitivity_nodes.csv` (ψ, ψ_hyd, tipo, S_b/S0, β, numero di soluzioni dei 12 nodi).
+- **CSV della cartella del run:** i 9 file (gruppi, stazioni, baseline, mappa MM − HM, bilancio ai nodi e nei segmenti, classi delle stazioni) sono identici byte per byte a quelli del 03/12/2026.
+- **Log:** identico a quello del 03/12/2026, a parte gli a capo dei messaggi, i numeri di riga del codice nei warning e i tempi.
+- **Rete, uguale a prima:**
+  - una sola testata (segmento 0, Q = 10.76 m³/s);
+  - 12 biforcazioni (104, 203, 242, 364, 467, 582, 643, 815, 1068, 1291, 1367, 13);
+  - 10 confluenze (68, 166, 269, 281, 497, 754, 783, 1119, 1318, 1447);
+  - stessi segmenti a monte e a valle di ogni nodo, stesso warning sull'ordine topologico.
+- **Verso dei tratti:** è dato da `segments_to_flip`, invariato; il bilancio delle portate nei segmenti è identico.
+- **Warning "already found automatically":** nessuno, in nessuno dei tre run. Le tre biforcazioni forzate del config (35→34/36, 37→38/39, 0→1/2) non vengono trovate in automatico e restano forzate.
+
+**2. `dx_20`: finito senza errori.**
+- **Rete:**
+  - una testata (nessun warning "Found N network heads"; il 03/12/2026 erano 4);
+  - 12 biforcazioni e 10 confluenze, con gli stessi segmenti a monte e a valle del run a 10 m;
+  - cambiano solo gli ID delle sezioni.
+- **Corrispondenza dei nodi a 10 m → 20 m:**
+  - biforcazioni: 104→54, 203→104, 242→124, 364→186, 467→238, 582→296, 643→327, 815→414, 1068→541, 1291→653, 1367→691, 13→7;
+  - confluenze: 68→36, 166→86, 269→139, 281→145, 497→254, 754→383, 783→398, 1119→567, 1318→667, 1447→732.
+- **ψ ai nodi** (riferimento → `dx_20`, nodi indicati con l'ID a 10 m; tra parentesi S_b/S0 a 20 m):
+
+  | Nodo | 104 | 203 | 242 | 467 | 582 | 643 | 1068 | 1291 | 1367 | 13 |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Riferimento | 0.35 | 0.53 | 0.78 | 0.72 | 0.48 | 0.46 | 0.79 | 0.66 | 0.23 | 0.73 (bil.) |
+  | `dx_20` | 0.71 (0.79) | 0.38 (0.85) | 0.89 (1.00) | 0.77 (0.99) | 0.88 (0.99) | 0.39 (0.78) | 0.89 (0.95) | 0.66 (0.97) | 0.17 (0.98) | 0.49 (bil., 1.00) |
+
+  364 e 815 sono senza portata, come a 10 m. I nodi asimmetrici sono 9 e il bilanciato è 1, come nel riferimento.
+- **Warning nuovi rispetto a `reference_rerun`** (oltre a "Sensitivity override active"):
+  - "Section 60: non-positive area (-0.024), trying fallback with previous z_target", seguito da "no previous section in the same segment -> skip";
+  - un secondo "invalid bankfull widths of the branches -> W1/W2 from the mask widths": compare ai nodi 54 e 238 (104 e 467 a 10 m); nel riferimento compare solo al 467.
+  - Glitch corretti: 1 sezione (2 a 10 m).
+
+**3. `dx_5`: identico al run del 03/12/2026.**
+- Riga di `sensitivity_summary.csv`, righe di `sensitivity_nodes.csv` e i 9 CSV della cartella sono identici byte per byte a quelli del 03/12/2026, fatto con la vecchia topologia.
+- **Rete:** una testata, 12 biforcazioni e 10 confluenze con gli stessi segmenti a monte e a valle del run a 10 m.
+  - biforcazioni: 104→207, 203→402, 242→480, 364→722, 467→926, 582→1155, 643→1276, 815→1616, 1068→2120, 1291→2565, 1367→2717, 13→26;
+  - confluenze: 68→134, 166→327, 269→533, 281→556, 497→984, 754→1494, 783→1552, 1119→2221, 1318→2618, 1447→2874.
+- **ψ ai nodi**, con lo stesso ordine dei nodi a 10 m: 0.50, 0.57, 0.68, 0.65 (bilanciato), 0.80, 0.26, 0.80 (bilanciato), 0.69, 0.43, 0.51 (bilanciato). I nodi asimmetrici sono 7 e i bilanciati 3.
+- **Warning nuovi rispetto a `reference_rerun`:** "Section 207: W_bf = 2.64 m < W_old = 19.00 m -> W_bf = W_old" (sezione madre del nodo 104 a 10 m), e un secondo "z_target clamped". Non compare più il warning "Exported image displays axes toolbar" del 03/12/2026.
+- **RMSE di HM nel multi-thread:** la differenza resta. È 0.3651 m a 5 m contro 0.3319 a 10 m, gli stessi valori di prima: con la nuova topologia `dx_5` non cambia.
+
+**Metriche** (stazioni nell'area corretta; MM − HM = differenza di RMSE, con l'intervallo al 95% dal bootstrap delle stazioni; P95 = 95° percentile di |MM − HM| sulla mappa):
+
+| Run | `dx` [m] | Tutte: RMSE HM | RMSE MM | RMSE baseline | ME HM | Multi-thread (all types): RMSE HM | RMSE MM | MM − HM [IC 95%] | Altri multi-thread: MM − HM [IC 95%] | h0 [m] | Nodi asimmetrici / bilanciati | S_b/S0 min–max | P95 MM − HM [m] |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `reference_rerun` | 10 | 0.3316 | 0.3356 | 0.4014 | +0.251 | 0.3319 | 0.3552 | +0.0233 [−0.0011, +0.0413] | +0.0420 [+0.0093, +0.0574] | 0.282 | 9 / 1 | 0.57–1.00 | 0.066 |
+| `dx_20` | 20 | 0.3388 | 0.3383 | 0.4028 | +0.258 | 0.3218 | 0.3195 | −0.0023 [−0.0097, +0.0117] | −0.0057 [−0.0155, +0.0219] | 0.280 | 9 / 1 | 0.78–1.00 | 0.040 |
+| `dx_5` | 5 | 0.3410 | 0.3366 | 0.4013 | +0.253 | 0.3651 | 0.3403 | −0.0247 [−0.0488, +0.0029] | −0.0335 [−0.0648, +0.0477] | 0.282 | 7 / 3 | 0.80–1.00 | 0.091 |
+
+Nel gruppo "altri multi-thread" l'RMSE HM / MM è 0.4312 / 0.4733 a 10 m, 0.4442 / 0.4386 a 20 m e 0.4851 / 0.4516 a 5 m. In tutti e tre i run le stazioni sono 59, di cui 14 nel multi-thread, e l'RMSE del DTM grezzo è 0.6460.
+
+**Output_folder.** Contiene di nuovo il riferimento: `reference_rerun` è stato l'ultimo run e la riga è identica a quella del 01/12/2026.
 
 ---
 
