@@ -1,5 +1,5 @@
 % Figure 2 of the paper: the morphodynamic module at a bifurcation (Section 2.3).
-% Paper notation (Scaletta, 17/12/2026). Adapted from docs/fig/nodi_new.tex. Compile with: pdflatex Figure2_node.tex
+% Paper notation (Scaletta, 17/12/2026): bankfull quantities with superscript bf, as in the code (D0_bf_all, ...). Adapted from docs/fig/nodi_new.tex. Compile with: pdflatex Figure2_node.tex
 \documentclass[border=8pt]{standalone}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -35,28 +35,28 @@
 \draw[densely dotted] (0.8,4.6) -- (14.2,4.6); \node[lab,anchor=north west] at (12.5,4.55) {$z_b$};
 \draw[mid,densely dotted] (4.4,2.0) -- (10.6,2.0); \node[lab,text=mid,anchor=west] at (10.7,2.0) {$\eta_0+D_c$};
 \draw[orc,line width=1.3pt] (4.6,1.7) -- (10.4,1.7); \node[lab,text=orc,anchor=north] at (7.5,1.65) {survey water surface, $z_{DTM}$};
-\draw[dimb] (8.0,0.2) -- (8.0,4.6); \node[lab,anchor=west] at (8.15,3.9) {$\boldsymbol{D_0}$};
+\draw[dimb] (8.0,0.2) -- (8.0,4.6); \node[lab,anchor=west] at (8.15,3.9) {$\boldsymbol{D_0^{bf}}$};
 \node[lab,anchor=east] at (2.9,0.35) {$\eta_0$};
-\draw[dimb] (3.0,5.75) -- (12.4,5.75) node[midway,above,lab,text=black] {$W_0=A_0/D_0\ \geq\ W_0^{m}$};
+\draw[dimb] (3.0,5.75) -- (12.4,5.75) node[midway,above,lab,text=black] {$W_0^{bf}=A_0/D_0^{bf}\ \geq\ W_0^{m}$};
 \draw[gr,densely dotted] (3.0,4.6) -- (3.0,5.75); \draw[gr,densely dotted] (12.4,4.6) -- (12.4,5.75);
 \draw[dim] (4.6,-0.35) -- (10.4,-0.35) node[midway,below,lab] {$W_0^{m}$: wetted width at the survey};
-\node[lab,anchor=west] at (0,-1.35) {$D_0=\max\left[\min\left(D_S,\ z_b-\eta_0\right),\ D_c\right],\qquad D_S=\theta_{BF}\,\Delta\,d_{50}/S_0,\qquad D_c=\theta^{*}_c\,\Delta\,d_{50}/S_0,\qquad Q_0=W_0D_0^{5/3}S_0^{1/2}/n$};
+\node[lab,anchor=west] at (0,-1.35) {$D_0^{bf}=\max\left[\min\left(D_S,\ z_b-\eta_0\right),\ D_c\right],\qquad D_S=\theta_{BF}\,\Delta\,d_{50}/S_0,\qquad D_c=\theta^{*}_c\,\Delta\,d_{50}/S_0,\qquad Q_0^{bf}=W_0^{bf}\left(D_0^{bf}\right)^{5/3}S_0^{1/2}/n$};
 \end{scope}
 % ---------------- b ----------------
 \node[ttl] at (0,-10.0) {(b) Node at bankfull: common water surface, equilibrium slope $S_b$ shared by the branches};
 \begin{scope}[shift={(0,-15.5)}]
-\node[lab,anchor=south] at (4.9,4.65) {$\eta_0+D_0=\eta_1+D_1=\eta_2+D_2\ \ \Rightarrow\ \ \eta_1-\eta_2=D_2-D_1$};
+\node[lab,anchor=south] at (4.9,4.65) {$\eta_0+D_0^{bf}=\eta_1+D_1^{bf}=\eta_2+D_2^{bf}\ \ \Rightarrow\ \ \eta_1-\eta_2=D_2^{bf}-D_1^{bf}$};
 \draw[bfrect] (0.4,0.6) rectangle (6.0,4.6);
 \draw[bfrect] (6.0,2.0) rectangle (10.2,4.6);
 \draw[bl,line width=1pt] (0.4,4.6) -- (10.8,4.6); \node[lab,text=bl,anchor=west] at (10.85,4.6) {common water surface};
 \draw[gr,dashed] (0.4,1.3) -- (10.8,1.3); \node[lab,text=mid,anchor=west] at (10.85,1.3) {$\eta_0$};
-\node[lab,anchor=north west] at (0.5,4.5) {$\psi\,Q_0=W_1D_1^{5/3}S_b^{1/2}/n$};
-\node[lab,anchor=north west,font=\scriptsize] at (6.05,4.5) {$(1-\psi)\,Q_0=W_2D_2^{5/3}S_b^{1/2}/n$};
-\draw[dimb] (4.6,0.6) -- (4.6,3.7); \node[lab,anchor=east] at (4.5,2.2) {$\boldsymbol{D_1}$};
-\draw[dimb] (9.5,2.0) -- (9.5,3.7); \node[lab,anchor=east] at (9.4,3.1) {$\boldsymbol{D_2}$};
+\node[lab,anchor=north west] at (0.5,4.5) {$\psi\,Q_0^{bf}=W_1^{bf}\left(D_1^{bf}\right)^{5/3}S_b^{1/2}/n$};
+\node[lab,anchor=north west,font=\scriptsize,align=left] at (6.05,4.5) {$(1-\psi)\,Q_0^{bf}=$\\$W_2^{bf}\left(D_2^{bf}\right)^{5/3}S_b^{1/2}/n$};
+\draw[dimb] (4.6,0.6) -- (4.6,3.7); \node[lab,anchor=east] at (4.5,2.2) {$\boldsymbol{D_1^{bf}}$};
+\draw[dimb] (9.5,2.0) -- (9.5,3.7); \node[lab,anchor=east] at (9.4,3.1) {$\boldsymbol{D_2^{bf}}$};
 \node[lab,anchor=south east] at (5.95,0.6) {$\eta_1$}; \node[lab,anchor=south east] at (10.15,2.0) {$\eta_2$};
-\draw[dim] (0.4,-0.1) -- (6.0,-0.1) node[midway,below,lab] {$W_1$};
-\draw[dim] (6.0,-0.1) -- (10.2,-0.1) node[midway,below,lab] {$W_2=W_0-W_1$};
+\draw[dim] (0.4,-0.1) -- (6.0,-0.1) node[midway,below,lab] {$W_1^{bf}$};
+\draw[dim] (6.0,-0.1) -- (10.2,-0.1) node[midway,below,lab] {$W_2^{bf}=W_0^{bf}-W_1^{bf}$};
 % planform
 \begin{scope}[shift={(13.2,0.4)}]
 \node[note,anchor=south west] at (-0.2,3.1) {plan view: two cells upstream of the node};
@@ -67,9 +67,9 @@
 \node[note,text=black] at (0.8,2.2) {cell 1}; \node[note,text=black] at (0.8,1.0) {cell 2};
 \draw[-{Latex[length=1.4mm]},orc,semithick] (1.25,1.95) -- (1.25,1.25); \node[note,text=orc,anchor=east] at (-0.05,1.6) {$q_{sy,x}$}; \draw[orc,thin] (-0.05,1.6) -- (1.2,1.6);
 \node[note,text=black,anchor=west] at (3.45,2.6) {branch 1}; \node[note,text=black,anchor=west] at (3.45,0.6) {branch 2};
-\draw[dim] (0,0.3) -- (1.6,0.3); \node[note,text=black] at (0.8,0.0) {$\alpha W_0$};
+\draw[dim] (0,0.3) -- (1.6,0.3); \node[note,text=black] at (0.8,0.0) {$\alpha W_0^{bf}$};
 \end{scope}
-\node[lab,anchor=west,align=left] at (0,-1.25) {Unknowns: $\psi=Q_1/Q_0$, $D_1$, $D_2$, $S_b$, $f_{1F}$, $f_{2F}$. Equations: uniform flow in the two branches (11), cell balances (12) and sediment\\continuity (13) for the fine and coarse classes. Branch widths measured at the first cross-section and rescaled so that $W_1+W_2=W_0$.};
+\node[lab,anchor=west,align=left] at (0,-1.25) {Unknowns: $\psi=Q_1^{bf}/Q_0^{bf}$, $D_1^{bf}$, $D_2^{bf}$, $S_b$, $f_{1F}$, $f_{2F}$. Equations: uniform flow in the two branches (11), cell balances (12) and sediment\\continuity (13) for the fine and coarse classes. Branch widths measured at the first cross-section and rescaled so that $W_1^{bf}+W_2^{bf}=W_0^{bf}$. Superscript $bf$: bankfull flow.};
 \end{scope}
 % ---------------- c ----------------
 \node[ttl] at (0,-18.0) {(c) Return to the survey flow: discharges split with $\psi$ and $\psi_x$, branch beds from uniform flow};
