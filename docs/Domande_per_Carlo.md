@@ -49,6 +49,24 @@ Nessun intervallo al 95% esclude lo zero a favore di MM. Con l'altra soluzione i
 - Nella sensitività (domanda 8) è previsto un run con l'altra soluzione asimmetrica ai nodi 104 e 582 (deciso da Elisa il 02/12/2026): basta, o servono anche le alternative sopra?
 - Visto che l'asimmetria stessa dipende da $\alpha$ e dalla larghezza al nodo (sensitività del 03/12/2026), come conviene presentare nel paper cosa il metodo determina al nodo?
 
+**3. Portata bankfull non coerente lungo la rete.**
+
+*Contesto.* Ogni nodo calcola la sua portata bankfull localmente, con il moto uniforme della madre a larghezza, tirante e pendenza bankfull. I valori non sono coerenti lungo la rete. Run di riferimento del 01/12/2026 (numerazione attuale dei nodi, dal 20/11 sera; prima gli ID erano più alti di 2): 13: 301, 104: 127, 203: 330, 242: 524, 467: 72, 582: 182, 643: 475, 1068: 26, 1291: 333, 1367: 638 m³/s, contro 10.76 m³/s al volo. Il nodo 643 sta su un ramo del 582 ma ha una portata bankfull più che doppia; il 1068 e il 1367 sono in serie sullo stesso asse, con 26 e 638 m³/s. (Nel run del 18/11 sera: 15: 186, 106: 149, 205: 306, 244: 549, 469: 72, 584: 214, 645: 476, 1070: 23, 1293: 264, 1369: 1118 m³/s.)
+
+*Domanda.* Conviene imporre una sola portata formativa all'ingresso della rete e ripartirla con $\psi$ a ogni nodo, così che la portata bankfull sia coerente lungo la rete? Oppure si accettano valori locali, dichiarando che ogni nodo è trattato come isolato? Se si impone una portata unica, con quale criterio sceglierla alla stazione di San Benigno?
+
+**7. Volo 2019 e DTM corretto del 2019 nel paper.**
+
+*Contesto.* Il lavoro usa il LiDAR 2025 (volo del 17/03/2025). Esiste anche un DTM del 2019 con la batimetria già corretta da altri autori. La correzione dovrebbe essere basata sulla stessa teoria del modulo idraulico (moto uniforme), ma i dettagli non sono ancora documentati: portata al volo, scabrezza, sezioni, ripartizione ai nodi, validazione. L'idea è usarlo solo per un breve paragrafo qualitativo: evoluzione dell'alveo tra il 2019 e il 2025 e dimostrazione delle potenzialità del metodo applicato a più anni. Non sarebbe una baseline.
+
+*Domanda.* Il volo 2019 e il suo DTM corretto entrano nel paper? Se sì, come:
+- (a) Solo il paragrafo qualitativo, con il DoD 2025 − 2019 e i limiti dichiarati (correzioni fatte da autori diversi).
+- (b) Nessun confronto in questo paper: il multi-temporale resta uno sviluppo futuro, citato nelle conclusioni.
+
+Se (a): chi può fornire i dettagli della correzione 2019?
+
+## Domande con risposta
+
 **11. Scabrezza: valore di $n$ e come giustificarlo.**
 
 *Contesto: dove entra $n$.* Il coefficiente di Manning è unico per tutta la rete ($n$ = 0.030 nel config) e non è stato tarato. Entra in tutte le parti del metodo:
@@ -86,23 +104,7 @@ Al volo $R/d_{84}$ è circa 2–5: in queste condizioni la resistenza è più al
 - Se (b): quale legge (Limerinos o Ferguson) e a quale tirante di riferimento (quello della baseline, il tirante medio del modulo idraulico, la mediana delle sezioni)?
 - Va considerato anche che a bankfull serve una $n$ diversa da quella del volo?
 
-**3. Portata bankfull non coerente lungo la rete.**
-
-*Contesto.* Ogni nodo calcola la sua portata bankfull localmente, con il moto uniforme della madre a larghezza, tirante e pendenza bankfull. I valori non sono coerenti lungo la rete. Run di riferimento del 01/12/2026 (numerazione attuale dei nodi, dal 20/11 sera; prima gli ID erano più alti di 2): 13: 301, 104: 127, 203: 330, 242: 524, 467: 72, 582: 182, 643: 475, 1068: 26, 1291: 333, 1367: 638 m³/s, contro 10.76 m³/s al volo. Il nodo 643 sta su un ramo del 582 ma ha una portata bankfull più che doppia; il 1068 e il 1367 sono in serie sullo stesso asse, con 26 e 638 m³/s. (Nel run del 18/11 sera: 15: 186, 106: 149, 205: 306, 244: 549, 469: 72, 584: 214, 645: 476, 1070: 23, 1293: 264, 1369: 1118 m³/s.)
-
-*Domanda.* Conviene imporre una sola portata formativa all'ingresso della rete e ripartirla con $\psi$ a ogni nodo, così che la portata bankfull sia coerente lungo la rete? Oppure si accettano valori locali, dichiarando che ogni nodo è trattato come isolato? Se si impone una portata unica, con quale criterio sceglierla alla stazione di San Benigno?
-
-**7. Volo 2019 e DTM corretto del 2019 nel paper.**
-
-*Contesto.* Il lavoro usa il LiDAR 2025 (volo del 17/03/2025). Esiste anche un DTM del 2019 con la batimetria già corretta da altri autori. La correzione dovrebbe essere basata sulla stessa teoria del modulo idraulico (moto uniforme), ma i dettagli non sono ancora documentati: portata al volo, scabrezza, sezioni, ripartizione ai nodi, validazione. L'idea è usarlo solo per un breve paragrafo qualitativo: evoluzione dell'alveo tra il 2019 e il 2025 e dimostrazione delle potenzialità del metodo applicato a più anni. Non sarebbe una baseline.
-
-*Domanda.* Il volo 2019 e il suo DTM corretto entrano nel paper? Se sì, come:
-- (a) Solo il paragrafo qualitativo, con il DoD 2025 − 2019 e i limiti dichiarati (correzioni fatte da autori diversi).
-- (b) Nessun confronto in questo paper: il multi-temporale resta uno sviluppo futuro, citato nelle conclusioni.
-
-Se (a): chi può fornire i dettagli della correzione 2019?
-
-## Domande con risposta
+*Risposta di Carlo (17/12/2026, riferita da Elisa).* Va bene cambiare il valore di $n$ di partenza, giustificandolo con una formula empirica. Un solo valore per la rete (opzione b). Formula e valore proposti nella §9.20 del documento di teoria: Ferguson (2007), $n$ = 0.046, coerente con i tiranti che produce; da confermare (Elisa) prima di cambiare il config.
 
 **2. Fonte del coefficiente $`\theta^*_{BF}=1.62\,\theta^*_c`$.**
 
@@ -111,6 +113,8 @@ Se (a): chi può fornire i dettagli della correzione 2019?
 *Domanda.* Da quale riferimento viene 1.62?
 
 *Risposta Elisa (15/12/2026).* Il coefficiente viene da Parker et al. (2007), *Physical basis for quasi-universal relations describing bankfull hydraulic geometry of single-thread gravel bed rivers*, J. Geophys. Res., 112, F04005, doi:10.1029/2006JF000549. La relazione di formazione del canale (eq. 22) pone il numero di Shields bankfull uguale a $r$ volte quello critico, con $r$ = 1.63 (eq. 33), ricavato dal numero di Shields bankfull medio 0.0489 dei dati di base (eq. 32) e da $`\theta^*_c`$ = 0.03, il valore costante di Parker (1978). Nelle relazioni finali Parker et al. usano $`\theta^*_c`$ come funzione debole della portata adimensionale (eq. 36): il valore 0.03 serve solo a stimare $r$, che è lo stesso uso che ne fa il metodo. Il lavoro riporta anche $r$ da 1.49 a 2.67 secondo la classe di vegetazione delle sponde (§7). Il nostro 1.62 è il valore di Parker et al. arrotondato in modo diverso. Da decidere (Elisa): scrivere 1.63 nel codice e nel paper, come Parker et al.; la differenza sul tirante di Shields è dello 0.6%.
+
+*Nota di Carlo (17/12/2026, riferita da Elisa).* Il lavoro di riferimento è Parker et al. (2007); forse allo Shields bankfull andrebbe aggiunto un fattore $`(d_{84}/d_{50})^{0.9}`$. *Verifica (Elisa e Claude, 17/12/2026):* in Parker et al. (2007) il fattore non c'è. La relazione è $`\tau^*_{bf}=r\,\tau^*_c`$ (eq. 22), con lo Shields riferito al $D_{s50}$ di superficie (eq. 18a), $r$ = 1.63 (eq. 33) e $r$ da 1.49 a 2.67 secondo la densità della vegetazione delle sponde (§7). Il fattore resta senza fonte; se Carlo lo ricorda da un altro lavoro, va chiesto quale.
 
 **10. Rivista e struttura del paper.**
 
