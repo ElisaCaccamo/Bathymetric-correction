@@ -10,10 +10,10 @@
 
 Resoconto breve per giornata, dal più recente. Il dettaglio è nella §9; i punti aperti sono nella tabella della §9.4.
 
-**17/12/2026, risposte di Carlo sulle domande 11 e 2** (§9.20).
+**17/12/2026, risposte di Carlo sulle domande 11 e 2; $n$ = 0.046 e coefficiente bankfull 1.63 nel config** (§9.20). Da fare: nuovo run di riferimento e sensitività rifatta (Claude Code).
 
 - **Scabrezza (domanda 11):** Carlo è d'accordo nel cambiare il valore di $n$ di partenza, giustificandolo con una formula empirica. Proposta nella §9.20: Ferguson (2007), $n$ = 0.046 (Limerinos 0.044, Parker et al. 0.045; valori coerenti con i tiranti che producono). Deciso da Elisa lo stesso giorno: config e varianti della sensitività cambiati (0.030, 0.044, 0.049); servono il nuovo riferimento e la sensitività rifatta.
-- **Shields bankfull (domanda 2):** Carlo conferma Parker et al. (2007) e ricorda un possibile fattore $(d_{84}/d_{50})^{0.9}$ sullo Shields bankfull. Nel lavoro il fattore non c'è (verificato da Elisa e da Claude): la relazione è $`\tau^*_{bf}=r\,\tau^*_c`$ con $D_{s50}$ di superficie e $r$ = 1.63, che varia con la densità della vegetazione delle sponde (1.49–2.67).
+- **Shields bankfull (domanda 2):** Carlo conferma Parker et al. (2007) e ricorda un possibile fattore $(d_{84}/d_{50})^{0.9}$ sullo Shields bankfull. Nel lavoro il fattore non c'è (verificato da Elisa e da Claude): la relazione è $`\tau^*_{bf}=r\,\tau^*_c`$ con $D_{s50}$ di superficie e $r$ = 1.63, che varia con la densità della vegetazione delle sponde (1.49–2.67). Deciso da Elisa lo stesso giorno: 1.63 nel codice al posto di 1.62, nello stesso nuovo riferimento di $n$.
 
 **15/12/2026, run di `dx` con la nuova topologia e nomi delle variabili** (§9.17, §9.18; resoconto in `docs/RESOCONTO.md`).
 
@@ -189,7 +189,7 @@ In entrambi i moduli il calcolo procede da monte verso valle e ogni sezione vien
 | $\psi_{hyd}$ | quota di portata del ramo 1 nel modulo idraulico al volo, $Q_1^{hyd}/Q_0$, usata come riferimento per scegliere tra le soluzioni asimmetriche (§9.1) | – |
 | $\psi_x$ | quota del flusso solido della classe $x$ (C o F) che va nel ramo 1, $Q_{s1,x}/Q_{s0,x}$ | – |
 | $\beta$ | rapporto di forma della madre in condizioni bankfull, $\beta=W_0^{bf}/(2D_0)$ (semilarghezza su tirante). Sotto un valore critico (≈ 12–13 con rami uguali) il nodo ha solo la soluzione bilanciata; sopra compaiono due soluzioni asimmetriche e la bilanciata diventa instabile (Bolla Pittaluga et al., 2003) | – |
-| $`\theta^*_c`$, $`\theta^*_{BF}`$ | numero di Shields critico (0.03) e bankfull ($`1.62\,\theta^*_c`$), riferiti a $d_{50}$ | – |
+| $`\theta^*_c`$, $`\theta^*_{BF}`$ | numero di Shields critico (0.03) e bankfull ($`1.63\,\theta^*_c`$), riferiti a $d_{50}$ | – |
 | $`\theta_{bf}/\theta^*_c`$ | Shields bankfull effettivo della madre diviso per quello critico, con $\theta_{bf}=D_0 S_0/(\Delta d_{50})$. Dice quale limite fissa $D_0$ (§9.1): 1.62 = tirante di Shields pieno $D_S$; 1.00 = tirante critico $D_c$ (sponde basse); valori intermedi = livello di sfioro del transetto | – |
 
 ---
@@ -308,11 +308,11 @@ Il diametro medio geometrico $d_g$ è calcolato con la composizione della superf
 Il trasporto viene valutato in condizioni di piena a rive piene, perché a portate ordinarie il sedimento grossolano è quasi immobile e il sistema non avrebbe soluzione significativa. Il tirante bankfull del canale madre si ricava fissando il numero di Shields bankfull come multiplo di quello critico:
 
 ```math
-\theta^*_{BF} = 1.62\,\theta^*_c, \quad \theta^*_c = 0.03
+\theta^*_{BF} = 1.63\,\theta^*_c, \quad \theta^*_c = 0.03
 \quad\Longrightarrow\quad
 D_0 = \frac{\theta^*_{BF}\,\Delta\,d_{50}}{S_0}
 ```
-Il coefficiente 1.62 è quello adottato per fiumi ghiaiosi a canale singolo, con $`\theta^*_c=0.03`$ e $d_{50}$ dalla curva granulometrica media. Lo stesso criterio fornisce il tirante bankfull di ciascun ramo figlio.
+Il coefficiente 1.63 è quello di Parker et al. (2007, eq. 22 e 33) per fiumi ghiaiosi a canale singolo: il loro numero di Shields bankfull medio, 0.0489, diviso per 1.63 dà 0.030, il valore di $`\theta^*_c`$ usato qui. $d_{50}$ è quello della curva granulometrica media. Fino al 17/12/2026 il codice usava 1.62, senza fonte. Lo stesso criterio fornisce il tirante bankfull di ciascun ramo figlio.
 
 Con $D_0$ si ricava la larghezza bankfull $W_0^{bf}$ dal DTM corretto, nel quale l'area bagnata contiene il fondo ricostruito dal modulo idraulico. Lungo il transetto ortogonale alla centerline (direzione calcolata solo con i punti dello stesso tratto) si individuano le sponde come intersezioni del profilo con il livello $\eta_0+D_0$, si integra l'area $A_0$ tra le sponde e si definisce la larghezza rettangolare equivalente. La portata bankfull segue da Manning:
 
@@ -652,14 +652,14 @@ Questa sezione raccoglie le modifiche introdotte nel codice il 12/10/2026 (`2_OR
 
 ```math
 D_0 = \max\Big(\min\big(D_S,\ z_{sfioro}-\eta_0\big),\ D_c\Big), \qquad
-D_S = \frac{1.62\,\theta^*_c\,\Delta\,d_{50}}{S_0}, \qquad
+D_S = \frac{1.63\,\theta^*_c\,\Delta\,d_{50}}{S_0}, \qquad
 D_c = \frac{\theta^*_c\,\Delta\,d_{50}}{S_0}
 ```
 $z_{sfioro}$ è il più basso dei due punti più alti del terreno, uno per lato, tra $W^m/2$ e $3W^m$ dalla centerline. Dove il tirante si ferma a $D_c$ (sponde basse) la larghezza resta quella misurata al livello di sfioro. Le larghezze dei rami si misurano con il tirante di Shields calcolato con $S_0$; se non sono calcolabili si usa il rapporto delle larghezze delle maschere.
 
 **Calcolo della larghezza bankfull al nodo (verificato sul codice il 19/11/2026, `W_bankfull_from_dtm.m` e `MorphodynamicModule.m`).** La larghezza non è legata al tirante critico: si misura al livello bankfull di Shields, limitato dalle sponde.
 
-1. Livello di partenza: $\eta_0+D_S$, con $\eta_0$ fondo del modulo idraulico e $`D_S=1.62\,\theta^*_c\Delta d_{50}/S_0`$.
+1. Livello di partenza: $\eta_0+D_S$, con $\eta_0$ fondo del modulo idraulico e $`D_S=1.63\,\theta^*_c\Delta d_{50}/S_0`$.
 2. Si traccia il transetto perpendicolare alla centerline sul DTM corretto dal modulo idraulico e si cerca il livello di sfioro $z_{sfioro}$ tra $W^m/2$ e $3W^m$ dalla centerline. Se il livello di Shields supera $z_{sfioro}$, il livello diventa $z_{sfioro}$ − 1 cm.
 3. Le sponde sono le prime intersezioni del livello con il terreno oltre $W^m/2$, una per lato; se si trova un solo lato, l'altro si ottiene per simmetria.
 4. L'area $A$ tra le sponde sotto il livello dà la larghezza rettangolare equivalente $W^{bf}=A/D$, con $D$ profondità del livello sul fondo; si impone $W^{bf}\ge W^m$.
@@ -714,7 +714,7 @@ L'equazione (8), $\eta_0=(\eta_1+\eta_2)/2$, e le pendenze imposte ai rami non s
 
 | | Formulazione iniziale (§4.3) | Metodo attuale (codice) | Perché |
 | --- | --- | --- | --- |
-| **Tirante bankfull della madre $D_0$** | tirante di Shields $`1.62\,\theta^{*}_c\Delta d_{50}/S_0`$ | tirante di Shields, ma non oltre il livello di sfioro del transetto e mai sotto il tirante critico | con il solo Shields il livello bankfull usciva dalle sponde o il tirante era troppo piccolo |
+| **Tirante bankfull della madre $D_0$** | tirante di Shields $`1.63\,\theta^{*}_c\Delta d_{50}/S_0`$ | tirante di Shields, ma non oltre il livello di sfioro del transetto e mai sotto il tirante critico | con il solo Shields il livello bankfull usciva dalle sponde o il tirante era troppo piccolo |
 | **Pendenza della madre $S_0$** | pendenza del tratto | retta sul pelo libero entro 400 m a monte del nodo | con la pendenza minima del tratto (1.6·10⁻⁴) il tirante bankfull veniva circa 31 m |
 | **Tirante usato per le larghezze dei rami** | calcolato con la pendenza del ramo $S_i$ | lo stesso tirante di Shields calcolato con $S_0$ | la pendenza dei rami ora è un'incognita del nodo |
 | **Sistema del nodo** | chiusura $\eta_0=(\eta_1+\eta_2)/2$ e pendenze dei rami imposte | forma BRT a 6 equazioni (incognite $\psi$, $D_1$, $D_2$, $S_b$, $f_{1F}$, $f_{2F}$), con moto uniforme nei rami e stessa pendenza di equilibrio $S_b$ incognita | il vecchio sistema non conteneva il moto uniforme nei rami: con le pendenze misurate non aveva soluzione, con pendenze uguali dava portate incompatibili con i tiranti e non trovava mai le soluzioni asimmetriche di BRT |
@@ -779,7 +779,7 @@ Questa tabella è l'elenco aggiornato di tutti i punti ancora aperti dei due mod
 | # | Punto | Stato | Prossimo passo |
 | --- | --- | --- | --- |
 | 1 | **Stima della larghezza bankfull**, che controlla il rapporto di forma $\beta$ e quindi il tipo di soluzione al nodo (§9.3) | aperto; confermato dal run del 18/11 sera: a 1369 $\beta$ passa da 12.0 a 11.7 e il nodo diventa bilanciato (§9.8). Nel run del 19/11, con $z_{DTM}$ corretta, 1369 torna asimmetrico ($\beta$ = 14.9) e $\beta$ cambia di 2–5 in altri quattro nodi (§9.10). Run del 20/11: alla sezione 256 (ramo del nodo 244) una sola sponda viene trovata e specchiata, e $W_2^{dtm}$ passa da 78.3 a 88.1 m senza cambiare la soluzione: esempio della fragilità della stima | sponde cercate solo nel canale attivo che alimenta il nodo; da mettere nell'analisi di sensitività |
-| 2 | **Sponde basse:** in 9 madri su 12 il tirante bankfull è quello critico (5 su 10 nel run del 18/11 sera); $`\theta^*_{BF}=1.62\,\theta^*_c`$ | fonte trovata il 15/12/2026 (Risposta Elisa alla domanda 2): Parker et al. (2007), J. Geophys. Res., 112, F04005, eq. 22 e 33, $r$ = 1.63 dal numero di Shields bankfull medio 0.0489 e $`\theta^*_c`$ = 0.03; da decidere se scrivere 1.63 nel codice e nel paper; non si calibra e resta fisso nella sensitività | dichiarare nel paper dove il tirante si ferma a $D_c$ (risposta alla domanda 9) |
+| 2 | **Sponde basse:** in 9 madri su 12 il tirante bankfull è quello critico (5 su 10 nel run del 18/11 sera); $`\theta^*_{BF}=1.63\,\theta^*_c`$ (1.62 fino al 17/12/2026) | fonte trovata il 15/12/2026 (Risposta Elisa alla domanda 2): Parker et al. (2007), J. Geophys. Res., 112, F04005, eq. 22 e 33, $r$ = 1.63 dal numero di Shields bankfull medio 0.0489 e $`\theta^*_c`$ = 0.03; 1.63 nel codice dal 17/12/2026 (deciso da Elisa); non si calibra e resta fisso nella sensitività | dichiarare nel paper dove il tirante si ferma a $D_c$ (risposta alla domanda 9) |
 | 3 | **Portata bankfull calcolata localmente** a ogni nodo, non coerente lungo la rete (run del 01/12/2026: 582: 182 m³/s, il nodo 643 su un suo ramo: 475 m³/s; 1068: 26, 1367: 638 m³/s; dal 20/11 sera gli ID dei nodi sono scesi di 2, prima 584 e 645) | aperto; domanda 3 a Carlo (valori aggiornati il 02/12/2026) | — |
 | 4 | **Regola di scelta della soluzione:** il sistema del nodo non dice quale ramo prevale; si sceglie la soluzione asimmetrica con $\psi$ più vicina a $\psi_{hyd}$. Nei nodi 203 e 643 (ex 205 e 645) nessuna soluzione è vicina; nei nodi 104 e 582 le due soluzioni sono quasi equidistanti | aperto (invariato nel run del 18/11 sera). Run del 19/11: il nodo 15 salta da $\psi$ = 0.41 a 0.82 solo perché $\psi_{hyd}$ passa da 0.49 a 0.67 (§9.10). **Run del 01/12/2026 (§9.16):** a 104 (0.35 / 0.75 contro 0.54) e 582 (0.48 / 0.86 contro 0.67) la scelta è di fatto casuale e le stazioni sui rami indicano la soluzione non scelta; da qui il modulo morfodinamico peggiore negli altri tratti multi-thread. Limite del metodo, da dichiarare | domanda 4 a Carlo (aperta, la prima; dati aggiunti il 02/12/2026); nella sensitività regola di scelta, run con l'altra soluzione ai nodi 104 e 582 (deciso il 02/12/2026; opzione `force_other_solution = [104 582]` nel config, aggiunta il 02/12/2026), regola `node_choice_rule = 'wider_mask'` e larghezza bankfull, in `SensitivityAnalysis.m`. **Sensitività (03/12/2026, §9.17):** il segno di MM − HM nel multi-thread segue la soluzione ai nodi 104 e 582 (da +1.4 a +2.3 cm con quella del riferimento, da −2.4 a −1.5 cm con l'altra a entrambi); i nodi asimmetrici vanno da 2 a 10 secondo $\alpha$ e larghezza al nodo; dati aggiunti alla domanda 4 |
 | 5 | **Dati ADCP** (8 transetti del 07/03/2025) | integrati nel codice il 19/11/2026 come stazioni a01–a08, senza distinzione dalle sezioni GNSS (§9.9); run del 19/11: residuo 0.3–0.6 m più alto delle GNSS vicine perché i transetti coprono soprattutto le parti profonde, non guadabili; errore medio su tutte le stazioni da +0.22 a +0.33 m (§9.9, §9.10). **Deciso il 30/11 (domanda 6, risposta Elisa):** insieme alle GNSS con la media di stazione, come misure dirette di due tipi, dichiarando l'effetto della copertura (opzione a; esclusa la c); punti diradati a 1.5 m (`adcp_min_spacing = 1.5`, 1024 → 128 punti) | rilanciare i tre script e riportare l'effetto del diradamento su RMSE ed errore medio; nel paper: valore degli ADCP = copertura delle parti profonde, non la densità. **Run del 01/12/2026 (§9.16):** 128 punti ADCP (11% del totale invece del 51%); 59 stazioni RMSE da 0.40 a 0.33 m, errore medio da +0.34 a +0.25 m; 48 GNSS invariate. **Chiuso** per il codice; resta da dichiarare nel paper. **02/12/2026 (Elisa):** il confronto si fa su tutte le misure dirette (GNSS + ADCP), senza un gruppo solo GNSS; limite dichiarato: la media di un transetto ADCP non è il fondo medio della sezione, quindi su tutte le stazioni c'è un effetto della copertura; controllo sulle sole 48 GNSS: RMSE 0.30 m, +0.22 m (contro 0.33 m, +0.25 m) |
@@ -1419,7 +1419,7 @@ E per il peso: diradare i punti ADCP a una spaziatura simile a quella dei GNSS (
 | Soglia minima della pendenza al nodo `S_floor_prctile` | 0.05 | 0.10 | comprende il nodo di testa 13 (deciso il 20/11: soglia minima, dichiarata come limite) |
 | Regola di scelta della soluzione | più vicina a $\psi_{hyd}$ | alternative della domanda 4 | equilibri multipli |
 
-Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.62`$ e $`\theta^*_c=0.03`$ (valori di letteratura), il coefficiente di Ikeda $r=0.65$ (letteratura) e la portata del volo (10.76 m³/s, portata giornaliera misurata).
+Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.63`$ (Parker et al., 2007; 1.62 fino al 17/12/2026) e $`\theta^*_c=0.03`$ (valori di letteratura), il coefficiente di Ikeda $r=0.65$ (letteratura) e la portata del volo (10.76 m³/s, portata giornaliera misurata).
 
 *Domanda.* Basta variare un parametro alla volta, oppure servono combinazioni?
 
@@ -1507,7 +1507,7 @@ Le tre leggi di resistenza danno $n$ tra 0.044 e 0.049 per tutte le combinazioni
 - Una sola $n$ per tutta la rete e per entrambe le condizioni: a bankfull, dove il tirante è maggiore, la resistenza è sovrastimata. Una $n$ che dipende dal tirante sezione per sezione (opzione c della domanda 11) resta uno sviluppo possibile.
 - Granulometria da due campioni del 2019, senza distinzione certa tra superficie e sottostrato.
 
-**Deciso da Elisa (17/12/2026).** Ferguson (2007), $n$ = 0.046 in `config_ORCO_2025.m`; varianti di $n$ nella sensitività 0.030, 0.044 e 0.049 (`SensitivityAnalysis.m`, al posto di 0.025, 0.035 e 0.040). Il run di riferimento del 01/12/2026 resta il confronto per i risultati con $n$ = 0.030. Da decidere: se cambiare anche $r$ da 1.62 a 1.63 prima del nuovo riferimento (domanda 2).
+**Deciso da Elisa (17/12/2026).** Ferguson (2007), $n$ = 0.046 in `config_ORCO_2025.m`; varianti di $n$ nella sensitività 0.030, 0.044 e 0.049 (`SensitivityAnalysis.m`, al posto di 0.025, 0.035 e 0.040). Il run di riferimento del 01/12/2026 resta il confronto per i risultati con $n$ = 0.030. Nello stesso giorno il coefficiente bankfull passa da 1.62 a 1.63 (Parker et al., 2007, eq. 33; domanda 2): entra nello stesso nuovo riferimento.
 
 ---
 
@@ -1564,3 +1564,4 @@ Le tre leggi di resistenza danno $n$ tra 0.044 e 0.049 per tutte le combinazioni
 | 15/12/2026 | Domanda 2 con risposta (Parker et al., 2007, $r$ = 1.63; punto 2 della §9.4). Nuova §9.19 con il testo delle domande 5, 1, 6 e 8, tolto da `Domande_per_Carlo.md`. |
 | 17/12/2026 | Nuova §9.20: proposta di $n$ da una legge di resistenza (formule, valori, risultati, scelta di Ferguson 2007, $n$ = 0.046); punto 25 della §9.4; "Stato del lavoro" con le risposte di Carlo sulle domande 11 e 2. |
 | 17/12/2026 | Elisa sceglie Ferguson (2007): `n_manning` = 0.046 nel config, varianti di $n$ della sensitività 0.030, 0.044, 0.049; §9.20, punto 25 della §9.4, "Stato del lavoro". |
+| 17/12/2026 | Coefficiente bankfull da 1.62 a 1.63 (Parker et al., 2007, eq. 33; deciso da Elisa): §2 (simboli e criterio bankfull), §4.3, §9.1, punto 2 della §9.4, §9.17, §9.20. |

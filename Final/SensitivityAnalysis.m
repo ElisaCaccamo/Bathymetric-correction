@@ -5,7 +5,7 @@ function T = SensitivityAnalysis(run_names)
 % reference: config with n_manning = 0.046 (decided 17/12/2026, Teoria
 % §9.20; before 0.030, reference run of 01/12/2026). Every run changes ONE parameter of
 % Input_folder/config_ORCO_2025.m, all the others stay at the reference
-% value; no combinations. Fixed (not free parameters): bankfull_factor = 1.62,
+% value; no combinations. Fixed (not free parameters): bankfull_factor = 1.63,
 % tau_star_critical = 0.03, Ikeda r = 0.65, flight discharge Q_upstream = 10.76.
 %
 % How a run is made. The config is never edited: the parameter of the run is

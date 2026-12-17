@@ -99,7 +99,9 @@ rho = 1000;                 % water density [kg/m^3]
 delta = 1.65;               % submerged relative density (rho_s - rho)/rho
 teta_r = 0.036;             % Wilcock & Crowe reference Shields number
 tau_star_critical = 0.03;   % critical Shields number
-bankfull_factor = 1.62;     % bankfull Shields number = bankfull_factor * tau_star_critical
+% Parker et al. (2007), JGR 112, F04005, eq. 22 and 33: bankfull Shields
+% number 0.0489 = 1.63 * 0.030 (decided 17/12/2026; before 1.62, no source)
+bankfull_factor = 1.63;     % bankfull Shields number = bankfull_factor * tau_star_critical
 alpha = 4;                  % length of the cells upstream of the node = alpha*W0
 r = 0.65;                   % Ikeda coefficient of the transverse gravitational flux
 % Slope of the mother at the nodes (fit of the water surface upstream of the node)
