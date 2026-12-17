@@ -1,8 +1,9 @@
 function T = SensitivityAnalysis(run_names)
 %SENSITIVITYANALYSIS  One-at-a-time sensitivity analysis around the reference run.
 %
-% Plan decided on 30/11/2026 (question 8 in docs/Domande_per_Carlo.md),
-% reference run of 01/12/2026: every run changes ONE parameter of
+% Plan decided on 30/11/2026 (question 8 in docs/Domande_per_Carlo.md);
+% reference: config with n_manning = 0.046 (decided 17/12/2026, Teoria
+% §9.20; before 0.030, reference run of 01/12/2026). Every run changes ONE parameter of
 % Input_folder/config_ORCO_2025.m, all the others stay at the reference
 % value; no combinations. Fixed (not free parameters): bankfull_factor = 1.62,
 % tau_star_critical = 0.03, Ikeda r = 0.65, flight discharge Q_upstream = 10.76.
@@ -42,7 +43,8 @@ function T = SensitivityAnalysis(run_names)
 %                                       % rows of the same runs replaced)
 % Without arguments the files are rewritten and the first row ("reference")
 % holds the metrics of the outputs in Output_folder before any run, which
-% must be the reference run of 01/12/2026.
+% must be the reference run made with the config as it is (n_manning = 0.046
+% since 17/12/2026): run the three scripts first.
 % Theory and decisions: docs/TeoriaMetodologica_moduli_idraulico_morfodinamico.md
 % (§9.4, §9.16), docs/Domande_per_Carlo.md (questions 4 and 8).
 
@@ -69,9 +71,11 @@ runs = {
   'choice_wider_mask',  'MM',  'node_choice_rule',     'wider_mask', 'node_choice_rule = ''wider_mask'';';
   'other_sol_104_582',  'MM',  'force_other_solution', '[104 582]',  'force_other_solution = [104 582];';
   % --- pre-processing / hydraulic module (the three scripts) ---
-  'n_0.025',            'ALL', 'n_manning',            '0.025',      'n_manning = 0.025;';
-  'n_0.035',            'ALL', 'n_manning',            '0.035',      'n_manning = 0.035;';
-  'n_0.040',            'ALL', 'n_manning',            '0.040',      'n_manning = 0.040;';
+  % n (17/12/2026, Teoria §9.20): grains only (Strickler), Limerinos (1970),
+  % Ferguson (2007) with the depth of the baseline
+  'n_0.030',            'ALL', 'n_manning',            '0.030',      'n_manning = 0.030;';
+  'n_0.044',            'ALL', 'n_manning',            '0.044',      'n_manning = 0.044;';
+  'n_0.049',            'ALL', 'n_manning',            '0.049',      'n_manning = 0.049;';
   'dx_5',               'ALL', 'dx',                   '5',          'dx = 5;';
   'dx_20',              'ALL', 'dx',                   '20',         'dx = 20;';
   'glitch_tol_0.10',    'ALL', 'glitch_tol',           '0.10',       'glitch_tol = 0.10;';

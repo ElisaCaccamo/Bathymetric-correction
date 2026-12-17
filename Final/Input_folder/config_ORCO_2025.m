@@ -74,7 +74,11 @@ gnss_station_split = {'s003',  1, 13,  9;
 
 %% Hydraulic module
 g = 9.81;
-n_manning = 0.03;           % Manning's coefficient
+% Manning's coefficient from the flow-resistance law of Ferguson (2007),
+% a1 = 6.5, a2 = 2.5, d84 = 0.1195 m (mean of the two grain samples),
+% consistent with the median depth it produces (R = 0.43 m, R/d84 = 3.6);
+% decided 17/12/2026 (Teoria §9.20, question 11). Before: 0.03 (grains only).
+n_manning = 0.046;
 % LiDAR flight 17/03/2025, San Benigno (ARPA Piemonte): daily level 0.97 m,
 % published daily discharge 10.76 m^3/s, consistent with the rating curve
 % valid 01/01-16/04/2025 (10.9 m^3/s at 0.97 m). The 2023 rating curve is not

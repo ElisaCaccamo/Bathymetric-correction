@@ -12,7 +12,7 @@ Resoconto breve per giornata, dal più recente. Il dettaglio è nella §9; i pun
 
 **17/12/2026, risposte di Carlo sulle domande 11 e 2** (§9.20).
 
-- **Scabrezza (domanda 11):** Carlo è d'accordo nel cambiare il valore di $n$ di partenza, giustificandolo con una formula empirica. Proposta nella §9.20: Ferguson (2007), $n$ = 0.046 (Limerinos 0.044, Parker et al. 0.045; valori coerenti con i tiranti che producono). Il codice non è ancora cambiato: prima la conferma di Elisa sul paragrafo.
+- **Scabrezza (domanda 11):** Carlo è d'accordo nel cambiare il valore di $n$ di partenza, giustificandolo con una formula empirica. Proposta nella §9.20: Ferguson (2007), $n$ = 0.046 (Limerinos 0.044, Parker et al. 0.045; valori coerenti con i tiranti che producono). Deciso da Elisa lo stesso giorno: config e varianti della sensitività cambiati (0.030, 0.044, 0.049); servono il nuovo riferimento e la sensitività rifatta.
 - **Shields bankfull (domanda 2):** Carlo conferma Parker et al. (2007) e ricorda un possibile fattore $(d_{84}/d_{50})^{0.9}$ sullo Shields bankfull. Nel lavoro il fattore non c'è (verificato da Elisa e da Claude): la relazione è $`\tau^*_{bf}=r\,\tau^*_c`$ con $D_{s50}$ di superficie e $r$ = 1.63, che varia con la densità della vegetazione delle sponde (1.49–2.67).
 
 **15/12/2026, run di `dx` con la nuova topologia e nomi delle variabili** (§9.17, §9.18; resoconto in `docs/RESOCONTO.md`).
@@ -802,7 +802,7 @@ Questa tabella è l'elenco aggiornato di tutti i punti ancora aperti dei due mod
 | 22 | **Quote bankfull dei rami $\eta_i$ al volo** (verifica suggerita da Carlo, risposta alla domanda 9): possono restare sotto il pelo libero del volo? | **verificato il 27/11** (§9.1): nei 2 nodi con tirante non limitato (104, 1367) sì, ma con un dislivello tra i rami di 0.7–0.8 m; quote sopra il pelo libero solo nei nodi con tirante limitato (242, 643, 1291). Si tiene il ritorno al volo attuale | con $`\theta^*_{BF}/\theta^*_c`$ fisso (30/11), ripetere la verifica solo nei run della sensitività che cambiano larghezze o pendenze al nodo (larghezza al nodo, `L_node`, `S_floor_prctile`) |
 | 23 | **Stazioni del canale singolo non pari tra i moduli** (run del 01/12/2026): s006 (+0.26 cm) e s015-t30 (−0.37 cm), mentre nel canale singolo i moduli dovrebbero coincidere | **chiuso il 02/12/2026** (§9.16): il DTM corretto interpola con `scatteredInterpolant` (`natural`) i punti di tutte le sezioni, quindi entro circa 20 m da un nodo i pixel del canale singolo risentono dei rami; differenze 0.4–2.6 cm su 4 punti di s006, fino a 1.3 cm su s015-t30; nessun effetto sui risultati | dichiarare nei Methods che vicino ai nodi la classe delle stazioni è approssimata |
 | 24 | **Passo tra le sezioni `dx` = 20 m:** la rete si spezza (4 testate) perché l'ultima sezione di un tratto cade fino a `dx` prima della fine dell'asse e gli estremi superano `distance_threshold` (§9.17) | **chiuso il 15/12/2026:** deciso il 09/12/2026 (Elisa) di ricavare la topologia dagli estremi dell'asse (opzione a); nel run del 15/12/2026 `dx_20` finisce con una testata e la stessa rete, e a 10 m rete e risultati sono identici al 01/12/2026 | — |
-| 25 | **Scabrezza:** $n$ = 0.030 è la scabrezza dei grani (Strickler); ai tiranti del volo le leggi di resistenza danno 0.044–0.049 (§9.20) | Carlo, 17/12/2026: si cambia $n$ con una formula empirica; proposta Ferguson (2007), $n$ = 0.046 (§9.20) | conferma di Elisa, poi config, nuovo riferimento e sensitività rifatta; mai tarata sulle misure di validazione |
+| 25 | **Scabrezza:** $n$ = 0.030 è la scabrezza dei grani (Strickler); ai tiranti del volo le leggi di resistenza danno 0.044–0.049 (§9.20) | Carlo, 17/12/2026: si cambia $n$ con una formula empirica; proposta Ferguson (2007), $n$ = 0.046 (§9.20) | config cambiato il 17/12/2026 ($n$ = 0.046; varianti 0.030, 0.044, 0.049); da fare nuovo riferimento e sensitività rifatta; mai tarata sulle misure di validazione |
 
 ### 9.5 Validazione GNSS: modulo idraulico e modulo morfodinamico
 
@@ -1428,9 +1428,9 @@ Restano fissi, perché non sono parametri liberi: $`\theta^*_{BF}/\theta^*_c=1.6
 *Aggiunta (Elisa, 02/12/2026).* Il run di riferimento è quello del 01/12/2026. Per la regola di scelta si aggiunge un run con l'altra soluzione asimmetrica ai nodi 104 e 582, dove le due soluzioni sono quasi equidistanti da $\psi_{hyd}$ e le misure indicano l'altra (domanda 4).
 
 
-### 9.20 Scabrezza: scelta di $n$ da una legge di resistenza (17/12/2026, proposta)
+### 9.20 Scabrezza: scelta di $n$ da una legge di resistenza (17/12/2026)
 
-**Decisione di partenza (Carlo, 17/12/2026, domanda 11).** Si cambia il valore unico di $n$ della rete, giustificandolo con una formula empirica di resistenza. Il valore si fissa senza usare le misure di validazione. Questa sezione propone la formula e il valore; il config non è ancora cambiato.
+**Decisione di partenza (Carlo, 17/12/2026, domanda 11).** Si cambia il valore unico di $n$ della rete, giustificandolo con una formula empirica di resistenza. Il valore si fissa senza usare le misure di validazione. Questa sezione riporta la formula e il valore scelti (decisi da Elisa il 17/12/2026).
 
 **Perché 0.030 non basta.** Il valore attuale corrisponde alla scabrezza dei soli grani (Strickler, sotto), valida quando il tirante è molto più grande dei ciottoli. Al volo il rapporto tra raggio idraulico e $d_{84}$ è circa 3–4: la resistenza è dominata dai grani più grossi e le leggi per sommergenza relativa bassa danno valori più alti. La sensitività del 03/12/2026 (§9.17) va nella stessa direzione: l'errore medio positivo diminuisce al crescere di $n$. Quella tabella non si usa per scegliere $n$.
 
@@ -1507,7 +1507,7 @@ Le tre leggi di resistenza danno $n$ tra 0.044 e 0.049 per tutte le combinazioni
 - Una sola $n$ per tutta la rete e per entrambe le condizioni: a bankfull, dove il tirante è maggiore, la resistenza è sovrastimata. Una $n$ che dipende dal tirante sezione per sezione (opzione c della domanda 11) resta uno sviluppo possibile.
 - Granulometria da due campioni del 2019, senza distinzione certa tra superficie e sottostrato.
 
-**Da decidere prima del codice (Elisa):** formula (proposta: Ferguson), valore (proposto 0.046) e varianti della sensitività; se cambiare anche $r$ da 1.62 a 1.63 nello stesso run (domanda 2).
+**Deciso da Elisa (17/12/2026).** Ferguson (2007), $n$ = 0.046 in `config_ORCO_2025.m`; varianti di $n$ nella sensitività 0.030, 0.044 e 0.049 (`SensitivityAnalysis.m`, al posto di 0.025, 0.035 e 0.040). Il run di riferimento del 01/12/2026 resta il confronto per i risultati con $n$ = 0.030. Da decidere: se cambiare anche $r$ da 1.62 a 1.63 prima del nuovo riferimento (domanda 2).
 
 ---
 
@@ -1563,3 +1563,4 @@ Le tre leggi di resistenza danno $n$ tra 0.044 e 0.049 per tutte le combinazioni
 | 15/12/2026 | Run di `dx` con la nuova topologia: riga `dx` = 20 m della §9.17, esito della correzione, punto 24 della §9.4 chiuso, "Stato del lavoro". Nuova §9.18: variabili rinominate in tutto `Final/` (D_HM_all, D_MM_all, eta_HM_all, eta_MM_all, D0/D1/D2_bf_all, W_axis). |
 | 15/12/2026 | Domanda 2 con risposta (Parker et al., 2007, $r$ = 1.63; punto 2 della §9.4). Nuova §9.19 con il testo delle domande 5, 1, 6 e 8, tolto da `Domande_per_Carlo.md`. |
 | 17/12/2026 | Nuova §9.20: proposta di $n$ da una legge di resistenza (formule, valori, risultati, scelta di Ferguson 2007, $n$ = 0.046); punto 25 della §9.4; "Stato del lavoro" con le risposte di Carlo sulle domande 11 e 2. |
+| 17/12/2026 | Elisa sceglie Ferguson (2007): `n_manning` = 0.046 nel config, varianti di $n$ della sensitività 0.030, 0.044, 0.049; §9.20, punto 25 della §9.4, "Stato del lavoro". |
