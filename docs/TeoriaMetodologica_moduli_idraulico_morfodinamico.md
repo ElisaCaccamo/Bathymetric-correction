@@ -10,6 +10,8 @@
 
 Resoconto breve per giornata, dal più recente. Il dettaglio è nella §9; i punti aperti sono nella tabella della §9.4.
 
+**18/12/2026, valori del paper ricalcolati sul nuovo riferimento** (§9.22). Solo GNSS: RMSE HM 0.244 m, errore medio +0.120 m. Pozze: errore medio +0.23 m in pozza, +0.04 m fuori (p = 0.028): fuori dalle pozze l'errore medio è quasi sparito. Bilancio di portata chiuso (8·10⁻¹² m³/s); pixel tenuti alla quota grezza 1.04% in MM; s006 e s015-t30 differiscono tra i moduli di pochi millimetri.
+
 **18/12/2026, nuovo riferimento con $n$ = 0.046 e sensitività rifatta** (run di Claude Code del 17/12/2026; §9.21, `docs/RESOCONTO.md`).
 
 - **Riferimento:** RMSE su tutte le 59 stazioni: DTM grezzo 0.646, baseline 0.341, HM 0.267, MM 0.262 m (con $n$ = 0.030: 0.646 / 0.401 / 0.332 / 0.336). Errore medio di HM da +0.251 a +0.151 m. $h_0$ = 0.365 m, mediana dei tiranti HM 0.429 m, come previsto nella §9.20.
@@ -1564,6 +1566,41 @@ Run di Claude Code del 17/12/2026 con il config della §9.20 ($n$ = 0.046, coeff
 
 **Da sistemare in `Output_folder`** (decide Elisa): restano i `.mat` del 15/12/2026 con i nomi vecchi (`HM_h_rect_all_2025.mat`, `HM_z_rect_all_2025.mat`, `MM_h_rect_all_2025.mat`, `MM_z_rect_all_2025.mat`) e le cartelle `n_0.025`, `n_0.035`, `n_0.040` del 02/12/2026 in `05_Sensitivity`.
 
+### 9.22 Valori del paper ricalcolati sul riferimento del 17/12/2026 (18/12/2026)
+
+Calcoli fatti il 18/12/2026 sugli output del riferimento del 17/12/2026 in `Final/Output_folder`, senza modificare il codice e senza un nuovo run. Servono ai valori segnati «da calcolare» e «da verificare» nella Scaletta (sezioni 3.6, 4 e 6.1).
+
+**1. Solo GNSS (48 sezioni, 51 stazioni con le sottostazioni di s003, s007 e s015; 956 punti; ADCP esclusi).** Metriche di gruppo sui punti ricostruite dalle tabelle per stazione (`GNSS_module_comparison_stations.csv`, `GNSS_baseline_stations.csv`). Gli intervalli al 95% vengono da 2000 ricampionamenti delle stazioni, fatti qui con lo stesso schema del codice ma fuori da `ModuleComparison.m`. Controllo: con gli output della variante `n_0.030` lo stesso calcolo dà HM 0.300 m e +0.218 m, cioè i valori del 01/12/2026 (0.30 e +0.22).
+
+| Modello | RMSE [m] | IC 95% | Errore medio [m] |
+| --- | --- | --- | --- |
+| DTM grezzo | 0.599 | [0.528, 0.670] | +0.556 |
+| Baseline | 0.294 | [0.219, 0.366] | +0.191 |
+| HM | 0.244 | [0.185, 0.298] | +0.120 [+0.059, +0.182] |
+| MM | 0.238 | [0.180, 0.290] | +0.123 |
+
+Riduzione dell'RMSE rispetto al grezzo 0.355 m [0.323, 0.388]; baseline − HM +5.0 cm [+1.8, +8.0]; MM − HM −0.6 cm [−1.4, −0.0], con l'estremo superiore praticamente a zero. Su tutte le 59 stazioni l'RMSE di HM è 0.267 m: la differenza viene dai transetti ADCP, che coprono soprattutto le parti profonde.
+
+**2. Errore medio e pozze (criterio del 20/11/2026, §9.11).** 50 stazioni GNSS con sottostazioni, s015 esclusa come nella §9.11. $h$ = tirante di HM alla sezione di riferimento della stazione, $d_{obs}$ = pelo libero del volo meno la media GNSS della stazione, residuo $= d_{obs} - h$. Una stazione è "in pozza" se la pendenza locale del pelo libero (retta su ±3 sezioni) è meno della metà della pendenza del tratto usata dal modello.
+
+| Gruppo | Stazioni | Errore medio (media per stazione) | Mediana | RMSE sui punti |
+| --- | --- | --- | --- | --- |
+| in pozza | 16 | +0.23 m (era +0.34) | +0.19 m (era +0.28) | 0.38 m (era 0.46) |
+| non in pozza | 34 | +0.04 m (era +0.14) | +0.03 m (era +0.13) | 0.17 m (era 0.22) |
+| tutte | 50 | +0.10 m (era +0.20) | +0.05 m | 0.25 m |
+
+- Differenza tra i gruppi: Mann–Whitney p = 0.028 (era 0.008). Le stazioni in pozza sono sempre 16.
+- $h$ da 0.11 a 0.77 m (mediana 0.42; era 0.33), $d_{obs}$ da 0.16 a 1.16 m (mediana 0.53, invariata perché non dipende dal modello).
+- Correlazione del residuo con $d_{obs}$ 0.85 (era 0.91), con $h$ −0.33 (era −0.20), con la pendenza locale −0.38 (era −0.41), con il rapporto tra pendenza locale e del tratto −0.39 (era −0.50).
+- Fattore su $nQ$ per avere $h = d_{obs}$: mediana 1.11 (era 1.72), intervallo interquartile 0.84–2.13 (era 1.25–3.23).
+- Terzi per residuo: nel terzo alto residuo +0.35 m, $d_{obs}$ 0.75 m, $h$ 0.39 m, pendenza locale 1.5·10⁻³ contro 3.6·10⁻³ del tratto, larghezza 37 m; 9 stazioni su 17 in pozza (4 su 17 nel terzo basso).
+- **Lettura.** Con $n$ = 0.046 l'errore medio fuori dalle pozze è quasi nullo (+0.04 m), mentre nelle pozze resta +0.23 m. L'errore medio positivo che rimane è quindi soprattutto il limite delle pozze (punto 16 della §9.4). Il fattore mediano su $nQ$ vicino a 1 conferma che una scabrezza unica più alta non migliorerebbe: servirebbe solo nelle pozze.
+
+**3. Valori della sezione 3.6.**
+- **Bilancio di portata:** sbilancio massimo 8.4·10⁻¹² m³/s (HM, nodo 104), nullo in MM; la portata è costante in ogni tratto; nessun nodo segnalato. Le 10 biforcazioni attive del modulo idraulico convergono tutte (`fsolve`), quindi la ripartizione per larghezze non è mai usata. 10.76 m³/s all'uscita.
+- **Pixel tenuti alla quota grezza** (dove la correzione alzerebbe il fondo sopra il DTM grezzo): nel modulo morfodinamico 19 371 pixel, 1.04% dell'area corretta (era 2.3% con $n$ = 0.030). Il log del run non riporta il valore per il modulo idraulico; i due DTM differiscono solo vicino ai nodi, quindi il valore è simile.
+- **Stazioni del canale singolo vicine ai nodi:** solo s006 e s015-t30 differiscono tra i moduli più di 0.05 cm. Differenza di RMSE MM − HM −0.31 e −0.20 cm; differenza dell'errore medio +0.43 e −0.29 cm. Restano «pochi millimetri».
+
 ## Registro modifiche
 
 | Data | Modifica |
@@ -1619,3 +1656,4 @@ Run di Claude Code del 17/12/2026 con il config della §9.20 ($n$ = 0.046, coeff
 | 17/12/2026 | Elisa sceglie Ferguson (2007): `n_manning` = 0.046 nel config, varianti di $n$ della sensitività 0.030, 0.044, 0.049; §9.20, punto 25 della §9.4, "Stato del lavoro". |
 | 17/12/2026 | Coefficiente bankfull da 1.62 a 1.63 (Parker et al., 2007, eq. 33; deciso da Elisa): §2 (simboli e criterio bankfull), §4.3, §9.1, punto 2 della §9.4, §9.17, §9.20. |
 | 18/12/2026 | Nuova §9.21 (nuovo riferimento con $n$ = 0.046 e sensitività rifatta, run del 17/12/2026); nota in testa alla §9.17; punti 3, 4, 11 della §9.4 aggiornati, 25 e 19 chiusi; "Stato del lavoro". |
+| 18/12/2026 | Nuova §9.22: solo GNSS, analisi delle pozze e valori della 3.6 ricalcolati sugli output del 17/12/2026. |
