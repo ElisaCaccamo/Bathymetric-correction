@@ -1601,6 +1601,28 @@ Riduzione dell'RMSE rispetto al grezzo 0.355 m [0.323, 0.388]; baseline − HM +
 - **Pixel tenuti alla quota grezza** (dove la correzione alzerebbe il fondo sopra il DTM grezzo): nel modulo morfodinamico 19 371 pixel, 1.04% dell'area corretta (era 2.3% con $n$ = 0.030). Il log del run non riporta il valore per il modulo idraulico; i due DTM differiscono solo vicino ai nodi, quindi il valore è simile.
 - **Stazioni del canale singolo vicine ai nodi:** solo s006 e s015-t30 differiscono tra i moduli più di 0.05 cm. Differenza di RMSE MM − HM −0.31 e −0.20 cm; differenza dell'errore medio +0.43 e −0.29 cm. Restano «pochi millimetri».
 
+**4. Controlli per la bozza (18/12/2026).**
+- **Bootstrap:** 2000 ricampionamenti delle stazioni in `compare_modules_gnss.m` e `baseline_uniform_depth.m` (default `B = 2000`, passato anche esplicitamente da `ModuleComparison.m`). `validation_gnss_mean.m` usa a sua volta 2000 ricampionamenti, ma dei punti: i suoi intervalli non sono quelli del paper.
+- **Topologia 582 → 643:** il nodo 582 divide il tratto 20 nei tratti 21 e 25; il 21 continua nel 22 (nodo 603), che si divide al nodo 643 nei tratti 23 e 24. Il 643 sta quindi sul ramo 1 del 582: al volo riceve 9.32 m³/s in MM (7.30 in HM), ma la sua portata bankfull (301 m³/s) è più del doppio di quella del 582 (117 m³/s). Anche 1068 (tratto 30) e 1367 (tratto 37) sono in serie sullo stesso asse (30 → 1119 → 33 → 35 → 1291 → 1318 → 37), con 16 e 399 m³/s.
+- **Pozze:** s007-t06 (rapporto tra pendenza locale e del tratto 0.23) e s045 (−0.56, pelo libero locale in risalita) sono in pozza con il criterio del 20/11.
+
+**Tabella S1 (nodi del riferimento del 17/12/2026).** Da `sensitivity_nodes.csv` (riga `reference`), `discharge_balance_nodes.csv` e `Q_bf_all` (RESOCONTO). $Q$ al volo = portata della madre nel modulo morfodinamico.
+
+| Nodo | Tratti (madre → rami 1, 2) | Tipo | Soluzioni | $\beta$ | $\psi_{hyd}$ | $\psi$ | $S_b/S_0$ | $Q_{bf}$ [m³/s] | $Q$ al volo [m³/s] |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 13 | 0 → 1, 2 | bilanciato | 1 | 9.9 | 0.68 | 0.73 | 1.00 | 220 | 10.76 |
+| 104 | 3 → 4, 5 | asimmetrico | 3 | 17.7 | 0.57 | 0.71 | 0.94 | 63 | 10.76 |
+| 203 | 8 → 9, 10 | asimmetrico | 3 | 14.2 | 0.76 | 0.52 | 0.86 | 222 | 10.76 |
+| 242 | 10 → 11, 12 | asimmetrico | 3 | 29.5 | 0.76 | 0.70 | 0.79 | 357 | 5.16 |
+| 364 | 14 → 16, 17 | ramo senza portata | – | – | – | 0.00 | – | – | 10.76 |
+| 467 | 17 → 18, 19 | asimmetrico | 3 | 12.2 | 0.64 | 0.71 | 0.99 | 56 | 10.76 |
+| 582 | 20 → 21, 25 | asimmetrico | 3 | 37.7 | 0.68 | 0.87 | 0.96 | 117 | 10.76 |
+| 643 | 22 → 23, 24 | asimmetrico | 3 | 27.1 | 0.32 | 0.46 | 0.69 | 301 | 9.32 |
+| 815 | 28 → 29, 30 | ramo senza portata | – | – | – | 0.00 | – | – | 10.76 |
+| 1068 | 30 → 31, 32 | asimmetrico | 3 | 18.2 | 0.81 | 0.79 | 1.00 | 16 | 10.76 |
+| 1291 | 35 → 34, 36 | asimmetrico | 3 | 15.5 | 0.70 | 0.67 | 0.98 | 213 | 10.76 |
+| 1367 | 37 → 38, 39 | asimmetrico | 3 | 14.1 | 0.27 | 0.25 | 1.00 | 399 | 10.76 |
+
 ## Registro modifiche
 
 | Data | Modifica |
@@ -1657,3 +1679,4 @@ Riduzione dell'RMSE rispetto al grezzo 0.355 m [0.323, 0.388]; baseline − HM +
 | 17/12/2026 | Coefficiente bankfull da 1.62 a 1.63 (Parker et al., 2007, eq. 33; deciso da Elisa): §2 (simboli e criterio bankfull), §4.3, §9.1, punto 2 della §9.4, §9.17, §9.20. |
 | 18/12/2026 | Nuova §9.21 (nuovo riferimento con $n$ = 0.046 e sensitività rifatta, run del 17/12/2026); nota in testa alla §9.17; punti 3, 4, 11 della §9.4 aggiornati, 25 e 19 chiusi; "Stato del lavoro". |
 | 18/12/2026 | Nuova §9.22: solo GNSS, analisi delle pozze e valori della 3.6 ricalcolati sugli output del 17/12/2026. |
+| 18/12/2026 | §9.22: controlli per la bozza (bootstrap, topologia 582 → 643, pozze) e Tabella S1 dei nodi. |
