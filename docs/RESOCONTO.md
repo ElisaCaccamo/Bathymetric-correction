@@ -1,24 +1,186 @@
 # Resoconto dei run (`Final`)
 
-Dal 01/12/2026 il resoconto sta in `docs/RESOCONTO.md` su GitHub (copia identica nella cartella locale `docs`). `Final/Output_folder` contiene solo gli output del run più recente (**01/12/2026**, nuovo riferimento). I run precedenti non sono conservati: di ognuno restano qui sotto le informazioni rilevanti, dal più nuovo al più vecchio. I dettagli completi sono nella Teoria metodologica (`docs/TeoriaMetodologica_moduli_idraulico_morfodinamico.md`, sezioni indicate per ogni run); lo stato del codice di ogni giorno è nella cronologia di GitHub.
+Dal 01/12/2026 il resoconto sta in `docs/RESOCONTO.md` su GitHub (copia identica nella cartella locale `docs`). `Final/Output_folder` contiene solo gli output del run più recente (**17/12/2026**, nuovo riferimento con n = 0.046). I run precedenti non sono conservati: di ognuno restano qui sotto le informazioni rilevanti, dal più nuovo al più vecchio. I dettagli completi sono nella Teoria metodologica (`docs/TeoriaMetodologica_moduli_idraulico_morfodinamico.md`, sezioni indicate per ogni run); lo stato del codice di ogni giorno è nella cronologia di GitHub.
 
 Statistiche di validazione: intervalli al 95% dal bootstrap delle stazioni; test del segno con pareggi entro 1 mm (MM più vicino / HM più vicino / pari).
 
 ---
 
-## Prossimi passi (aggiornati al 17/12/2026, dopo la scelta di n)
+## Prossimi passi (aggiornati al 18/12/2026, dopo il nuovo riferimento)
 
 1. **Analisi di sensitività: fatta** (sezione del 03/12/2026: 15 run su 16 riusciti, `dx_20` fallito).
    - **`dx_20` con la nuova topologia: fatto** (sezione qui sotto, run del 15/12/2026).
      - A 10 m rete e risultati sono identici al run del 01/12/2026.
      - `dx_20` finisce senza errori, con una testata e la stessa rete.
      - `dx_5` è identico al run del 03/12/2026: l'RMSE di HM nel multi-thread resta 0.365 m, contro 0.332 m a 10 m.
-   - **Scabrezza e coefficiente bankfull: cambiati nel config il 17/12/2026** (Teoria §9.20): n = 0.046 da Ferguson (2007), coefficiente bankfull 1.63 da Parker et al. (2007). Varianti di n nella sensitività: 0.030, 0.044, 0.049. **Da fare (Claude Code):** nuovo run di riferimento con i tre script, poi la sensitività completa (circa 2 ore e mezza); il run verifica anche le variabili rinominate.
+   - **Scabrezza e coefficiente bankfull: cambiati nel config il 17/12/2026** (Teoria §9.20): n = 0.046 da Ferguson (2007), coefficiente bankfull 1.63 da Parker et al. (2007). Varianti di n nella sensitività: 0.030, 0.044, 0.049. **Fatto il 17/12/2026** (sezione qui sotto): nuovo riferimento con i tre script e sensitività completa, 16 run su 16 riusciti; i nodi 104 e 582 passano all'altra soluzione asimmetrica.
 2. **Domande per Carlo** (`docs/Domande_per_Carlo.md`): aperte la 4 (regola di scelta, la prima; con i risultati della sensitività e di `dx`), la 3 e la 7; con risposta la 11 (Carlo, 17/12/2026: si cambia n con una formula empirica; Ferguson 2007, n = 0.046, Teoria §9.20, nel config dal 17/12/2026), la 2 (fonte: Parker et al., 2007; 1.63 nel config dal 17/12/2026; il fattore (d84/d50)^0.9 ricordato da Carlo non è nel lavoro), la 10, la 9 e la 5 (Carlo). Il testo delle domande 5, 1, 6 e 8 è nella §9.19 della Teoria.
-3. **Errore medio positivo:** su tutte le stazioni +0.25 m (HM), +0.31 m nella baseline. Con n da 0.025 a 0.040 scende da +0.29 a +0.19 m ma non si annulla; il residuo fuori dalle pozze (+0.14 m, analisi del 20/11) resta da spiegare.
-4. **Notazione paper–codice: variabili rinominate il 15/12/2026** (Teoria §9.18): `D_HM_all`, `D_MM_all`, `eta_HM_all`, `eta_MM_all`, `D0_bf_all`, `D1_bf_all`, `D2_bf_all`, `W_axis`; cambiano anche i nomi dei file `.mat` di output dei due moduli e la colonna `W_axis_m` di `GNSS_baseline_parameters.csv`. **Da far girare (Claude Code):** `SensitivityAnalysis({'reference_rerun'})`, circa 11 minuti; risultati identici al run del 01/12/2026.
+3. **Errore medio positivo:** nel nuovo riferimento (n = 0.046) su tutte le stazioni +0.15 m (HM), +0.23 m nella baseline (con n = 0.030: +0.25 e +0.31 m). Con n da 0.030 a 0.049 scende da +0.25 a +0.13 m ma non si annulla; resta il contributo delle pozze (analisi del 20/11, Teoria §9.11).
+4. **Notazione paper–codice: variabili rinominate il 15/12/2026** (Teoria §9.18): `D_HM_all`, `D_MM_all`, `eta_HM_all`, `eta_MM_all`, `D0_bf_all`, `D1_bf_all`, `D2_bf_all`, `W_axis`; cambiano anche i nomi dei file `.mat` di output dei due moduli e la colonna `W_axis_m` di `GNSS_baseline_parameters.csv`. **Verificato il 17/12/2026:** i tre script girano con i nuovi nomi; la variante `n_0.030` riproduce il run del 01/12/2026 (HM identico, RMSE di MM entro 6·10⁻⁶ m).
 5. **Confronto 2019–2025:** se entra nel paper (domanda 7); documentare la correzione 2019 (checklist nella Scaletta).
-6. **Paper:** contributo del modulo morfodinamico come coerenza fisica della ripartizione ai nodi, non accuratezza. La sensitività mostra che il segno di MM − HM nel multi-thread segue la soluzione scelta ai nodi 104 e 582, e che anche il numero di nodi asimmetrici dipende da α e dalla larghezza al nodo.
+6. **Paper:** contributo del modulo morfodinamico come coerenza fisica della ripartizione ai nodi, non accuratezza. La sensitività mostra che il segno di MM − HM nel multi-thread segue la soluzione scelta ai nodi 104 e 582, e che anche il numero di nodi asimmetrici dipende da α e dalla larghezza al nodo. Con il nuovo riferimento (n = 0.046) i due nodi prendono l'altra soluzione e MM − HM nel multi-thread è −2.9 cm [−4.8, +0.2]: a favore di MM ma non significativo (Teoria §9.21). I numeri del paper vengono ora dal run del 17/12/2026.
+7. **File vecchi in `Output_folder`** (decide Elisa se cancellarli): `.mat` del 15/12/2026 con i nomi vecchi e cartelle `n_0.025`, `n_0.035`, `n_0.040` del 02/12/2026 in `05_Sensitivity`.
+
+---
+
+## Nuovo riferimento con n = 0.046 e analisi di sensitività (17/12/2026)
+
+Config cambiato il 17/12/2026 (Teoria §9.20): `n_manning` da 0.030 a 0.046 (Ferguson, 2007) e `bankfull_factor` da 1.62 a 1.63 (Parker et al., 2007). Né il codice né il config sono stati modificati durante i run. Il run di riferimento del 01/12/2026, usato per il confronto, aveva n = 0.030; i suoi output sono stati copiati prima di sovrascriverli.
+
+**Svolgimento.**
+
+1. **Nuovo riferimento**, con i tre script in ordine e il config com'è:
+   - `Preprocessing_HydraulicModule`: 6 min, fino alle 10:59;
+   - `MorphodynamicModule`: 5 min;
+   - `ModuleComparison`: meno di 1 min, fino alle 11:11.
+
+   Nessun errore. Le variabili e i file rinominati il 15/12/2026 (`D_HM_all`, `eta_HM_all`, `D_MM_all`, `eta_MM_all`, `D0_bf_all`, `W_axis`; file `HM_D_HM_all_2025.mat`, `HM_eta_HM_all_2025.mat`, `MM_D_MM_all_2025.mat`, `MM_eta_MM_all_2025.mat`) funzionano: nessuno script si è fermato per un nome di variabile o di file.
+2. **Analisi di sensitività completa** `SensitivityAnalysis` senza argomenti: 16 run su 16 riusciti, circa 131 min (11:11–13:22).
+   - La riga "reference" è il riferimento del punto 1.
+   - `reference_rerun` è uguale a `reference` in tutte le colonne di `sensitivity_summary.csv` (differenza 0) e in ψ, tipo e S_b/S0 dei 12 nodi.
+   - Alla fine `current_override.m` non esiste. `Output_folder` contiene il nuovo riferimento: l'ultimo run, `reference_rerun`, usa il config.
+
+**Confronto con il run del 01/12/2026** (n = 0.030). RMSE ed errore medio (ME) in metri; MM − HM è la differenza di RMSE, tra parentesi l'intervallo al 95%.
+
+| Gruppo | Modello | RMSE 01/12 | RMSE 17/12 | ME 01/12 | ME 17/12 |
+| --- | --- | --- | --- | --- | --- |
+| Tutte le stazioni (59; 1083 punti) | DTM grezzo | 0.6460 | 0.6460 | +0.595 | +0.595 |
+| | Baseline | 0.4014 | 0.3410 | +0.313 | +0.231 |
+| | HM | 0.3316 | 0.2673 | +0.251 | +0.151 |
+| | MM | 0.3356 | 0.2623 | +0.250 | +0.154 |
+| | MM − HM | +0.0040 [−0.0003, +0.0099] | −0.0050 [−0.0115, +0.0002] | | |
+| Multi-thread, all types (14; 183 punti) | DTM grezzo | 0.6064 | 0.6064 | +0.534 | +0.534 |
+| | Baseline | 0.3824 | 0.3340 | +0.252 | +0.169 |
+| | HM | 0.3319 | 0.2812 | +0.225 | +0.139 |
+| | MM | 0.3552 | 0.2525 | +0.220 | +0.158 |
+| | MM − HM | +0.0233 [−0.0011, +0.0413] | −0.0287 [−0.0478, +0.0020] | | |
+
+- **Ordine dei modelli.** Su tutte le stazioni MM è ora leggermente sotto HM (−0.5 cm); il 01/12 era sopra (+0.4 cm). In entrambi i casi l'intervallo al 95% contiene lo zero.
+- **Multi-thread.** MM − HM passa da +2.3 a −2.9 cm; l'intervallo contiene ancora lo zero, di poco.
+- **Vantaggio di HM sulla baseline** su tutte le stazioni: 7.4 cm (era 7.0).
+
+**Tiranti.**
+- h0 della baseline: **0.365 m** (era 0.282).
+- Mediana dei tiranti HM al momento del volo: **0.429 m** (era 0.330). È calcolata su `D_HM_all`, sulle 1412 sezioni con tirante finito e positivo (su 1562). La media è 0.466 m (era 0.361).
+- Entrambi i valori sono quelli attesi (circa 0.36 e 0.43 m).
+
+**Nodi.**
+- Fonti: ψ, tipo e S_b/S0 da `sensitivity_nodes.csv`; Q_bf (portata bankfull del ramo madre al nodo) da `Q_bf_all` in `MM_workspace_2025.mat`.
+- Q_bf = (1/n)·W0·D0^(5/3)·S0^(1/2) scala con 1/n: da 0.030 a 0.046 il fattore è 0.65. Al nodo cambiano anche W0 e D0, quindi il rapporto osservato va da 0.49 (nodo 104) a 0.78 (nodo 467).
+
+| Nodo | 01/12: tipo, ψ | Q_bf 01/12 [m³/s] | 17/12: tipo, ψ | ψ_hyd 17/12 | S_b/S0 17/12 | Q_bf 17/12 [m³/s] | Soluzione |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 104 | asimmetrico, 0.35 | 127.3 | asimmetrico, 0.71 | 0.57 | 0.94 | 62.9 | **cambia** |
+| 203 | asimmetrico, 0.53 | 329.7 | asimmetrico, 0.52 | 0.76 | 0.86 | 221.5 | uguale |
+| 242 | asimmetrico, 0.78 | 523.9 | asimmetrico, 0.70 | 0.76 | 0.79 | 356.7 | ψ −0.08 |
+| 364 | senza portata | – | senza portata | – | – | – | – |
+| 467 | asimmetrico, 0.72 | 72.2 | asimmetrico, 0.71 | 0.64 | 0.99 | 56.3 | uguale |
+| 582 | asimmetrico, 0.48 | 181.9 | asimmetrico, 0.87 | 0.68 | 0.96 | 116.6 | **cambia** |
+| 643 | asimmetrico, 0.46 | 475.4 | asimmetrico, 0.46 | 0.32 | 0.69 | 300.7 | uguale |
+| 815 | senza portata | – | senza portata | – | – | – | – |
+| 1068 | asimmetrico, 0.79 | 25.7 | asimmetrico, 0.79 | 0.81 | 1.00 | 16.2 | uguale |
+| 1291 | asimmetrico, 0.66 | 333.0 | asimmetrico, 0.67 | 0.70 | 0.98 | 213.4 | uguale |
+| 1367 | asimmetrico, 0.23 | 638.4 | asimmetrico, 0.25 | 0.27 | 1.00 | 398.6 | ψ +0.02 |
+| 13 (testata) | bilanciato, 0.73 | 300.9 | bilanciato, 0.73 | 0.68 | 1.00 | 219.6 | uguale |
+
+- **Nodi 104 e 582: passano all'altra soluzione asimmetrica.**
+  - Il 01/12 l'altra soluzione aveva ψ 0.75 (104) e 0.86 (582); ora il riferimento ha 0.71 e 0.87.
+  - Al nodo 104 la larghezza W0 del ramo madre passa da 50.4 a 37.8 m; D0 resta circa uguale (1.06 → 1.07 m).
+  - Con `force_other_solution` la soluzione non scelta ha ora ψ 0.40 (104) e 0.48 (582), cioè circa la soluzione del 01/12.
+- **Nodo 242:** ψ scende di 0.08, il tipo resta asimmetrico (come in `n_0.035` e `n_0.040` del 03/12/2026).
+- **Conteggio dei nodi**, invariato: 9 asimmetrici, 1 bilanciato (13), 2 senza portata (364, 815). S_b/S0 minimo 0.69 (nodo 643), prima 0.57.
+
+**Risultati della sensitività.**
+- Formato come nella sezione del 03/12/2026: stazioni nell'area corretta; MM − HM = differenza di RMSE, tra parentesi l'intervallo al 95% dal bootstrap delle stazioni; S_b/S0 sui nodi asimmetrici e bilanciati; P95 = 95° percentile di |MM − HM| sulla mappa.
+- Il riferimento ha n = 0.046. Le varianti di n sono 0.030, 0.044 e 0.049.
+
+| Run | Valore | Tutte: RMSE HM | RMSE MM | RMSE baseline | ME HM | Multi-thread (all types): RMSE HM | RMSE MM | MM − HM [IC 95%] | Altri multi-thread: MM − HM [IC 95%] | h0 [m] | Nodi asimmetrici | S_b/S0 min | S_b/S0 max | P95 MM − HM [m] |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| reference | - | 0.2673 | 0.2623 | 0.3410 | +0.151 | 0.2812 | 0.2525 | −0.0287 [−0.0478, +0.0020] | −0.0384 [−0.0645, +0.0356] | 0.365 | 9 | 0.69 | 1.00 | 0.105 |
+| alpha_2 | 2 | 0.2673 | 0.2618 | 0.3410 | +0.151 | 0.2812 | 0.2488 | −0.0324 [−0.0545, +0.0077] | −0.0443 [−0.0755, +0.0609] | 0.365 | 10 | 0.58 | 0.99 | 0.108 |
+| alpha_6 | 6 | 0.2673 | 0.2684 | 0.3410 | +0.151 | 0.2812 | 0.2878 | +0.0066 [−0.0272, +0.0305] | +0.0227 [−0.0155, +0.0498] | 0.365 | 5 | 0.67 | 1.00 | 0.065 |
+| node_width_mask | mask | 0.2673 | 0.2648 | 0.3410 | +0.151 | 0.2812 | 0.2668 | −0.0145 [−0.0321, +0.0086] | −0.0148 [−0.0339, +0.0171] | 0.365 | 3 | 0.91 | 1.00 | 0.076 |
+| L_node_200 | 200 | 0.2673 | 0.2686 | 0.3410 | +0.151 | 0.2812 | 0.2893 | +0.0081 [−0.0189, +0.0304] | −0.0005 [−0.0355, +0.0208] | 0.365 | 7 | 0.77 | 1.00 | 0.065 |
+| L_node_800 | 800 | 0.2673 | 0.2630 | 0.3410 | +0.151 | 0.2812 | 0.2572 | −0.0240 [−0.0454, +0.0103] | −0.0400 [−0.0677, +0.0426] | 0.365 | 8 | 0.75 | 1.00 | 0.085 |
+| S_floor_0.10 | 0.10 | 0.2673 | 0.2623 | 0.3410 | +0.151 | 0.2812 | 0.2525 | −0.0287 [−0.0478, +0.0020] | −0.0384 [−0.0645, +0.0356] | 0.365 | 10 | 0.69 | 1.00 | 0.105 |
+| choice_wider_mask | wider_mask | 0.2673 | 0.2661 | 0.3410 | +0.151 | 0.2812 | 0.2741 | −0.0072 [−0.0432, +0.0369] | +0.0018 [−0.0496, +0.0841] | 0.365 | 9 | 0.69 | 1.00 | 0.119 |
+| other_sol_104_582 | [104 582] | 0.2673 | 0.2736 | 0.3410 | +0.151 | 0.2812 | 0.3148 | +0.0336 [−0.0012, +0.0602] | +0.0685 [+0.0476, +0.1001] | 0.365 | 9 | 0.58 | 1.00 | 0.092 |
+| n_0.030 | 0.030 | 0.3316 | 0.3356 | 0.4014 | +0.251 | 0.3319 | 0.3552 | +0.0233 [−0.0011, +0.0413] | +0.0420 [+0.0093, +0.0574] | 0.282 | 9 | 0.57 | 1.00 | 0.066 |
+| n_0.044 | 0.044 | 0.2736 | 0.2689 | 0.3476 | +0.162 | 0.2862 | 0.2591 | −0.0271 [−0.0461, +0.0035] | −0.0367 [−0.0625, +0.0435] | 0.355 | 9 | 0.69 | 1.00 | 0.102 |
+| n_0.049 | 0.049 | 0.2588 | 0.2576 | 0.3317 | +0.134 | 0.2745 | 0.2688 | −0.0057 [−0.0459, +0.0480] | −0.0409 [−0.0684, +0.0236] | 0.379 | 9 | 0.70 | 1.00 | 0.116 |
+| dx_5 | 5 | 0.2783 | 0.2717 | 0.3409 | +0.153 | 0.3222 | 0.2871 | −0.0350 [−0.0623, −0.0047] | −0.0460 [−0.0863, +0.0097] | 0.365 | 7 | 0.74 | 1.00 | 0.116 |
+| dx_20 | 20 | 0.2716 | 0.2722 | 0.3424 | +0.158 | 0.2631 | 0.2642 | +0.0011 [−0.0126, +0.0256] | −0.0075 [−0.0230, +0.0233] | 0.362 | 9 | 0.74 | 1.00 | 0.060 |
+| glitch_tol_0.10 | 0.10 | 0.2709 | 0.2660 | 0.3410 | +0.153 | 0.2815 | 0.2526 | −0.0289 [−0.0482, +0.0016] | −0.0388 [−0.0645, +0.0327] | 0.365 | 9 | 0.69 | 1.00 | 0.105 |
+| glitch_tol_0.30 | 0.30 | 0.2673 | 0.2623 | 0.3410 | +0.151 | 0.2812 | 0.2525 | −0.0287 [−0.0478, +0.0020] | −0.0384 [−0.0645, +0.0356] | 0.365 | 9 | 0.69 | 1.00 | 0.105 |
+| reference_rerun | - | 0.2673 | 0.2623 | 0.3410 | +0.151 | 0.2812 | 0.2525 | −0.0287 [−0.0478, +0.0020] | −0.0384 [−0.0645, +0.0356] | 0.365 | 9 | 0.69 | 1.00 | 0.105 |
+
+**Nodi in cui ψ cambia rispetto al riferimento** (da `sensitivity_nodes.csv`, |Δψ| ≥ 0.01 o cambio di tipo; tra parentesi S_b/S0).
+- Riferimento: 104 ψ 0.71, 203 0.52, 242 0.70, 467 0.71, 582 0.87, 643 0.46, 1068 0.79, 1291 0.67, 1367 0.25 (asimmetrici); 13 0.73 (bilanciato).
+- 104 e 582: indico come "riferimento" la soluzione vicina a 0.71/0.87 e come "altra" quella vicina a 0.40/0.48 (quella forzata in `other_sol_104_582`). Indico come "intermedia" quella che non sta entro 0.10 da nessuno dei due valori.
+
+| Run | Nodi in cui ψ cambia | 104 | 582 |
+| --- | --- | --- | --- |
+| alpha_2 (α = 2) | 104 0.71→0.80 (0.94→0.86); 203 0.52→0.64 (0.86→0.72); 242 0.70→0.79 (0.79→0.72); 467 0.71→0.79 (0.99→0.93); 582 0.87→0.90 (0.96→0.92); 643 0.46→0.35 (0.69→0.58); 1068 0.79→0.85 (1.00→0.97); 1291 0.67→0.76 (0.98→0.90); 1367 0.25→0.16 (1.00→0.96); 13 bilanciato 0.73 → asimmetrico 0.78 (1.00→0.99) | riferimento (0.80) | riferimento (0.90) |
+| alpha_6 (α = 6) | 104 0.71→0.63 (0.94→0.99); 203 0.52→0.43 (0.86→0.97); 242 0.70→0.64 (0.79→0.87); 467 asimmetrico 0.71 → bilanciato 0.68; 582 0.87→0.55 (0.96→0.67); 643 0.46→0.53 (0.69→0.80); 1068 asimmetrico 0.79 → bilanciato 0.79; 1291 asimmetrico 0.67 → bilanciato 0.62; 1367 asimmetrico 0.25 → bilanciato 0.24 | riferimento (0.63) | altra (0.55) |
+| node_width_mask | 104 0.71→0.56 (0.94→0.96); 203 0.52→0.42 (0.86→1.00); 582 0.87→0.78 (0.96→0.91); diventano bilanciati 242 (0.70→0.74), 467 (0.71→0.68), 643 (0.46→0.45), 1068 (0.79→0.81), 1291 (0.67→0.76), 1367 (0.25→0.30); 13 resta bilanciato, 0.73→0.64 | intermedia (0.56) | riferimento (0.78) |
+| L_node_200 | 203 0.52→0.54; 467 0.71→0.54 (0.99→0.91); 582 0.87→0.62 (0.96→0.77); 643 0.46→0.39 (0.69→0.77); 1068 asimmetrico 0.79 → bilanciato 0.58; 1367 asimmetrico 0.25 → bilanciato 0.24 | riferimento (0.71) | intermedia (0.62) |
+| L_node_800 | 104 0.71→0.73; 203 0.52→0.61 (0.86→0.85); 242 0.70→0.76 (0.79→0.80); 467 asimmetrico 0.71 → bilanciato 0.68; 582 0.87→0.88; 643 0.46→0.39 (0.69→0.75); 1068 0.79→0.74 (1.00→0.98); 1291 0.67→0.65 | riferimento (0.73) | riferimento (0.88) |
+| S_floor_0.10 | 1291 0.67→0.68 (0.98→0.97); 13 bilanciato 0.73 → asimmetrico 0.66 (1.00→0.95) | riferimento (0.71) | riferimento (0.87) |
+| choice_wider_mask | 104 0.71→0.40 (0.94→0.86); 203 0.52→0.29 (0.86→0.97) | altra (0.40) | riferimento (0.87) |
+| other_sol_104_582 | 104 0.71→0.40 (0.94→0.86); 582 0.87→0.48 (0.96→0.58) | altra (0.40) | altra (0.48) |
+| n_0.030 | 104 0.71→0.35 (0.94→0.81); 203 0.52→0.53; 242 0.70→0.78 (0.79→0.89); 582 0.87→0.48 (0.96→0.57); 1367 0.25→0.23 | altra (0.35) | altra (0.48) |
+| n_0.044 | nessuno | riferimento (0.72) | riferimento (0.87) |
+| n_0.049 | 467 0.71→0.37 (0.99→0.87); 1068 0.79→0.62 (1.00→0.79) | riferimento (0.71) | riferimento (0.87) |
+
+- In `glitch_tol_0.10` e `glitch_tol_0.30` nessun nodo cambia.
+- `dx_5` e `dx_20` non sono confrontabili nodo per nodo, perché con un altro `dx` cambiano gli ID delle sezioni.
+  - `dx_5`: 207:0.51, 402:0.55, 480:0.67, 1155:0.79, 1276:0.42, 2565:0.72 e 2717:0.41 (asimmetrici); 926:0.65, 2120:0.81 e 26:0.52 (bilanciati); 722 e 1616 senza portata.
+  - `dx_20`: 54:0.76, 104:0.38, 124:0.88, 238:0.77, 296:0.88, 327:0.40, 541:0.76, 653:0.66 e 691:0.19 (asimmetrici); 7:0.48 (bilanciato); 186 e 414 senza portata.
+
+**Cosa si osserva** (solo i fatti, senza interpretazione).
+- **`n_0.030` riproduce il riferimento del 01/12/2026**, anche se `bankfull_factor` ora è 1.63.
+  - HM è identico in tutti i gruppi.
+  - L'RMSE di MM differisce al massimo di 6·10⁻⁶ m.
+  - h0 è uguale (0.282); i ψ differiscono al massimo di 0.002 (nodo 1367).
+  - Il cambio di `bankfull_factor` da 1.62 a 1.63 non ha quindi effetti visibili: la differenza tra il 01/12 e il 17/12 viene da n.
+- **Scabrezza.** Da n = 0.030 a 0.049 l'RMSE di HM su tutte le stazioni scende in modo monotono (0.332, 0.274, 0.267, 0.259) e così l'errore medio (+0.251, +0.162, +0.151, +0.134). Il valore migliore resta al bordo dell'intervallo provato.
+  - Il vantaggio di HM sulla baseline resta tra 7.0 e 7.4 cm: 0.030 7.0; 0.044 7.4; 0.046 7.4; 0.049 7.3.
+- **MM − HM nel multi-thread** va da −3.5 a +3.4 cm e cambia segno. Il segno segue la soluzione ai nodi 104 e 582, come il 03/12/2026:
+
+| Soluzione ai nodi 104 e 582 | Run | MM − HM multi-thread |
+| --- | --- | --- |
+| quella del riferimento (ψ ≈ 0.71/0.87) a entrambi | reference, S_floor_0.10, glitch_tol 0.10 e 0.30, n_0.044, L_node_800, alpha_2, n_0.049 | da −3.2 a −0.6 cm |
+| riferimento a uno dei due, intermedia o altra all'altro | node_width_mask, choice_wider_mask, L_node_200, alpha_6 | da −1.4 a +0.8 cm |
+| l'altra (ψ ≈ 0.35–0.40/0.48) a entrambi | n_0.030, other_sol_104_582 | da +2.3 a +3.4 cm |
+
+- **Intervalli al 95%:**
+  - `dx_5` è l'unico run in cui l'intervallo di MM − HM nel multi-thread esclude lo zero a favore di MM: −3.5 cm [−6.2, −0.5]. Con 5 m l'RMSE di HM nel multi-thread sale da 0.281 a 0.322.
+  - Negli altri multi-thread `other_sol_104_582` esclude lo zero a favore di HM: +6.9 cm [+4.8, +10.0].
+- **`dx_20`** finisce senza errori, con una testata (come il 15/12/2026). Su tutte le stazioni HM e MM sono uguali entro 0.1 cm (0.2716 e 0.2722).
+- **Nodi asimmetrici:** da 3 (`node_width_mask`; erano 2 il 03/12/2026) a 10 (`alpha_2`, `S_floor_0.10`); con α = 6 sono 5.
+- **Robusti:** `glitch_tol` (al massimo +0.4 cm su tutte le stazioni) e `S_floor_prctile` (nessun effetto sulle stazioni; al nodo 13 ψ va da 0.73 a 0.66). Il P95 della mappa MM − HM va da 0.06 a 0.12 m (era tra 0.05 e 0.10).
+
+**Tempi.**
+- Run solo morfodinamici: 5.5–5.7 min (alpha_2 5.7; alpha_6, S_floor_0.10 e other_sol_104_582 5.6; gli altri 5.5).
+- Run a tre script: n_0.030, n_0.044 e n_0.049 10.7; dx_5 12.0; dx_20 9.8; glitch_tol_0.10 10.6; glitch_tol_0.30 10.8; reference_rerun 10.9.
+
+**Errori e warning.**
+- **Errori:** nessuno, né nel riferimento né nei 16 run.
+- **Riferimento (tre script) rispetto al 01/12/2026:** stessi tipi di warning.
+  - "single-side detected -> mirrored found side" passa da 3 a 2 sezioni: manca la 254.
+  - "Bif 467: invalid bankfull widths of the branches -> W1/W2 from the mask widths" c'era già il 01/12/2026.
+  - In `reference_rerun` compare in più "Exported image displays axes toolbar", già visto in run precedenti (03/12/2026).
+- **Varianti rispetto a `reference_rerun`:**
+  - "Sensitivity override active" compare in tutte le varianti, come previsto.
+  - I run solo morfodinamici non hanno i warning del pre-processing, perché non lo rifanno.
+  - `dx_20`: "Section 60: W_bf = 1.60 m < W_old = 19.00 m -> W_bf = W_old", nuovo per `dx_20`. Rispetto al run del 15/12/2026 (n = 0.030) non ci sono più i due warning di area non positiva ("non-positive area ...").
+  - `dx_5`: "Section 207: W_bf = 4.64 m < W_old = 19.00 m -> W_bf = W_old", già presente il 03/12/2026 (allora 2.64 m).
+  - `dx_5` e `glitch_tol_0.10`: "Exported image displays axes toolbar".
+  - Gli altri run hanno solo tipi di warning presenti anche nel riferimento.
+  - Sezioni corrette come glitch: 2 nel riferimento, 7 con `glitch_tol` = 0.10.
+- **File vecchi in `Output_folder`, non cancellati** (non toccati da questi run):
+  - del 15/12/2026, con i nomi di prima della rinomina: `02_HydraulicModule/HM_h_rect_all_2025.mat`, `HM_z_rect_all_2025.mat`, `03_MorphodynamicModule/MM_h_rect_all_2025.mat`, `MM_z_rect_all_2025.mat`;
+  - del 02/12/2026, in `05_Sensitivity`: le cartelle `n_0.025`, `n_0.035` e `n_0.040` dell'analisi precedente (non sono nei CSV).
 
 ---
 
