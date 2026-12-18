@@ -1532,7 +1532,10 @@ Run di Claude Code del 17/12/2026 con il config della §9.20 ($n$ = 0.046, coeff
 | Multi-thread (14), $n$ = 0.030 | 0.606 | 0.382 | 0.332 | 0.355 | +2.3 cm [−0.1, +4.1] | +0.225 |
 | Multi-thread (14), $n$ = 0.046 | 0.606 | 0.334 | 0.281 | 0.253 | −2.9 cm [−4.8, +0.2] | +0.139 |
 
-- **Riduzione dell'errore:** rispetto al DTM grezzo l'RMSE su tutte le stazioni scende del 59% (era 49%). HM resta migliore della baseline di 7.4 cm (era 7.0).
+- **Riduzione dell'errore:** rispetto al DTM grezzo l'RMSE su tutte le stazioni scende del 59% (era 49%): riduzione 0.379 m [0.344, 0.415]. RMSE di HM 0.267 m [0.217, 0.315], baseline 0.341 m [0.269, 0.408].
+- **Rete contro baseline:** HM migliore della baseline di 7.4 cm [+3.9, +10.8] su tutte le stazioni (era 7.0), più vicino in 43 stazioni su 59 (p = 0.0006); nel canale singolo +7.8 cm [+3.9, +11.5]; nel multi-thread +5.3 cm [−4.0, +12.6], non significativo.
+- **Test del segno nel multi-thread:** MM più vicino in 10 stazioni, HM in 4 (p = 0.18). Negli altri tratti multi-thread (6 stazioni) MM − HM −3.8 cm [−6.5, +3.6].
+- Valori da `GNSS_module_comparison_groups.csv` e `GNSS_baseline_groups.csv` del 17/12/2026. Il gruppo delle sole 48 sezioni GNSS non è tra gli output: il confronto «solo GNSS» del 01/12/2026 (0.30 m, +0.22 m) non ha ancora un valore aggiornato.
 - **Errore medio positivo** (punto 11): +0.15 m per HM, +0.23 m per la baseline. Scende con $n$ ma non si annulla; resta il contributo delle pozze (§9.11).
 - **Tiranti:** $h_0$ = 0.365 m (era 0.282), mediana di `D_HM_all` 0.429 m (era 0.330), come previsto nella §9.20.
 
