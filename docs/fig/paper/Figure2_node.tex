@@ -1,13 +1,18 @@
 % Figure 2 of the paper: the morphodynamic module at a bifurcation (Section 2.3).
+% Fonts (18/12/2026): Helvetica + sansmath, 8.2 pt text and 9.2 pt panel titles, as Figure1_workflow.tex; width 19 cm or less, so the figure is printed at 100%.
 % Paper notation (Scaletta, 17/12/2026): bankfull quantities with superscript bf, as in the code (D0_bf_all, ...). Adapted from docs/fig/nodi_new.tex. Compile with: pdflatex Figure2_node.tex
 \documentclass[border=8pt]{standalone}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{sansmath}
 \usepackage{amsmath,amssymb}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc}
 \renewcommand{\familydefault}{\sfdefault}
+\newcommand{\txt}{\fontsize{8.2}{10}\selectfont\sansmath}
+\newcommand{\Dlt}{\mbox{\unsansmath$\Delta$}}
+\newcommand{\ttl}{\fontsize{9.2}{11}\selectfont\sansmath}
 \definecolor{bl}{HTML}{2F6FD6}\definecolor{blf}{HTML}{DCE8FA}
 \definecolor{orc}{HTML}{E8692B}\definecolor{orf}{HTML}{FBE3D6}
 \definecolor{gr}{HTML}{9A9A9A}\definecolor{mid}{HTML}{666666}
@@ -18,12 +23,12 @@
   bfrect/.style={draw=bl,line width=1.1pt,fill=blf},
   flrect/.style={draw=orc,line width=1.1pt,fill=orf},
   prof/.style={gr,line width=1pt},
-  ttl/.style={anchor=west,font=\bfseries\small},
-  lab/.style={font=\footnotesize},
-  note/.style={font=\scriptsize,text=mid},
+  ttl/.style={anchor=west,font=\ttl\bfseries},
+  lab/.style={font=\txt},
+  note/.style={font=\txt,text=mid},
 }
 \begin{document}
-\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{tikzpicture}[x=0.88cm,y=0.86cm]
 % ---------------- a ----------------
 \node[ttl] at (0,-0.7) {(a) Parent channel at bankfull: depth bounded by the banks, equivalent rectangle};
 \begin{scope}[shift={(0,-7.6)}]
@@ -40,18 +45,19 @@
 \draw[dimb] (3.0,5.75) -- (12.4,5.75) node[midway,above,lab,text=black] {$W_0^{bf}=A_0/D_0^{bf}\ \geq\ W_0^{m}$};
 \draw[gr,densely dotted] (3.0,4.6) -- (3.0,5.75); \draw[gr,densely dotted] (12.4,4.6) -- (12.4,5.75);
 \draw[dim] (4.6,-0.35) -- (10.4,-0.35) node[midway,below,lab] {$W_0^{m}$: wetted width at the survey};
-\node[lab,anchor=west] at (0,-1.35) {$D_0^{bf}=\max\left[\min\left(D_S,\ z_b-\eta_0\right),\ D_c\right],\qquad D_S=\theta_{BF}\,\Delta\,d_{50}/S_0,\qquad D_c=\theta^{*}_c\,\Delta\,d_{50}/S_0,\qquad Q_0^{bf}=W_0^{bf}\left(D_0^{bf}\right)^{5/3}S_0^{1/2}/n$};
+\node[lab,anchor=west] at (0,-1.35) {$D_0^{bf}=\max\left[\min\left(D_S,\ z_b-\eta_0\right),\ D_c\right],\qquad D_S=\theta_{BF}\,\Dlt\,d_{50}/S_0,\qquad D_c=\theta^{*}_c\,\Dlt\,d_{50}/S_0$};
+\node[lab,anchor=west] at (0,-2.0) {$Q_0^{bf}=W_0^{bf}\left(D_0^{bf}\right)^{5/3}S_0^{1/2}/n$};
 \end{scope}
 % ---------------- b ----------------
-\node[ttl] at (0,-10.0) {(b) Node at bankfull: common water surface, equilibrium slope $S_b$ shared by the branches};
-\begin{scope}[shift={(0,-15.5)}]
+\node[ttl] at (0,-10.7) {(b) Node at bankfull: common water surface, equilibrium slope $S_b$ shared by the branches};
+\begin{scope}[shift={(0,-16.2)}]
 \node[lab,anchor=south] at (4.9,4.65) {$\eta_0+D_0^{bf}=\eta_1+D_1^{bf}=\eta_2+D_2^{bf}\ \ \Rightarrow\ \ \eta_1-\eta_2=D_2^{bf}-D_1^{bf}$};
 \draw[bfrect] (0.4,0.6) rectangle (6.0,4.6);
 \draw[bfrect] (6.0,2.0) rectangle (10.2,4.6);
 \draw[bl,line width=1pt] (0.4,4.6) -- (10.8,4.6); \node[lab,text=bl,anchor=west] at (10.85,4.6) {common water surface};
 \draw[gr,dashed] (0.4,1.3) -- (10.8,1.3); \node[lab,text=mid,anchor=west] at (10.85,1.3) {$\eta_0$};
 \node[lab,anchor=north west] at (0.5,4.5) {$\psi\,Q_0^{bf}=W_1^{bf}\left(D_1^{bf}\right)^{5/3}S_b^{1/2}/n$};
-\node[lab,anchor=north west,font=\scriptsize,align=left] at (6.05,4.5) {$(1-\psi)\,Q_0^{bf}=$\\$W_2^{bf}\left(D_2^{bf}\right)^{5/3}S_b^{1/2}/n$};
+\node[lab,anchor=north west,align=left] at (6.05,4.5) {$(1-\psi)\,Q_0^{bf}=$\\$W_2^{bf}\left(D_2^{bf}\right)^{5/3}S_b^{1/2}/n$};
 \draw[dimb] (4.6,0.6) -- (4.6,3.7); \node[lab,anchor=east] at (4.5,2.2) {$\boldsymbol{D_1^{bf}}$};
 \draw[dimb] (9.5,2.0) -- (9.5,3.7); \node[lab,anchor=east] at (9.4,3.1) {$\boldsymbol{D_2^{bf}}$};
 \node[lab,anchor=south east] at (5.95,0.6) {$\eta_1$}; \node[lab,anchor=south east] at (10.15,2.0) {$\eta_2$};
@@ -69,25 +75,25 @@
 \node[note,text=black,anchor=west] at (3.45,2.6) {branch 1}; \node[note,text=black,anchor=west] at (3.45,0.6) {branch 2};
 \draw[dim] (0,0.3) -- (1.6,0.3); \node[note,text=black] at (0.8,0.0) {$\alpha W_0^{bf}$};
 \end{scope}
-\node[lab,anchor=west,align=left] at (0,-1.25) {Unknowns: $\psi=Q_1^{bf}/Q_0^{bf}$, $D_1^{bf}$, $D_2^{bf}$, $S_b$, $f_{1F}$, $f_{2F}$. Equations: uniform flow in the two branches (11), cell balances (12) and sediment\\continuity (13) for the fine and coarse classes. Branch widths measured at the first cross-section and rescaled so that $W_1^{bf}+W_2^{bf}=W_0^{bf}$. Superscript $bf$: bankfull flow.};
+\node[lab,anchor=north west,align=left] at (0,-0.75) {Unknowns: $\psi=Q_1^{bf}/Q_0^{bf}$, $D_1^{bf}$, $D_2^{bf}$, $S_b$, $f_{1F}$, $f_{2F}$. Equations: uniform flow in the two branches (11), cell balances (12)\\and sediment continuity (13) for the fine and coarse classes. Branch widths measured at the first cross-section\\and rescaled so that $W_1^{bf}+W_2^{bf}=W_0^{bf}$. Superscript $bf$: bankfull flow.};
 \end{scope}
 % ---------------- c ----------------
-\node[ttl] at (0,-18.0) {(c) Return to the survey flow: discharges split with $\psi$ and $\psi_x$, branch beds from uniform flow};
-\begin{scope}[shift={(0,-23.2)}]
+\node[ttl] at (0,-19.1) {(c) Return to the survey flow: discharges split with $\psi$ and $\psi_x$, branch beds from uniform flow};
+\begin{scope}[shift={(0,-24.3)}]
 \draw[gr,dashed] (0.4,4.4) -- (10.2,4.4); \node[note,anchor=west] at (10.25,4.4) {bankfull level at the node};
 \draw[flrect] (0.4,1.2) rectangle (5.6,3.6);
 \draw[flrect] (6.0,1.3) rectangle (9.9,3.3);
 \draw[orc,line width=1.6pt] (0.4,3.6) -- (5.6,3.6); \draw[orc,line width=1.6pt] (6.0,3.3) -- (9.9,3.3);
 \node[lab,text=orc,anchor=west,align=left] at (10.35,3.45) {survey water surface $z_{DTM,i}$\\(any cross-section of branch $i$)};
 \node[lab,anchor=north west] at (0.5,3.5) {$Q_1=\psi\,Q_0$}; \node[lab,anchor=north west] at (0.5,3.0) {$Q_{s1,x}=\psi_x\,Q_{s0,x}$};
-\node[lab,anchor=north west,font=\scriptsize] at (6.05,3.25) {$Q_2=(1-\psi)\,Q_0$}; \node[lab,anchor=north west,font=\scriptsize] at (6.05,2.8) {$Q_{s2,x}=Q_{s0,x}-Q_{s1,x}$};
+\node[lab,anchor=north west] at (6.05,3.25) {$Q_2=(1-\psi)\,Q_0$}; \node[lab,anchor=north west] at (6.05,2.8) {$Q_{s2,x}=Q_{s0,x}-Q_{s1,x}$};
 \draw[dimo] (5.1,1.2) -- (5.1,3.6); \node[lab,anchor=east] at (5.0,2.0) {$\boldsymbol{D_{MM,1}}$};
 \draw[dimo] (9.5,1.3) -- (9.5,3.3); \node[lab,anchor=east] at (9.4,2.0) {$\boldsymbol{D_{MM,2}}$};
 \node[lab,anchor=south west] at (0.45,1.2) {$\eta_{MM,1}$}; \node[lab,anchor=south west] at (6.05,1.3) {$\eta_{MM,2}$};
 \draw[dim] (0.4,0.6) -- (5.6,0.6) node[midway,below,lab] {$W_1^{m}$ (wetted mask)};
 \draw[dim] (6.0,0.6) -- (9.9,0.6) node[midway,below,lab] {$W_2^{m}$ (wetted mask)};
-\node[anchor=west] at (10.4,2.0) {$\displaystyle D_{MM,i}=\left(\frac{Q_i\,n}{W_i^{m}\sqrt{S_i}}\right)^{3/5}$};
-\node[anchor=west] at (10.4,0.7) {$\eta_{MM,i}=z_{DTM,i}-D_{MM,i}$};
+\node[anchor=west,font=\txt] at (10.4,2.0) {$\displaystyle D_{MM,i}=\left(\frac{Q_i\,n}{W_i^{m}\sqrt{S_i}}\right)^{3/5}$};
+\node[anchor=west,font=\txt] at (10.4,0.7) {$\eta_{MM,i}=z_{DTM,i}-D_{MM,i}$};
 \node[lab,anchor=west,align=left] at (0,-0.75) {$Q_0$ is now the survey discharge of the parent channel. Every cross-section of the branches, the first included, is computed\\as in a single-thread reach, with its wetted width $W_i^m$ and the segment slope $S_i$; $\eta_1$, $\eta_2$, $S_b$ of panel (b) are diagnostics only.};
 \end{scope}
 \end{tikzpicture}
