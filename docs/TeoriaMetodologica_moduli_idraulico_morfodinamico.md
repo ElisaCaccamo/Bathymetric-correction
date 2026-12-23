@@ -10,7 +10,7 @@
 
 Resoconto breve per giornata, dal più recente. Il dettaglio è nella §9; i punti aperti sono nella tabella della §9.4.
 
-**23/12/2026, proposta di Carlo: Shields bankfull di Li et al. (2015)** (§9.23). Relazione verificata sul paper. Sull'Orco dà uno Shields bankfull sotto quello critico in 6 nodi su 10 e cambia il tirante bankfull a 6 nodi (da −7% a −39%). Proposta: tenere 1.63 θc come riferimento e aggiungere Li come variante della sensitività; da decidere.
+**23/12/2026, proposta di Carlo: Shields bankfull di Li et al. (2015)** (§9.23). Relazione verificata sul paper. Sull'Orco dà uno Shields bankfull sotto quello critico in 6 nodi su 10 e cambia il tirante bankfull a 6 nodi (da −7% a −39%). Proposta: tenere 1.63 θc come riferimento e aggiungere Li come variante della sensitività; da decidere. Diametri di riferimento del paper: quelli del codice ($d_{50}$ = 62.2 mm, $d_{84}$ = 120.6 mm; Elisa, codice invariato); con questi Ferguson dà $n^*$ = 0.0465 e si tiene 0.046.
 
 **18/12/2026, valori del paper ricalcolati sul nuovo riferimento** (§9.22). Solo GNSS: RMSE HM 0.244 m, errore medio +0.120 m. Pozze: errore medio +0.23 m in pozza, +0.04 m fuori (p = 0.028): fuori dalle pozze l'errore medio è quasi sparito. Bilancio di portata chiuso (8·10⁻¹² m³/s); pixel tenuti alla quota grezza 1.04% in MM; s006 e s015-t30 differiscono tra i moduli di pochi millimetri.
 
@@ -1522,6 +1522,8 @@ Le tre leggi di resistenza danno $n$ tra 0.044 e 0.049 per tutte le combinazioni
 
 **Deciso da Elisa (17/12/2026).** Ferguson (2007), $n$ = 0.046 in `config_ORCO_2025.m`; varianti di $n$ nella sensitività 0.030, 0.044 e 0.049 (`SensitivityAnalysis.m`, al posto di 0.025, 0.035 e 0.040). Il run di riferimento del 01/12/2026 resta il confronto per i risultati con $n$ = 0.030. Nello stesso giorno il coefficiente bankfull passa da 1.62 a 1.63 (Parker et al., 2007, eq. 33; domanda 2): entra nello stesso nuovo riferimento.
 
+**Diametri di riferimento (Elisa, 23/12/2026).** Il codice non si cambia: l'interpolazione lineare in mm della curva media non è un errore, è una scelta. I diametri di riferimento per il paper diventano quelli del codice: curva media dei due campioni del 2019 interpolata linearmente in mm, $d_{50}$ = 62.2 mm e $d_{84}$ = 120.6 mm. Quelli usati sopra (media dei valori dei due campioni, interpolati in scala logaritmica: 60.7 e 119.5 mm) differiscono del 2.5% e dell'1%; con la curva media in scala logaritmica sarebbero 61.6 e 119.5 mm. Ricalcolato il 23/12/2026 con i diametri del codice (stesso metodo, stessa mediana dei tiranti 0.330 m): Ferguson $n^*$ = 0.0465 (prima 0.0463; $R$ = 0.429 m, $R/d_{84}$ = 3.56), Limerinos 0.0437, Parker et al. (2007, eq. 35) 0.0451, Strickler 0.0298; con $h_0$ della baseline Ferguson 0.0489. Si tiene $n$ = 0.046: la differenza (0.4%) cambia i tiranti dello 0.3%, è molto minore dell'incertezza del tirante di riferimento e resta dentro l'intervallo della sensitività (0.044–0.049). Nel paper: $d_{84}$ = 0.121 m e «curva media interpolata linearmente».
+
 ---
 
 ### 9.21 Nuovo riferimento con $n$ = 0.046 e sensitività rifatta (17/12/2026)
@@ -1667,7 +1669,7 @@ con $R$ = 1.65, $g$ = 9.81 m/s², $\nu$ = 10⁻⁶ m²/s e $S$ la pendenza del f
 - Ai nodi limitati dal tirante di Shields (104, 1367) il livello di sfioro non è nel log, ma è al di sopra di $D_S$: con Li il tirante scende, quindi lo sfioro non interviene.
 - **Stima statica:** cambia solo $D_0$ della madre. Non contiene gli effetti a catena (portata bankfull, moto uniforme dei rami, $\psi_{hyd}$, soluzione scelta, DTM corretto): per questi serve un run.
 - La prima stima in chat (23/12/2026) usava $d_{50}$ = 0.0607 m (valore della §9.20) invece di 0.0622 e conteneva due errori: le variazioni al 104 e al 467 erano scritte come circa −5% (corrette: −8% e −7%) e i nodi sotto lo Shields critico come 7 su 10 (corretti: 6 su 10).
-- Nei documenti compaiono due $d_{50}$ della curva media: 0.0607 m (interpolazione in scala logaritmica, usata nella §9.20 per $n$) e 0.0622 m (interpolazione lineare in mm, usata dal codice per il tirante bankfull). La differenza è del 2.5%; nel paper va usato un solo valore, o dichiarati entrambi (sezione 3.5).
+- Nei documenti comparivano due $d_{50}$: 0.0607 m (media dei due campioni in scala logaritmica, §9.20) e 0.0622 m (curva media interpolata linearmente, usata dal codice). Deciso da Elisa il 23/12/2026: si usano i valori del codice, $d_{50}$ = 62.2 mm e $d_{84}$ = 120.6 mm, e il codice non cambia; $n$ = 0.046 resta (nota in fondo alla §9.20).
 
 **Valutazione.**
 - *A favore.* La relazione fa dipendere lo Shields bankfull dalla pendenza: nelle ghiaie è un effetto noto, che il coefficiente fisso ignora. Con un valore fisso il tirante bankfull va come $1/S$, e per questo i nodi a bassa pendenza (13, 1291, 643) danno oggi tiranti di Shields di 3.3–4.1 m, poco realistici per l'Orco; con Li $`D_S\propto S^{-0.47}`$. Il dataset è più ampio di quello di Parker et al. (2007).
@@ -1736,3 +1738,4 @@ con $R$ = 1.65, $g$ = 9.81 m/s², $\nu$ = 10⁻⁶ m²/s e $S$ la pendenza del f
 | 18/12/2026 | Nuova §9.22: solo GNSS, analisi delle pozze e valori della 3.6 ricalcolati sugli output del 17/12/2026. |
 | 18/12/2026 | §9.22: controlli per la bozza (bootstrap, topologia 582 → 643, pozze) e Tabella S1 dei nodi. |
 | 23/12/2026 | Nuova §9.23 (proposta di Carlo: Shields bankfull di Li et al., 2015, verifica sul paper, valori ai nodi, valutazione); punto 26 della §9.4; "Stato del lavoro". |
+| 23/12/2026 | Diametri di riferimento del paper = quelli del codice ($d_{50}$ 62.2, $d_{84}$ 120.6 mm; Elisa, codice invariato); $n$ ricalcolato (0.0465), si tiene 0.046; nota nella §9.20 e nella §9.23. |
