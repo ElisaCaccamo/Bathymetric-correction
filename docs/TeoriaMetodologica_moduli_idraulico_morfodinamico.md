@@ -1491,7 +1491,7 @@ Il valore coerente è il punto fisso $`n^*=f\big(R_{ref}(n^*)\big)`$, con $f$ un
 
 - Tiranti del modulo idraulico nel run del 01/12/2026 ($n$ = 0.030), 1412 sezioni: mediana 0.330 m, 10° e 90° percentile 0.214 e 0.551 m. È il $R_{ref}$ principale.
 - In alternativa, il tirante uniforme della baseline senza rete, $h_0$ = 0.282 m (§9.15).
-- Granulometria del config, interpolata in scala logaritmica: Pratoregio $d_{50}$ = 0.0552 m, $d_{84}$ = 0.1178 m; San Benigno $d_{50}$ = 0.0662 m, $d_{84}$ = 0.1212 m; media $d_{50}$ = 0.0607 m, $d_{84}$ = 0.1195 m. I campioni sono del 2019; non è documentato se siano di superficie o del sottostrato.
+- Granulometria del config, interpolata in scala logaritmica: Pratoregio $d_{50}$ = 0.0552 m, $d_{84}$ = 0.1178 m; San Benigno $d_{50}$ = 0.0662 m, $d_{84}$ = 0.1212 m; media $d_{50}$ = 0.0607 m, $d_{84}$ = 0.1195 m. I campioni sono del 2019, raccolti con il pebble count (superficie; precisato da Elisa il 23/12/2026).
 - $g$ = 9.81 m/s².
 
 **Risultati** (granulometria media; tra parentesi l'intervallo tra i due campioni):
@@ -1510,7 +1510,7 @@ Le tre leggi di resistenza danno $n$ tra 0.044 e 0.049 per tutte le combinazioni
 - È costruita per raccordare il regime di sommergenza bassa, dove la resistenza dipende dagli elementi più grossi, a quello di acqua profonda, dove tende alla forma di Manning-Strickler. Il volo dell'Orco cade nel primo regime ($R/d_{84}$ ≈ 3.6).
 - Usa $d_{84}$, il diametro che controlla la resistenza quando l'acqua è bassa; è anche il meno sensibile alla scelta del campione (0.118–0.121 m).
 - Limerinos (1970) dà valori vicini, ma è tarata per $R$ > 0.31 m: il nostro $R_{ref}$ prima della correzione (0.33 m) è al limite e il 25% delle sezioni è sotto 0.28 m.
-- Parker et al. (2007) avrebbe il vantaggio di venire dallo stesso lavoro di $r$ = 1.63, ma è una relazione tarata in condizioni bankfull, con acqua più profonda di quella del volo, e usa $D_{s50}$ di superficie, che per l'Orco non abbiamo con certezza.
+- Parker et al. (2007) avrebbe il vantaggio di venire dallo stesso lavoro di $r$ = 1.63, ma è una relazione tarata in condizioni bankfull, con acqua più profonda di quella del volo, e usa $D_{s50}$ di superficie (per l'Orco disponibile: i campioni sono pebble count, 23/12/2026).
 - Si usa la mediana delle sezioni e non $h_0$: il metodo calcola il tirante sezione per sezione, mentre la baseline serve solo al confronto. Con $h_0$ il valore salirebbe di 0.002.
 
 **Conseguenze attese.** Con $n$ = 0.046 i tiranti al volo crescono del 29% ($`(0.046/0.030)^{3/5}=1.29`$): la mediana delle sezioni passa da 0.33 a 0.43 m e $h_0$ della baseline da 0.28 a 0.36 m. Cambiano anche la portata bankfull delle madri ($`Q_{bf}\propto 1/n`$), il moto uniforme dei rami nel sistema del nodo e $\psi_{hyd}$: già con $n$ = 0.040 la soluzione scelta ai nodi 104 e 582 cambiava (§9.17). Serve un nuovo run di riferimento e la sensitività va rifatta attorno a esso; per $n$ si propongono come varianti 0.030 (grani, riferimento precedente), 0.044 (Limerinos) e 0.049 (Ferguson con $h_0$).
@@ -1518,11 +1518,11 @@ Le tre leggi di resistenza danno $n$ tra 0.044 e 0.049 per tutte le combinazioni
 **Limiti da dichiarare.**
 
 - Una sola $n$ per tutta la rete e per entrambe le condizioni: a bankfull, dove il tirante è maggiore, la resistenza è sovrastimata. Una $n$ che dipende dal tirante sezione per sezione (opzione c della domanda 11) resta uno sviluppo possibile.
-- Granulometria da due campioni del 2019, senza distinzione certa tra superficie e sottostrato.
+- Granulometria da due campioni del 2019, raccolti con il pebble count, quindi di superficie (Elisa, 23/12/2026).
 
 **Deciso da Elisa (17/12/2026).** Ferguson (2007), $n$ = 0.046 in `config_ORCO_2025.m`; varianti di $n$ nella sensitività 0.030, 0.044 e 0.049 (`SensitivityAnalysis.m`, al posto di 0.025, 0.035 e 0.040). Il run di riferimento del 01/12/2026 resta il confronto per i risultati con $n$ = 0.030. Nello stesso giorno il coefficiente bankfull passa da 1.62 a 1.63 (Parker et al., 2007, eq. 33; domanda 2): entra nello stesso nuovo riferimento.
 
-**Diametri di riferimento (Elisa, 23/12/2026).** Il codice non si cambia: l'interpolazione lineare in mm della curva media non è un errore, è una scelta. I diametri di riferimento per il paper diventano quelli del codice: curva media dei due campioni del 2019 interpolata linearmente in mm, $d_{50}$ = 62.2 mm e $d_{84}$ = 120.6 mm. Quelli usati sopra (media dei valori dei due campioni, interpolati in scala logaritmica: 60.7 e 119.5 mm) differiscono del 2.5% e dell'1%; con la curva media in scala logaritmica sarebbero 61.6 e 119.5 mm. Ricalcolato il 23/12/2026 con i diametri del codice (stesso metodo, stessa mediana dei tiranti 0.330 m): Ferguson $n^*$ = 0.0465 (prima 0.0463; $R$ = 0.429 m, $R/d_{84}$ = 3.56), Limerinos 0.0437, Parker et al. (2007, eq. 35) 0.0451, Strickler 0.0298; con $h_0$ della baseline Ferguson 0.0489. Si tiene $n$ = 0.046: la differenza (0.4%) cambia i tiranti dello 0.3%, è molto minore dell'incertezza del tirante di riferimento e resta dentro l'intervallo della sensitività (0.044–0.049). Nel paper: $d_{84}$ = 0.121 m e «curva media interpolata linearmente».
+**Diametri di riferimento (Elisa, 23/12/2026).** Il codice non si cambia: l'interpolazione lineare in mm della curva media non è un errore, è una scelta. I diametri di riferimento per il paper diventano quelli del codice: curva media dei due campioni del 2019 interpolata linearmente in mm, $d_{50}$ = 62.2 mm e $d_{84}$ = 120.6 mm. Quelli usati sopra (media dei valori dei due campioni, interpolati in scala logaritmica: 60.7 e 119.5 mm) differiscono del 2.5% e dell'1%; con la curva media in scala logaritmica sarebbero 61.6 e 119.5 mm. Ricalcolato il 23/12/2026 con i diametri del codice (stesso metodo, stessa mediana dei tiranti 0.330 m): Ferguson $n^*$ = 0.0465 (prima 0.0463; $R$ = 0.429 m, $R/d_{84}$ = 3.56), Limerinos 0.0437, Parker et al. (2007, eq. 35) 0.0451, Strickler 0.0298; con $h_0$ della baseline Ferguson 0.0489. Si tiene $n$ = 0.046: la differenza (0.4%) cambia i tiranti dello 0.3%, è molto minore dell'incertezza del tirante di riferimento e resta dentro l'intervallo della sensitività (0.044–0.049). Nel paper: $d_{84}$ = 0.121 m e «curva media interpolata linearmente». I due campioni sono pebble count (Elisa, 23/12/2026): sono di superficie, come il $D_{s50}$ di Parker et al. (2007) e i dati ghiaiosi di Li et al. (2015); non c'è un campione del sottostrato.
 
 ---
 
@@ -1628,7 +1628,7 @@ Riduzione dell'RMSE rispetto al grezzo 0.355 m [0.323, 0.388]; baseline − HM +
 | 1291 | 35 → 34, 36 | asimmetrico | 3 | 15.5 | 0.70 | 0.67 | 0.98 | 213 | 10.76 |
 | 1367 | 37 → 38, 39 | asimmetrico | 3 | 14.1 | 0.27 | 0.25 | 1.00 | 399 | 10.76 |
 
-### 9.23 Shields bankfull variabile con la pendenza: proposta di Carlo (Li et al., 2015) e valutazione (23/12/2026)
+### 9.23 Shields bankfull variabile con la pendenza: proposta di Carlo (Li et al., 2015) e valutazione
 
 **Proposta (Carlo, 23/12/2026, riferita da Elisa).** Sostituire il coefficiente fisso $`\theta^*_{BF}=1.63\,\theta^*_c`$ (Parker et al., 2007; §9.20, domanda 2) con la relazione di Li et al. (2015), che Carlo considera più robusta:
 
@@ -1739,3 +1739,4 @@ con $R$ = 1.65, $g$ = 9.81 m/s², $\nu$ = 10⁻⁶ m²/s e $S$ la pendenza del f
 | 18/12/2026 | §9.22: controlli per la bozza (bootstrap, topologia 582 → 643, pozze) e Tabella S1 dei nodi. |
 | 23/12/2026 | Nuova §9.23 (proposta di Carlo: Shields bankfull di Li et al., 2015, verifica sul paper, valori ai nodi, valutazione); punto 26 della §9.4; "Stato del lavoro". |
 | 23/12/2026 | Diametri di riferimento del paper = quelli del codice ($d_{50}$ 62.2, $d_{84}$ 120.6 mm; Elisa, codice invariato); $n$ ricalcolato (0.0465), si tiene 0.046; nota nella §9.20 e nella §9.23. |
+| 23/12/2026 | Campioni granulometrici = pebble count, quindi di superficie (Elisa): §9.20; tolta la data dal titolo della §9.23. |
