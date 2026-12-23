@@ -10,6 +10,8 @@
 
 Resoconto breve per giornata, dal più recente. Il dettaglio è nella §9; i punti aperti sono nella tabella della §9.4.
 
+**23/12/2026, proposta di Carlo: Shields bankfull di Li et al. (2015)** (§9.23). Relazione verificata sul paper. Sull'Orco dà uno Shields bankfull sotto quello critico in 6 nodi su 10 e cambia il tirante bankfull a 6 nodi (da −7% a −39%). Proposta: tenere 1.63 θc come riferimento e aggiungere Li come variante della sensitività; da decidere.
+
 **18/12/2026, valori del paper ricalcolati sul nuovo riferimento** (§9.22). Solo GNSS: RMSE HM 0.244 m, errore medio +0.120 m. Pozze: errore medio +0.23 m in pozza, +0.04 m fuori (p = 0.028): fuori dalle pozze l'errore medio è quasi sparito. Bilancio di portata chiuso (8·10⁻¹² m³/s); pixel tenuti alla quota grezza 1.04% in MM; s006 e s015-t30 differiscono tra i moduli di pochi millimetri.
 
 **18/12/2026, nuovo riferimento con $n$ = 0.046 e sensitività rifatta** (run di Claude Code del 17/12/2026; §9.21, `docs/RESOCONTO.md`).
@@ -811,6 +813,7 @@ Questa tabella è l'elenco aggiornato di tutti i punti ancora aperti dei due mod
 | 23 | **Stazioni del canale singolo non pari tra i moduli** (run del 01/12/2026): s006 (+0.26 cm) e s015-t30 (−0.37 cm), mentre nel canale singolo i moduli dovrebbero coincidere | **chiuso il 02/12/2026** (§9.16): il DTM corretto interpola con `scatteredInterpolant` (`natural`) i punti di tutte le sezioni, quindi entro circa 20 m da un nodo i pixel del canale singolo risentono dei rami; differenze 0.4–2.6 cm su 4 punti di s006, fino a 1.3 cm su s015-t30; nessun effetto sui risultati | dichiarare nei Methods che vicino ai nodi la classe delle stazioni è approssimata |
 | 24 | **Passo tra le sezioni `dx` = 20 m:** la rete si spezza (4 testate) perché l'ultima sezione di un tratto cade fino a `dx` prima della fine dell'asse e gli estremi superano `distance_threshold` (§9.17) | **chiuso il 15/12/2026:** deciso il 09/12/2026 (Elisa) di ricavare la topologia dagli estremi dell'asse (opzione a); nel run del 15/12/2026 `dx_20` finisce con una testata e la stessa rete, e a 10 m rete e risultati sono identici al 01/12/2026 | — |
 | 25 | **Scabrezza:** $n$ = 0.030 era la scabrezza dei grani (Strickler); ai tiranti del volo le leggi di resistenza danno 0.044–0.049 (§9.20) | **chiuso il 18/12/2026:** $n$ = 0.046 da Ferguson (2007), deciso il 17/12/2026; nuovo riferimento e sensitività del 17/12/2026 (§9.21): RMSE HM su tutte le stazioni da 0.332 a 0.267 m | mai tarata sulle misure di validazione: l'RMSE scende ancora fino a 0.049, ma $n$ non si sceglie da lì (§9.21) |
+| 26 | **Shields bankfull variabile con la pendenza** (Carlo, 23/12/2026): relazione di Li et al. (2015), $`\tau^*_{bf}=1220\,(D^*)^{-1}S^{0.53}`$ (§9.23) | proposta il 23/12/2026: sull'Orco sotto $\theta^*_c$ in 6 nodi su 10; tirante bankfull da −7% a −39% in 6 nodi | da decidere: variante della sensitività (opzione nel config) o niente; il riferimento resta $`1.63\,\theta^*_c`$ |
 
 ### 9.5 Validazione GNSS: modulo idraulico e modulo morfodinamico
 
@@ -1623,6 +1626,58 @@ Riduzione dell'RMSE rispetto al grezzo 0.355 m [0.323, 0.388]; baseline − HM +
 | 1291 | 35 → 34, 36 | asimmetrico | 3 | 15.5 | 0.70 | 0.67 | 0.98 | 213 | 10.76 |
 | 1367 | 37 → 38, 39 | asimmetrico | 3 | 14.1 | 0.27 | 0.25 | 1.00 | 399 | 10.76 |
 
+### 9.23 Shields bankfull variabile con la pendenza: proposta di Carlo (Li et al., 2015) e valutazione (23/12/2026)
+
+**Proposta (Carlo, 23/12/2026, riferita da Elisa).** Sostituire il coefficiente fisso $`\theta^*_{BF}=1.63\,\theta^*_c`$ (Parker et al., 2007; §9.20, domanda 2) con la relazione di Li et al. (2015), che Carlo considera più robusta:
+
+```math
+\tau^*_{bf}=1220\,(D^*)^{-1}\,S^{0.53},\qquad D^*=\frac{(R\,g)^{1/3}\,D_{50}}{\nu^{2/3}}
+```
+
+con $R$ = 1.65, $g$ = 9.81 m/s², $\nu$ = 10⁻⁶ m²/s e $S$ la pendenza del fondo.
+
+**Verifica sul paper.** Li, C., Czapiga, M. J., Eke, E. C., Viparelli, E., & Parker, G. (2015). Variable Shields number model for river bankfull geometry: bankfull shear velocity is viscosity-dependent but grain size-independent. *Journal of Hydraulic Research*, 53(1), 36–48, doi:10.1080/00221686.2014.939113 (record Crossref controllato il 23/12/2026: nessuna correzione o ritrattazione). La relazione è l'eq. 5 del paper ($\beta$ = 1220, $m$ = 0.53; la regressione non arrotondata è $`1223\,(D^*)^{-1.00}S^{0.534}`$), quindi la formula riferita da Carlo è corretta. Il paper è stato letto attraverso un riassunto automatico del PDF, non sul testo originale: i punti seguenti vanno controllati sul PDF prima di citarli nel paper.
+- $S$ è la pendenza del fondo, nell'ipotesi di moto uniforme ($`\tau_{bf}=\rho g H_{bf} S`$), come nel nostro $`\theta=D_0S_0/(\Delta d_{50})`$.
+- Il diametro è una «characteristic bed material grain size»: il paper non dice se di superficie o del sottostrato. Per i dati ghiaiosi sono gli stessi di Parker et al. (2007), che usano il $D_{50}$ di superficie.
+- Dati: 230 tratti di fiumi alluvionali a canale singolo, $D$ da 0.04 a 168 mm, $S$ da 8.8·10⁻⁶ a 5.2·10⁻²; per $D$ ≥ 25 mm i dati sono quelli di Parker et al. (2007). $R^2$ = 0.948 sull'insieme; nessuna dispersione né $R^2$ per le sole ghiaie.
+- Separando i dati a $D$ = 25 mm gli esponenti di $D^*$ sono riportati come «−0.096 and −1.048», definiti dagli autori «only a very modest deviation from −1.00»: lo −0.096 è quasi certamente un refuso per −0.96. **Da verificare sul PDF**, anche per sapere a quale gruppo va ciascun valore.
+- Gli autori definiscono il risultato che ne segue (velocità d'attrito bankfull indipendente dal diametro, dipendente dalla viscosità) «remarkable, and indeed counterintuitive» e lo presentano come ipotesi, legata al materiale fine che costruisce le sponde e la piana. La verifica sul modello del paper è su fiumi sabbiosi (Fly-Strickland), non ghiaiosi.
+
+**Valori sull'Orco.** $d_{50}$ = 0.0622 m, quello che il codice usa per il tirante bankfull (curva media interpolata linearmente in mm, `MorphodynamicModule.m`, riga 123), quindi $D^*$ = 2.5296 · 0.0622 / 10⁻⁴ = 1575. Pendenze $S_0$ delle madri, tiranti del riferimento del 17/12/2026 dal log di `reference_rerun` (`Bif S0 … D0S D0 lvl th/thc`). $D_S$ = tirante di Shields, $D_c$ = tirante critico ($`\theta^*_c\Delta d_{50}/S_0`$, cioè $D_S$/1.63), $D_0$ = tirante bankfull scelto, cioè $`\max(\min(D_S,\ z_{sfioro}-\eta_0),\ D_c)`$ (§9.1). Con Li si sostituisce $`1.63\,\theta^*_c`$ con $\tau^*_{bf}$ di Li, quindi $`D_S^{Li}=D_S\,\tau^*_{bf}/(1.63\cdot 0.03)`$.
+
+| Nodo | $S_0$ | $\tau^*_{bf}$ Li | $\tau^*_{bf}/\theta^*_c$ Li | Limite oggi | $\theta_{bf}/\theta^*_c$ oggi | $D_0$ oggi [m] | $D_c$ [m] | $D_S^{Li}$ [m] | $D_0$ con Li [m] | Limite con Li | Variazione di $D_0$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 104 | 4.70·10⁻³ | 0.0452 | 1.51 | Shields | 1.63 | 1.07 | 0.66 | 0.99 | 0.99 | Shields | −8% |
+| 1068 | 4.88·10⁻³ | 0.0461 | 1.54 | critico | 1.00 | 0.63 | 0.63 | 0.97 | 0.63 | critico | 0 |
+| 467 | 3.34·10⁻³ | 0.0377 | 1.26 | sfioro | 1.36 | 1.25 | 0.92 | 1.16 | 1.16 | Shields | −7% |
+| 582 | 2.75·10⁻³ | 0.0340 | 1.13 | critico | 1.00 | 1.12 | 1.12 | 1.27 | 1.12 | critico | 0 |
+| 203 | 1.97·10⁻³ | 0.0285 | **0.95** | sfioro | 1.40 | 2.19 | 1.56 | 1.48 | 1.56 | critico | −29% |
+| 242 | 1.80·10⁻³ | 0.0272 | **0.91** | sfioro | 1.18 | 2.03 | 1.71 | 1.55 | 1.71 | critico | −16% |
+| 1367 | 1.80·10⁻³ | 0.0272 | **0.91** | Shields | 1.63 | 2.78 | 1.71 | 1.55 | 1.71 | critico | −39% |
+| 643 | 1.52·10⁻³ | 0.0249 | **0.83** | critico | 1.00 | 2.02 | 2.02 | 1.68 | 2.02 | critico | 0 |
+| 1291 | 1.38·10⁻³ | 0.0236 | **0.79** | critico | 1.00 | 2.23 | 2.23 | 1.76 | 2.23 | critico | 0 |
+| 13 | 1.22·10⁻³ | 0.0221 | **0.74** | sfioro | 1.08 | 2.74 | 2.53 | 1.86 | 2.53 | critico | −8% |
+
+- Con Li, $\tau^*_{bf}$ = $\theta^*_c$ = 0.03 per $S$ = 2.2·10⁻³ e $\tau^*_{bf}$ = 0.0489 (il valore di Parker) per $S$ = 5.4·10⁻³. Le madri dell'Orco hanno $S_0$ tra 1.2 e 4.9·10⁻³: in 6 nodi su 10 ($S_0$ < 2.2·10⁻³) lo Shields bankfull di Li è sotto quello critico, e il tirante bankfull scende sul limite inferiore $D_c$.
+- Il tirante bankfull cambia a 6 nodi: −39% al 1367, −29% al 203, −16% al 242, −8% al 104 e al 13, −7% al 467. Ai 4 nodi già al tirante critico (582, 643, 1068, 1291) non cambia. Il nodo 104 resta al tirante di Shields; il 467 passa dal livello di sfioro al tirante di Shields; 203, 242, 1367 e 13 passano al tirante critico.
+
+**Quanto sono sicuri questi numeri.**
+- $\tau^*_{bf}$, $D^*$ e i rapporti sono calcolati di nuovo il 23/12/2026 dalla formula e dalle $S_0$ del log (tre cifre significative).
+- $D_0$, $D_S$ e il livello di sfioro vengono dal log, arrotondati al centimetro: $D_c$ è ricavato come $D_S$/1.63, con un errore di ±1 cm (per questo ai nodi critici la variazione calcolata è ±0.3%, scritta 0). Il $d_{50}$ che si ricava da $D_S$, $S_0$ e 1.63 è 0.0620–0.0624 m a tutti i nodi, coerente con 0.0622.
+- Ai nodi limitati dal tirante di Shields (104, 1367) il livello di sfioro non è nel log, ma è al di sopra di $D_S$: con Li il tirante scende, quindi lo sfioro non interviene.
+- **Stima statica:** cambia solo $D_0$ della madre. Non contiene gli effetti a catena (portata bankfull, moto uniforme dei rami, $\psi_{hyd}$, soluzione scelta, DTM corretto): per questi serve un run.
+- La prima stima in chat (23/12/2026) usava $d_{50}$ = 0.0607 m (valore della §9.20) invece di 0.0622 e conteneva due errori: le variazioni al 104 e al 467 erano scritte come circa −5% (corrette: −8% e −7%) e i nodi sotto lo Shields critico come 7 su 10 (corretti: 6 su 10).
+- Nei documenti compaiono due $d_{50}$ della curva media: 0.0607 m (interpolazione in scala logaritmica, usata nella §9.20 per $n$) e 0.0622 m (interpolazione lineare in mm, usata dal codice per il tirante bankfull). La differenza è del 2.5%; nel paper va usato un solo valore, o dichiarati entrambi (sezione 3.5).
+
+**Valutazione.**
+- *A favore.* La relazione fa dipendere lo Shields bankfull dalla pendenza: nelle ghiaie è un effetto noto, che il coefficiente fisso ignora. Con un valore fisso il tirante bankfull va come $1/S$, e per questo i nodi a bassa pendenza (13, 1291, 643) danno oggi tiranti di Shields di 3.3–4.1 m, poco realistici per l'Orco; con Li $`D_S\propto S^{-0.47}`$. Il dataset è più ampio di quello di Parker et al. (2007).
+- *Contro.*
+  1. **Coerenza con $\theta^*_c$.** In 6 nodi su 10 dà uno Shields bankfull sotto quello critico che usiamo (0.03): a bankfull il letto non si muoverebbe, in contrasto con l'idea di un canale formato dal trasporto, che è la base del criterio bankfull. Il codice salva il risultato solo con il limite inferiore $D_c$, che va anch'esso come $1/S$: dove interviene, il beneficio sulla dipendenza dalla pendenza si perde.
+  2. **Dipendenza dal diametro.** L'esponente −1 su $D^*$ è sostenuto soprattutto dal contrasto tra sabbie e ghiaie lungo tre ordini di grandezza di $D^*$, ed è la parte che gli autori presentano come ipotesi controintuitiva. Dentro le ghiaie il paper non dà dispersione né $R^2$.
+  3. **Dati.** Per i fiumi ghiaiosi i dati sono quelli di Parker et al. (2007): la relazione non porta informazione nuova proprio dove sta l'Orco. Come Parker, è tarata su fiumi a canale singolo all'equilibrio, mentre noi la applichiamo ai rami di un fiume wandering.
+  4. **Più parametri, nessun guadagno dimostrato.** Aggiunge la pendenza come variabile senza mostrare un accordo migliore con i dati nel gruppo delle ghiaie, e associarla a $\theta^*_c$ = 0.03 mescolerebbe due quadri diversi.
+- *Conclusione.* Non è un errore usarla, ma non è dimostrato che sia più robusta per l'Orco. **Proposta (23/12/2026, da decidere con Elisa e Carlo):** tenere $`1.63\,\theta^*_c`$ come riferimento e aggiungere Li et al. (2015) come variante della sensitività. Servirebbe un'opzione nel config (coefficiente fisso o relazione di Li, default il coefficiente fisso) e una riga in `SensitivityAnalysis.m`; il run della variante richiede circa 10 minuti. Effetto atteso sui nodi 104 e 582, che decidono il segno di MM − HM: piccolo (al 104 il tirante bankfull −8%, il 582 è già al tirante critico).
+
 ## Registro modifiche
 
 | Data | Modifica |
@@ -1680,3 +1735,4 @@ Riduzione dell'RMSE rispetto al grezzo 0.355 m [0.323, 0.388]; baseline − HM +
 | 18/12/2026 | Nuova §9.21 (nuovo riferimento con $n$ = 0.046 e sensitività rifatta, run del 17/12/2026); nota in testa alla §9.17; punti 3, 4, 11 della §9.4 aggiornati, 25 e 19 chiusi; "Stato del lavoro". |
 | 18/12/2026 | Nuova §9.22: solo GNSS, analisi delle pozze e valori della 3.6 ricalcolati sugli output del 17/12/2026. |
 | 18/12/2026 | §9.22: controlli per la bozza (bootstrap, topologia 582 → 643, pozze) e Tabella S1 dei nodi. |
+| 23/12/2026 | Nuova §9.23 (proposta di Carlo: Shields bankfull di Li et al., 2015, verifica sul paper, valori ai nodi, valutazione); punto 26 della §9.4; "Stato del lavoro". |
